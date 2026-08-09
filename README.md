@@ -49,6 +49,22 @@ Episodes are independent: interleaved requests from multiple agents cannot
 overwrite one another. Inactive episodes expire from the in-memory store after
 one hour, and clients may delete them sooner.
 
+## Seeded Scenario Generation
+
+Task definitions act as solvable difficulty templates rather than fixed
+episodes. Each reset generates new ticket IDs, titles, ordering, assignees, and
+selected backlog priorities. Supplying a seed reproduces the same scenario:
+
+```json
+{"task_id": "hard", "seed": 42}
+```
+
+Omitting `seed` creates a fresh random seed, returned in the reset response and
+shown in the observation. This supports diverse training rollouts while keeping
+failures reproducible. Difficulty-critical structure is preserved: urgent work,
+dependency relationships, valid ticket references, and a completion path within
+the step budget.
+
 ## Observation Space
 
 Observations are natural-language Jira summaries. Each observation includes:
@@ -279,9 +295,10 @@ The current deterministic safe policy achieves the following local scores over t
 | :--- | ---: |
 | `easy` | `0.650` |
 | `medium` | `0.481` |
-| `hard` | `0.406` |
+| `hard` | `0.373` |
 
-These are trajectory means over the current reward function and provide a stable local reference point for debugging and regression checks.
+These are trajectory means over fixed reference seeds (`101`, `202`, and `303`)
+and provide a stable local reference point for debugging and regression checks.
 
 ## Failure Modes
 
@@ -355,6 +372,7 @@ python inference.py
 
 - `openenv.yaml` declares the benchmark metadata and task list
 - `tasks/definitions.py` defines the published task scenarios
+- `tasks/scenarios.py` generates seeded, constrained scenario variations
 - `tasks/graders.py` contains the reward shaping logic
 - `server/jira_environment.py` contains the stateful Jira workflow simulation
 - `server/episode_store.py` owns isolated in-memory episode resources

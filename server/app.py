@@ -66,7 +66,7 @@ def _render_task_cards() -> str:
     reference_scores = {
         "easy": "0.650",
         "medium": "0.481",
-        "hard": "0.406",
+        "hard": "0.373",
     }
     for task_id, definition in TASKS.items():
         cards.append(
@@ -341,15 +341,21 @@ def _create_episode(payload: JiraResetRequest) -> dict[str, Any]:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
         ) from exc
+    scenario_seed = (observation.metadata or {}).get("seed")
     return {
         "episode_id": episode_id,
+        "seed": scenario_seed,
         "observation": {
             "text": observation.text,
             "task_id": observation.task_id,
         },
         "reward": 0.0,
         "done": False,
-        "info": {"episode_id": episode_id, "task_id": observation.task_id},
+        "info": {
+            "episode_id": episode_id,
+            "task_id": observation.task_id,
+            "seed": scenario_seed,
+        },
     }
 
 

@@ -32,11 +32,21 @@ endpoints:
 
 episodes:
   id_field: episode_id
+  seed_field: seed
   ttl_seconds: 3600
   create: /episodes
   step: /episodes/{episode_id}/steps
   state: /episodes/{episode_id}
   delete: /episodes/{episode_id}
+
+scenario_generation:
+  seeded: true
+  randomize:
+    - ticket_ids
+    - titles
+    - ordering
+    - assignees
+    - backlog_priorities
 
 tasks:
   - id: easy

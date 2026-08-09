@@ -39,6 +39,7 @@ class JiraTaskObservation(Observation):
 
 class JiraTaskState(State):
     task_id: str
+    seed: int | None = None
     step: int
     max_steps: int
     history: List[str]

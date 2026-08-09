@@ -7,10 +7,12 @@ try:
     from ..models import JiraTaskAction, JiraTaskObservation, JiraTaskState
     from ..tasks.definitions import TASKS, TASK_NAMES
     from ..tasks.graders import grade_action
+    from ..tasks.scenarios import build_task_scenario
 except ImportError:
     from models import JiraTaskAction, JiraTaskObservation, JiraTaskState
     from tasks.definitions import TASKS, TASK_NAMES
     from tasks.graders import grade_action
+    from tasks.scenarios import build_task_scenario
 
 
 @dataclass
@@ -31,6 +33,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
 
     def __init__(self):
         self._task_id: Optional[str] = None
+        self._seed: Optional[int] = None
         self._step_idx: int = 0
         self._done: bool = False
         self._rewards: List[float] = []
@@ -43,12 +46,12 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
 
     def reset(self, seed: Optional[int] = None, episode_id: Optional[str] = None, **kwargs: Any) -> JiraTaskObservation:
         """Reset the environment to the start of a task."""
-        del seed, episode_id
+        del episode_id
         self._task_id = kwargs.get("task_id") or kwargs.get("task") or TASK_NAMES[0]
         if self._task_id not in TASKS:
             self._task_id = TASK_NAMES[0]
 
-        self._task_def = TASKS[self._task_id]
+        self._task_def, self._seed = build_task_scenario(self._task_id, seed)
         self._step_idx = 0
         self._done = False
         self._rewards = []
@@ -59,7 +62,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._tickets = [self._ticket_from_dict(ticket_data) for ticket_data in self._task_def.get("initial_tickets", [])]
         return JiraTaskObservation(
             text=self._build_observation(),
-            task_id=self._task_id
+            task_id=self._task_id,
+            metadata={"seed": self._seed},
         )
 
     def step(self, action: JiraTaskAction) -> JiraTaskObservation:
@@ -75,6 +79,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
                 metadata={
                     "step": self._step_idx,
                     "task_id": self._task_id,
+                    "seed": self._seed,
                     "rewards_so_far": self._rewards,
                     "resolved_tickets": sum(1 for ticket in self._tickets if ticket.status == "resolved"),
                     "focus_ticket_id": None,
@@ -108,6 +113,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         info = {
             "step": self._step_idx,
             "task_id": self._task_id,
+            "seed": self._seed,
             "rewards_so_far": self._rewards,
             "resolved_tickets": sum(1 for ticket in self._tickets if ticket.status == "resolved"),
             "focus_ticket_id": recommended_ticket.id if recommended_ticket else None,
@@ -133,6 +139,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         """Return the current comprehensive state."""
         return JiraTaskState(
             task_id=self._task_id or "",
+            seed=self._seed,
             step=self._step_idx,
             max_steps=len(self._task_def["steps"]) if self._task_def else 0,
             history=[str(r) for r in self._rewards],
@@ -162,6 +169,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         lines = [
             "Jira Simulation Report:",
             f"Task: {self._task_id}",
+            f"Scenario seed: {self._seed}",
             f"Current step: {self._step_idx + 1}/{len(self._task_def['steps'])}",
             self._task_def["description"],
             "",

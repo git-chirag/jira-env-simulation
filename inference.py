@@ -39,6 +39,7 @@ TEMPERATURE = 0.0
 MAX_TOKENS = 128
 HTTP_TIMEOUT = 30
 TASK_ORDER = ["easy", "medium", "hard"]
+REFERENCE_SEEDS = {"easy": 101, "medium": 202, "hard": 303}
 ACTION_NAMES = (
     "assign_ticket",
     "start_work",
@@ -98,8 +99,11 @@ def _post_env_json(path: str, payload: Dict[str, Any]) -> EpisodePayload:
     return response.json()
 
 
-def reset_env(task_name: str) -> EpisodePayload:
-    return _post_env_json("/episodes", {"task_id": task_name})
+def reset_env(task_name: str, seed: int | None = None) -> EpisodePayload:
+    payload: Dict[str, Any] = {"task_id": task_name}
+    if seed is not None:
+        payload["seed"] = seed
+    return _post_env_json("/episodes", payload)
 
 
 def step_env(episode_id: str, action: TicketAction) -> EpisodePayload:
@@ -355,7 +359,7 @@ def run_task(
     log_start(task=task_name, env=BENCHMARK, model=MODEL_NAME)
 
     try:
-        episode_response = reset_env(task_name)
+        episode_response = reset_env(task_name, seed=REFERENCE_SEEDS[task_name])
         episode_id = str(episode_response["episode_id"])
 
         for step in range(1, max_steps + 1):
