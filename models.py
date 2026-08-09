@@ -23,6 +23,15 @@ class JiraStepRequest(BaseModel):
     action: JiraTaskAction
 
 
+class JiraEpisodeStepRequest(JiraStepRequest):
+    episode_id: str
+
+
+class JiraResetRequest(BaseModel):
+    task_id: Literal["easy", "medium", "hard"] = "easy"
+    seed: int | None = None
+
+
 class JiraTaskObservation(Observation):
     text: str
     task_id: str

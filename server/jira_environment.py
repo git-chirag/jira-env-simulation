@@ -28,16 +28,6 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
     SUPPORTS_CONCURRENT_SESSIONS = True
     PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
     SLA_THRESHOLDS = {"high": 3, "medium": 5, "low": 7}
-    _http_task_id: Optional[str] = None
-    _http_step_idx: int = 0
-    _http_done: bool = False
-    _http_rewards: List[float] = []
-    _http_action_history: List[str] = []
-    _http_commented_ticket_ids: List[int] = []
-    _http_reprioritized_ticket_ids: List[int] = []
-    _http_task_def: Any = None
-    _http_tickets: List[Ticket] = []
-    _http_dependencies: dict[int, list[int]] = {}
 
     def __init__(self):
         self._task_id: Optional[str] = None
@@ -67,8 +57,6 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._reprioritized_ticket_ids = set()
         self._dependencies = {ticket_id: deps[:] for ticket_id, deps in self._task_def.get("dependencies", {}).items()}
         self._tickets = [self._ticket_from_dict(ticket_data) for ticket_data in self._task_def.get("initial_tickets", [])]
-        self._persist_http_state()
-
         return JiraTaskObservation(
             text=self._build_observation(),
             task_id=self._task_id
@@ -77,9 +65,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
     def step(self, action: JiraTaskAction) -> JiraTaskObservation:
         """Apply an action and transition to the next state."""
         if self._task_id is None:
-            self._restore_http_state()
-        if self._task_id is None:
-            self.reset(task_id=TASK_NAMES[0])
+            raise RuntimeError("Reset the environment before calling step().")
         if self._done:
             return JiraTaskObservation(
                 text="",
@@ -119,8 +105,6 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._rewards.append(reward)
         self._action_history.append(action_signature)
         self._done = self._all_resolved() or self._step_idx >= len(self._task_def["steps"])
-        self._persist_http_state()
-
         info = {
             "step": self._step_idx,
             "task_id": self._task_id,
@@ -147,8 +131,6 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
     @property
     def state(self) -> JiraTaskState:
         """Return the current comprehensive state."""
-        if self._task_id is None:
-            self._restore_http_state()
         return JiraTaskState(
             task_id=self._task_id or "",
             step=self._step_idx,
@@ -156,34 +138,6 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             history=[str(r) for r in self._rewards],
             done=self._done
         )
-
-    def _persist_http_state(self) -> None:
-        JiraTaskEnvironment._http_task_id = self._task_id
-        JiraTaskEnvironment._http_step_idx = self._step_idx
-        JiraTaskEnvironment._http_done = self._done
-        JiraTaskEnvironment._http_rewards = list(self._rewards)
-        JiraTaskEnvironment._http_action_history = list(self._action_history)
-        JiraTaskEnvironment._http_commented_ticket_ids = sorted(self._commented_ticket_ids)
-        JiraTaskEnvironment._http_reprioritized_ticket_ids = sorted(self._reprioritized_ticket_ids)
-        JiraTaskEnvironment._http_task_def = self._task_def
-        JiraTaskEnvironment._http_dependencies = {
-            ticket_id: deps[:] for ticket_id, deps in self._dependencies.items()
-        }
-        JiraTaskEnvironment._http_tickets = [self._clone_ticket(ticket) for ticket in self._tickets]
-
-    def _restore_http_state(self) -> None:
-        self._task_id = JiraTaskEnvironment._http_task_id
-        self._step_idx = JiraTaskEnvironment._http_step_idx
-        self._done = JiraTaskEnvironment._http_done
-        self._rewards = list(JiraTaskEnvironment._http_rewards)
-        self._action_history = list(JiraTaskEnvironment._http_action_history)
-        self._commented_ticket_ids = set(JiraTaskEnvironment._http_commented_ticket_ids)
-        self._reprioritized_ticket_ids = set(JiraTaskEnvironment._http_reprioritized_ticket_ids)
-        self._task_def = JiraTaskEnvironment._http_task_def
-        self._dependencies = {
-            ticket_id: deps[:] for ticket_id, deps in JiraTaskEnvironment._http_dependencies.items()
-        }
-        self._tickets = [self._clone_ticket(ticket) for ticket in JiraTaskEnvironment._http_tickets]
 
     @staticmethod
     def _ticket_from_dict(ticket_data: dict[str, Any]) -> Ticket:
@@ -195,18 +149,6 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             assigned_to=ticket_data.get("assigned_to"),
             comments=list(ticket_data.get("comments", [])),
             created_step=ticket_data.get("created_step", 0),
-        )
-
-    @staticmethod
-    def _clone_ticket(ticket: Ticket) -> Ticket:
-        return Ticket(
-            id=ticket.id,
-            title=ticket.title,
-            priority=ticket.priority,
-            status=ticket.status,
-            assigned_to=ticket.assigned_to,
-            comments=list(ticket.comments),
-            created_step=ticket.created_step,
         )
 
     def _get_ticket(self, ticket_id: int) -> Optional[Ticket]:

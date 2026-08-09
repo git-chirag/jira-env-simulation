@@ -30,17 +30,24 @@ This environment focuses on those behaviors rather than toy-game mechanics.
 
 The environment exposes the standard interaction loop:
 
-- `POST /reset`
-- `POST /step`
-- `GET /state`
+- `POST /reset` creates an isolated episode and returns its `episode_id`
+- `POST /step` applies an action using that `episode_id`
+- `GET /state?episode_id=...` reads that episode only
 
 It also exposes:
 
 - `GET /` for a simple API landing response
 - `GET /health`
 - `GET /docs`
+- `POST /episodes` to create an episode resource
+- `POST /episodes/{episode_id}/steps` to advance it
+- `GET /episodes/{episode_id}` to inspect it
+- `DELETE /episodes/{episode_id}` to release it
 
 Each episode returns a textual observation, a bounded reward, a `done` flag, and structured state history.
+Episodes are independent: interleaved requests from multiple agents cannot
+overwrite one another. Inactive episodes expire from the in-memory store after
+one hour, and clients may delete them sooner.
 
 ## Observation Space
 
@@ -71,6 +78,7 @@ HTTP envelope:
 
 ```json
 {
+  "episode_id": "92bb6ce557c34f339f3a0262729668d5",
   "action": {
     "action": "assign_ticket",
     "ticket_id": 1,
@@ -93,6 +101,15 @@ the request against live state and performs the resulting transition.
 Missing action-specific fields, nonexistent tickets, and illegal workflow
 transitions return low-reward training feedback rather than silently targeting
 a different ticket.
+
+The canonical REST API places the identifier in the URL instead:
+
+```http
+POST /episodes/92bb6ce557c34f339f3a0262729668d5/steps
+```
+
+with `{"action": {...}}` as the request body. The `/reset`, `/step`, and
+`/state` routes remain compatibility aliases for OpenEnv clients.
 
 ## Task Ladder
 
@@ -340,6 +357,7 @@ python inference.py
 - `tasks/definitions.py` defines the published task scenarios
 - `tasks/graders.py` contains the reward shaping logic
 - `server/jira_environment.py` contains the stateful Jira workflow simulation
+- `server/episode_store.py` owns isolated in-memory episode resources
 - `server/app.py` exposes the HTTP app used by Docker and Hugging Face Spaces
 
 To run a local validation pass:

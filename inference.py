@@ -99,11 +99,17 @@ def _post_env_json(path: str, payload: Dict[str, Any]) -> EpisodePayload:
 
 
 def reset_env(task_name: str) -> EpisodePayload:
-    return _post_env_json("/reset", {"task_id": task_name})
+    return _post_env_json("/episodes", {"task_id": task_name})
 
 
-def step_env(action: TicketAction) -> EpisodePayload:
-    return _post_env_json("/step", {"action": action})
+def step_env(episode_id: str, action: TicketAction) -> EpisodePayload:
+    return _post_env_json(f"/episodes/{episode_id}/steps", {"action": action})
+
+
+def delete_env(episode_id: str) -> None:
+    response = requests.delete(f"{ENV_BASE_URL}/episodes/{episode_id}", timeout=HTTP_TIMEOUT)
+    if response.status_code not in {204, 404}:
+        response.raise_for_status()
 
 
 def extract_focus_context(observation: str) -> FocusContext:
@@ -344,11 +350,13 @@ def run_task(
     success = False
     max_steps = len(TASKS[task_name]["steps"])
     run_error: Optional[str] = None
+    episode_id: Optional[str] = None
 
     log_start(task=task_name, env=BENCHMARK, model=MODEL_NAME)
 
     try:
         episode_response = reset_env(task_name)
+        episode_id = str(episode_response["episode_id"])
 
         for step in range(1, max_steps + 1):
             if bool(episode_response.get("done", False)):
@@ -366,7 +374,7 @@ def run_task(
             error: Optional[str] = None
 
             try:
-                episode_response = step_env(action_payload)
+                episode_response = step_env(episode_id, action_payload)
                 reward = float(episode_response.get("reward")) if episode_response.get("reward") is not None else 0.01
                 done = bool(episode_response.get("done", False))
             except requests.RequestException as exc:
@@ -395,6 +403,11 @@ def run_task(
         run_error = str(exc)
     finally:
         log_end(success=success, steps=steps_taken, score=score, rewards=rewards)
+        if episode_id:
+            try:
+                delete_env(episode_id)
+            except requests.RequestException:
+                pass
 
     return {
         "task": task_name,

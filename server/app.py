@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from fastapi.responses import HTMLResponse
 
 try:
@@ -13,12 +13,26 @@ except Exception as e:  # pragma: no cover
     ) from e
 
 try:
-    from ..models import JiraStepRequest, JiraTaskAction, JiraTaskObservation, JiraTaskState
+    from ..models import (
+        JiraEpisodeStepRequest,
+        JiraResetRequest,
+        JiraStepRequest,
+        JiraTaskAction,
+        JiraTaskObservation,
+    )
     from ..tasks.definitions import TASKS
+    from .episode_store import EpisodeCapacityError, EpisodeNotFoundError, EpisodeStore
     from .jira_environment import JiraTaskEnvironment
 except (ModuleNotFoundError, ImportError):
-    from models import JiraStepRequest, JiraTaskAction, JiraTaskObservation, JiraTaskState
+    from models import (
+        JiraEpisodeStepRequest,
+        JiraResetRequest,
+        JiraStepRequest,
+        JiraTaskAction,
+        JiraTaskObservation,
+    )
     from tasks.definitions import TASKS
+    from server.episode_store import EpisodeCapacityError, EpisodeNotFoundError, EpisodeStore
     from server.jira_environment import JiraTaskEnvironment
 
 
@@ -41,8 +55,10 @@ def _remove_generated_route(path: str) -> None:
 _remove_generated_route("/state")
 _remove_generated_route("/ws")
 _remove_generated_route("/step")
+_remove_generated_route("/reset")
 
 router = APIRouter()
+episode_store = EpisodeStore()
 
 
 def _render_task_cards() -> str:
@@ -287,15 +303,15 @@ def root() -> HTMLResponse:
           <div class="endpoint-grid">
             <section class="endpoint">
               <strong><code>POST /reset</code></strong>
-              <p>Starts a task episode and returns the first Jira observation.</p>
+              <p>Starts an isolated task episode and returns its ID and first Jira observation.</p>
             </section>
             <section class="endpoint">
               <strong><code>POST /step</code></strong>
-              <p>Applies one workflow action and returns reward, observation, and done state.</p>
+              <p>Applies one workflow action to the explicitly identified episode.</p>
             </section>
             <section class="endpoint">
               <strong><code>GET /state</code></strong>
-              <p>Returns the current task id, step count, reward history, and completion state.</p>
+              <p>Returns state for the supplied <code>episode_id</code> without affecting other agents.</p>
             </section>
             <section class="endpoint">
               <strong><code>GET /docs</code></strong>
@@ -310,25 +326,107 @@ def root() -> HTMLResponse:
     return HTMLResponse(content=html)
 
 
-@router.get("/state", response_model=JiraTaskState)
-def get_state() -> JiraTaskState:
-    env = JiraTaskEnvironment()
-    return env.state
+def _episode_not_found(episode_id: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Episode '{episode_id}' does not exist or has expired.",
+    )
 
 
-@router.post("/step")
-def step(payload: JiraStepRequest) -> dict[str, Any]:
-    env = JiraTaskEnvironment()
-    result = env.step(payload.action)
+def _create_episode(payload: JiraResetRequest) -> dict[str, Any]:
+    try:
+        episode_id, observation = episode_store.create(payload.task_id, seed=payload.seed)
+    except EpisodeCapacityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     return {
+        "episode_id": episode_id,
+        "observation": {
+            "text": observation.text,
+            "task_id": observation.task_id,
+        },
+        "reward": 0.0,
+        "done": False,
+        "info": {"episode_id": episode_id, "task_id": observation.task_id},
+    }
+
+
+def _step_episode(episode_id: str, action: JiraTaskAction) -> dict[str, Any]:
+    try:
+        result = episode_store.step(episode_id, action)
+    except EpisodeNotFoundError as exc:
+        raise _episode_not_found(episode_id) from exc
+    return {
+        "episode_id": episode_id,
         "observation": {
             "text": result.text,
             "task_id": result.task_id,
         },
         "reward": result.reward,
         "done": result.done,
-        "info": result.metadata or {},
+        "info": {"episode_id": episode_id, **(result.metadata or {})},
     }
+
+
+def _get_episode_state(episode_id: str) -> dict[str, Any]:
+    try:
+        state_value = episode_store.state(episode_id)
+    except EpisodeNotFoundError as exc:
+        raise _episode_not_found(episode_id) from exc
+    state_payload = (
+        state_value.model_dump()
+        if hasattr(state_value, "model_dump")
+        else state_value.dict()
+    )
+    return {**state_payload, "episode_id": episode_id}
+
+
+@router.post("/episodes", status_code=status.HTTP_201_CREATED)
+def create_episode(payload: JiraResetRequest) -> dict[str, Any]:
+    """Create an isolated Jira episode resource."""
+    return _create_episode(payload)
+
+
+@router.get("/episodes/{episode_id}")
+def get_episode(episode_id: str) -> dict[str, Any]:
+    """Return one episode's current state."""
+    return _get_episode_state(episode_id)
+
+
+@router.post("/episodes/{episode_id}/steps")
+def step_episode(episode_id: str, payload: JiraStepRequest) -> dict[str, Any]:
+    """Apply an action to one isolated episode."""
+    return _step_episode(episode_id, payload.action)
+
+
+@router.delete("/episodes/{episode_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_episode(episode_id: str) -> Response:
+    """Explicitly release an episode before its inactivity timeout."""
+    try:
+        episode_store.delete(episode_id)
+    except EpisodeNotFoundError as exc:
+        raise _episode_not_found(episode_id) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/reset")
+def reset(payload: JiraResetRequest) -> dict[str, Any]:
+    """OpenEnv-compatible alias for creating an episode."""
+    return _create_episode(payload)
+
+
+@router.get("/state")
+def get_state(episode_id: str = Query(...)) -> dict[str, Any]:
+    """OpenEnv-compatible alias for reading an episode resource."""
+    return _get_episode_state(episode_id)
+
+
+@router.post("/step")
+def step(payload: JiraEpisodeStepRequest) -> dict[str, Any]:
+    """OpenEnv-compatible step endpoint with an explicit episode id."""
+    return _step_episode(payload.episode_id, payload.action)
 
 
 app.include_router(router)
@@ -342,9 +440,8 @@ def main():
         uv run --project . server
         python -m jira_env_simulation.server.app
 
-    For production deployments, consider using uvicorn directly with
-    multiple workers:
-        uvicorn jira_env_simulation.server.app:app --workers 4
+    The bundled episode store is process-local, so run one Uvicorn worker.
+    Horizontal deployments should replace EpisodeStore with shared storage.
     """
     import argparse
     import uvicorn

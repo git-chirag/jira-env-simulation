@@ -30,6 +30,14 @@ endpoints:
   step: /step
   state: /state
 
+episodes:
+  id_field: episode_id
+  ttl_seconds: 3600
+  create: /episodes
+  step: /episodes/{episode_id}/steps
+  state: /episodes/{episode_id}
+  delete: /episodes/{episode_id}
+
 tasks:
   - id: easy
     description: Assign and resolve a single high-priority ticket correctly.
