@@ -53,7 +53,6 @@ def _remove_generated_route(path: str) -> None:
 
 
 _remove_generated_route("/state")
-_remove_generated_route("/ws")
 _remove_generated_route("/step")
 _remove_generated_route("/reset")
 

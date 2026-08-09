@@ -48,6 +48,7 @@ class JiraClient(EnvClient[JiraTaskAction, JiraTaskObservation, JiraTaskState]):
         """
         return JiraTaskState(
             task_id=payload.get("task_id", ""),
+            seed=payload.get("seed"),
             step=payload.get("step", 0),
             max_steps=payload.get("max_steps", 0),
             history=payload.get("history", []),

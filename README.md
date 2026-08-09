@@ -39,6 +39,7 @@ It also exposes:
 - `GET /` for a simple API landing response
 - `GET /health`
 - `GET /docs`
+- `WS /ws` for the typed OpenEnv `JiraClient`
 - `POST /episodes` to create an episode resource
 - `POST /episodes/{episode_id}/steps` to advance it
 - `GET /episodes/{episode_id}` to inspect it
@@ -377,6 +378,10 @@ python inference.py
 - `server/jira_environment.py` contains the stateful Jira workflow simulation
 - `server/episode_store.py` owns isolated in-memory episode resources
 - `server/app.py` exposes the HTTP app used by Docker and Hugging Face Spaces
+
+`server/jira_environment.py` is the single authoritative transition engine.
+Both REST episodes and WebSocket client sessions create isolated instances of
+that same class.
 
 To run a local validation pass:
 

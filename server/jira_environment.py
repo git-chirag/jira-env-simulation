@@ -233,7 +233,10 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "Choose an action and ticket_id: assign_ticket, start_work, resolve_ticket, "
             "change_priority, or add_comment."
         )
-        lines.append('Example: {"action":"assign_ticket","ticket_id":1,"assignee":"agent"}')
+        example_ticket_id = focus_ticket.id if focus_ticket else 1
+        lines.append(
+            f'Example: {{"action":"assign_ticket","ticket_id":{example_ticket_id},"assignee":"agent"}}'
+        )
         return "\n".join(lines)
 
     def _select_focus_ticket(self) -> Optional[Ticket]:
