@@ -16,6 +16,7 @@ Stdout format (must not deviate):
     [END]   success=<true|false> steps=<n> score=<0.000> rewards=<r1,r2,...>
 """
 
+import json
 import os
 import random
 import re
@@ -40,17 +41,19 @@ HTTP_TIMEOUT = 30
 TASK_ORDER = ["easy", "medium", "hard"]
 ACTION_NAMES = (
     "assign_ticket",
+    "start_work",
     "resolve_ticket",
-    "update_status",
     "change_priority",
     "add_comment",
 )
 POLICY_SAFE_LLM = "safe_llm"
 POLICY_RANDOM = "random"
-FOCUS_LINE_PATTERN = re.compile(r"Current focus:\s*Ticket #(\d+)(.*)", re.IGNORECASE | re.DOTALL)
+FOCUS_LINE_PATTERN = re.compile(r"(?:Recommended|Current) focus:\s*Ticket #(\d+)(.*)", re.IGNORECASE | re.DOTALL)
+TICKET_ID_PATTERN = re.compile(r"Ticket #(\d+)", re.IGNORECASE)
 TICKET_PRIORITY_PATTERN = "Ticket #{ticket_id} .*? is (\\w+) priority"
 EpisodePayload = Dict[str, Any]
 FocusContext = Dict[str, Any]
+TicketAction = Dict[str, Any]
 
 SYSTEM_PROMPT = textwrap.dedent(
     """
@@ -63,15 +66,14 @@ SYSTEM_PROMPT = textwrap.dedent(
     2. Check whether the focus ticket is blocked, unassigned, or ready to resolve.
     3. Choose the single best next workflow action.
 
-    Based on the observation, choose exactly one of these actions:
-      ASSIGN_TICKET
-      RESOLVE_TICKET
-      UPDATE_STATUS
-      CHANGE_PRIORITY
-      ADD_COMMENT
+    Choose a ticket and exactly one action: assign_ticket, start_work,
+    resolve_ticket, change_priority, or add_comment.
 
-    Reply with EXACTLY ONE ACTION NAME.
-    No explanation. No punctuation. No extra text.
+    Reply with exactly one JSON object containing action and ticket_id.
+    Include assignee for assign_ticket, priority and reason for
+    change_priority, and comment for add_comment.
+    Example: {"action":"assign_ticket","ticket_id":1,"assignee":"agent"}
+    Do not include explanation or markdown.
     """
 ).strip()
 
@@ -100,8 +102,8 @@ def reset_env(task_name: str) -> EpisodePayload:
     return _post_env_json("/reset", {"task_id": task_name})
 
 
-def step_env(action_name: str) -> EpisodePayload:
-    return _post_env_json("/step", {"action": {"action": action_name}})
+def step_env(action: TicketAction) -> EpisodePayload:
+    return _post_env_json("/step", {"action": action})
 
 
 def extract_focus_context(observation: str) -> FocusContext:
@@ -147,12 +149,12 @@ def extract_focus_context(observation: str) -> FocusContext:
 
 def choose_rule_based_action(observation: str) -> str:
     text = observation.lower()
-    focus_text = text.split("current focus:", 1)[1] if "current focus:" in text else text
+    focus_text = re.split(r"(?:recommended|current) focus:", text, maxsplit=1)[-1]
 
     if "unassigned" in focus_text or "none are assigned yet" in text or "no ticket is assigned yet" in text:
         return "assign_ticket"
     if "needs active work before it can be resolved" in text or "move it into active work before trying to close it" in text:
-        return "update_status"
+        return "start_work"
     if "ready to resolve" in focus_text or "ready to close" in focus_text or "can be resolved safely" in focus_text:
         return "resolve_ticket"
     if "complete the work cleanly" in text:
@@ -165,23 +167,83 @@ def choose_rule_based_action(observation: str) -> str:
     return "assign_ticket"
 
 
-def normalize_action(text: str) -> Optional[str]:
-    candidate = (text or "").strip().lower()
-    for action in ACTION_NAMES:
-        if action in candidate:
-            return action
-        if action.upper() in (text or ""):
-            return action
-    return None
+def normalize_action(text: str) -> Optional[TicketAction]:
+    candidate = (text or "").strip()
+    if candidate.startswith("```"):
+        candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE)
+    try:
+        payload = json.loads(candidate)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+    if not isinstance(payload, dict):
+        return None
+    action_name = str(payload.get("action", "")).strip().lower()
+    ticket_id = payload.get("ticket_id")
+    if action_name not in ACTION_NAMES or not isinstance(ticket_id, int):
+        return None
+
+    normalized: TicketAction = {"action": action_name, "ticket_id": ticket_id}
+    for field in ("assignee", "priority", "comment", "reason"):
+        value = payload.get(field)
+        if isinstance(value, str) and value.strip():
+            normalized[field] = value.strip()
+    if "priority" in normalized and normalized["priority"].lower() not in {"low", "medium", "high"}:
+        normalized.pop("priority")
+    return normalized
+
+
+def extract_ticket_ids(observation: str) -> list[int]:
+    return sorted({int(match) for match in TICKET_ID_PATTERN.findall(observation or "")})
+
+
+def build_action_payload(action_name: str, ticket_id: int) -> TicketAction:
+    payload: TicketAction = {"action": action_name, "ticket_id": ticket_id}
+    if action_name == "assign_ticket":
+        payload["assignee"] = "agent"
+    elif action_name == "change_priority":
+        payload.update(
+            priority="high",
+            reason="Escalated by the baseline policy because the ticket is approaching SLA risk.",
+        )
+    elif action_name == "add_comment":
+        payload["comment"] = "Investigating the selected ticket and documenting current risk."
+    return payload
+
+
+def action_is_plausible(action: TicketAction, observation: str) -> bool:
+    action_name = action["action"]
+    ticket_id = action["ticket_id"]
+    ticket_line = next(
+        (
+            line.lower()
+            for line in (observation or "").splitlines()
+            if line.lower().startswith(f"ticket #{ticket_id} ")
+        ),
+        "",
+    )
+    if not ticket_line or "already resolved" in ticket_line:
+        return False
+    if action_name == "assign_ticket":
+        return bool(action.get("assignee")) and "currently unassigned" in ticket_line
+    if action_name == "start_work":
+        return "needs active work" in ticket_line and "blocked until" not in ticket_line
+    if action_name == "resolve_ticket":
+        return "ready to resolve" in ticket_line and "blocked until" not in ticket_line
+    if action_name == "change_priority":
+        return bool(action.get("priority") and action.get("reason"))
+    if action_name == "add_comment":
+        return bool(action.get("comment"))
+    return False
 
 
 def allowed_actions_for_observation(observation: str) -> tuple[str, ...]:
     text = observation.lower()
-    focus_text = text.split("current focus:", 1)[1] if "current focus:" in text else text
+    focus_text = re.split(r"(?:recommended|current) focus:", text, maxsplit=1)[-1]
     if "currently unassigned" in focus_text:
         return ("assign_ticket", "add_comment")
     if "needs active work before it can be resolved" in text or "move it into active work before trying to close it" in text:
-        return ("update_status", "add_comment")
+        return ("start_work", "add_comment")
     if "ready to resolve" in focus_text or "ready to close" in focus_text or "complete the work cleanly" in focus_text:
         return ("resolve_ticket", "add_comment")
     if "blocked until" in focus_text:
@@ -194,7 +256,7 @@ def choose_random_action(observation: str, rng: random.Random) -> str:
     return rng.choice(list(allowed_actions))
 
 
-def get_model_suggestion(client: OpenAI, observation: str, decision_history: List[str]) -> Optional[str]:
+def get_model_suggestion(client: OpenAI, observation: str, decision_history: List[str]) -> Optional[TicketAction]:
     focus_context = extract_focus_context(observation)
     history_block = "\n".join(decision_history[-3:]) if decision_history else "None"
     user_prompt = (
@@ -226,16 +288,19 @@ def get_model_suggestion(client: OpenAI, observation: str, decision_history: Lis
         return None
 
 
-def choose_action(client: OpenAI, observation: str, decision_history: List[str]) -> str:
+def choose_action(client: OpenAI, observation: str, decision_history: List[str]) -> TicketAction:
     allowed_actions = allowed_actions_for_observation(observation)
     rule_action = choose_rule_based_action(observation)
     model_action = get_model_suggestion(client, observation, decision_history)
+    context = extract_focus_context(observation)
+    focus_ticket_id = context.get("focus_ticket_id")
+    visible_ticket_ids = extract_ticket_ids(observation)
 
-    if model_action in allowed_actions:
+    if model_action and model_action.get("ticket_id") in visible_ticket_ids and action_is_plausible(model_action, observation):
         return model_action
-    if rule_action in allowed_actions:
-        return rule_action
-    return allowed_actions[0]
+    selected_action = rule_action if rule_action in allowed_actions else allowed_actions[0]
+    selected_ticket_id = int(focus_ticket_id or (visible_ticket_ids[0] if visible_ticket_ids else 1))
+    return build_action_payload(selected_action, selected_ticket_id)
 
 
 def choose_action_with_context(
@@ -244,15 +309,24 @@ def choose_action_with_context(
     decision_history: List[str],
     policy: str,
     rng: Optional[random.Random] = None,
-) -> Tuple[str, FocusContext]:
+) -> Tuple[TicketAction, FocusContext]:
     context = extract_focus_context(observation)
     if policy == POLICY_RANDOM:
-        action = choose_random_action(observation, rng or random.Random(42))
-        context["reasoning_summary"] = f"{context['reasoning_summary']}; random policy selected {action}"
+        random_source = rng or random.Random(42)
+        action_name = choose_random_action(observation, random_source)
+        visible_ticket_ids = extract_ticket_ids(observation)
+        ticket_id = random_source.choice(visible_ticket_ids) if visible_ticket_ids else 1
+        action = build_action_payload(action_name, ticket_id)
+        context["reasoning_summary"] = (
+            f"{context['reasoning_summary']}; random policy selected {action_name} on ticket #{ticket_id}"
+        )
         return action, context
 
     action = choose_action(client, observation, decision_history)
-    context["reasoning_summary"] = f"{context['reasoning_summary']}; safe policy selected {action}"
+    context["reasoning_summary"] = (
+        f"{context['reasoning_summary']}; safe policy selected {action['action']} "
+        f"on ticket #{action['ticket_id']}"
+    )
     return action, context
 
 
@@ -281,17 +355,18 @@ def run_task(
                 break
 
             observation_text = episode_response.get("observation", {}).get("text", "")
-            action_str, focus_context = choose_action_with_context(
+            action_payload, focus_context = choose_action_with_context(
                 client,
                 observation_text,
                 decision_history,
                 policy,
                 rng=rng,
             )
+            action_str = str(action_payload["action"])
             error: Optional[str] = None
 
             try:
-                episode_response = step_env(action_str)
+                episode_response = step_env(action_payload)
                 reward = float(episode_response.get("reward")) if episode_response.get("reward") is not None else 0.01
                 done = bool(episode_response.get("done", False))
             except requests.RequestException as exc:
@@ -301,11 +376,12 @@ def run_task(
 
             rewards.append(reward)
             steps_taken = step
-            log_step(step=step, action=action_str, reward=reward, done=done, error=error)
-            if action_str == "resolve_ticket" and reward >= 0.5 and focus_context.get("focus_ticket_id") is not None:
-                resolved_order.append(int(focus_context["focus_ticket_id"]))
+            action_log = json.dumps(action_payload, separators=(",", ":"))
+            log_step(step=step, action=action_log, reward=reward, done=done, error=error)
+            if action_str == "resolve_ticket" and reward >= 0.5:
+                resolved_order.append(int(action_payload["ticket_id"]))
             decision_history.append(
-                f"Step {step}: {focus_context.get('reasoning_summary', 'n/a')} -> {action_str} -> reward {reward:.2f}"
+                f"Step {step}: {focus_context.get('reasoning_summary', 'n/a')} -> {action_log} -> reward {reward:.2f}"
             )
 
             if done:

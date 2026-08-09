@@ -1,11 +1,22 @@
-from typing import List
+from typing import List, Literal
 
 from openenv.core.env_server.types import Action, Observation, State
 from pydantic import BaseModel
 
 
 class JiraTaskAction(Action):
-    action: str
+    action: Literal[
+        "assign_ticket",
+        "start_work",
+        "resolve_ticket",
+        "change_priority",
+        "add_comment",
+    ]
+    ticket_id: int
+    assignee: str | None = None
+    priority: Literal["low", "medium", "high"] | None = None
+    comment: str | None = None
+    reason: str | None = None
 
 
 class JiraStepRequest(BaseModel):

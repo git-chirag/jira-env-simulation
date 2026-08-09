@@ -101,15 +101,23 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             )
 
         self._step_idx += 1
-        normalized_action = (action.action or "").strip().lower()
-        target_ticket = self._select_focus_ticket()
-        context = self._build_transition_context(normalized_action, target_ticket)
-        self._apply_action(normalized_action, target_ticket, context)
+        normalized_action = action.action.strip().lower()
+        recommended_ticket = self._select_focus_ticket()
+        target_ticket = self._get_ticket(action.ticket_id)
+        action_signature = f"{normalized_action}:{action.ticket_id}"
+        context = self._build_transition_context(
+            normalized_action,
+            action_signature,
+            action.ticket_id,
+            target_ticket,
+            recommended_ticket,
+        )
+        self._apply_action(action, normalized_action, target_ticket, context)
         self._finalize_transition_context(normalized_action, context)
         reward = grade_action(self._task_id, normalized_action, context)
         reward = max(0.01, min(reward, 0.99))
         self._rewards.append(reward)
-        self._action_history.append(normalized_action)
+        self._action_history.append(action_signature)
         self._done = self._all_resolved() or self._step_idx >= len(self._task_def["steps"])
         self._persist_http_state()
 
@@ -118,8 +126,11 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "task_id": self._task_id,
             "rewards_so_far": self._rewards,
             "resolved_tickets": sum(1 for ticket in self._tickets if ticket.status == "resolved"),
-            "focus_ticket_id": target_ticket.id if target_ticket else None,
-            "focus_priority": target_ticket.priority if target_ticket else None,
+            "focus_ticket_id": recommended_ticket.id if recommended_ticket else None,
+            "focus_priority": recommended_ticket.priority if recommended_ticket else None,
+            "target_ticket_id": action.ticket_id,
+            "target_priority": target_ticket.priority if target_ticket else None,
+            "selected_recommended_ticket": context["selected_recommended_ticket"],
             "blocked": context["blocked"],
             "action_effect": self._describe_action_effect(normalized_action, context),
             "reward_reason": self._describe_reward_reason(normalized_action, context),
@@ -198,6 +209,12 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             created_step=ticket.created_step,
         )
 
+    def _get_ticket(self, ticket_id: int) -> Optional[Ticket]:
+        for ticket in self._tickets:
+            if ticket.id == ticket_id:
+                return ticket
+        return None
+
     def _build_observation(self) -> str:
         focus_ticket = self._select_focus_ticket()
         lines = [
@@ -241,28 +258,32 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             dependency_list = ", ".join(f"#{dep}" for dep in self._dependencies.get(focus_ticket.id, []))
             lines.append("")
             lines.append(
-                f"Current focus: Ticket #{focus_ticket.id} remains blocked until dependency ticket(s) {dependency_list} are resolved."
+                f"Recommended focus: Ticket #{focus_ticket.id} remains blocked until dependency ticket(s) {dependency_list} are resolved."
             )
         elif not focus_ticket.assigned_to:
             lines.append("")
             lines.append(
-                f"Current focus: Ticket #{focus_ticket.id} is the most urgent open item and is currently unassigned."
+                f"Recommended focus: Ticket #{focus_ticket.id} is the most urgent open item and is currently unassigned."
             )
             lines.append("The best next move starts progress on the current focus ticket.")
         elif focus_ticket.status != "in_progress":
             lines.append("")
             lines.append(
-                f"Current focus: Ticket #{focus_ticket.id} is assigned but still marked {focus_ticket.status}."
+                f"Recommended focus: Ticket #{focus_ticket.id} is assigned but still marked {focus_ticket.status}."
             )
             lines.append("Move it into active work before trying to close it.")
         else:
             lines.append("")
             lines.append(
-                f"Current focus: Ticket #{focus_ticket.id} is assigned and ready to close."
+                f"Recommended focus: Ticket #{focus_ticket.id} is assigned and ready to close."
             )
             lines.append("The next move should complete the work cleanly.")
 
-        lines.append("Choose one action type: assign_ticket, resolve_ticket, add_comment, update_status, or change_priority.")
+        lines.append(
+            "Choose an action and ticket_id: assign_ticket, start_work, resolve_ticket, "
+            "change_priority, or add_comment."
+        )
+        lines.append('Example: {"action":"assign_ticket","ticket_id":1,"assignee":"agent"}')
         return "\n".join(lines)
 
     def _select_focus_ticket(self) -> Optional[Ticket]:
@@ -274,11 +295,18 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         candidates = ready if ready else unresolved
         return sorted(candidates, key=lambda ticket: (self.PRIORITY_RANK.get(ticket.priority, 3), ticket.id))[0]
 
-    def _build_transition_context(self, action: str, target_ticket: Optional[Ticket]) -> dict[str, Any]:
+    def _build_transition_context(
+        self,
+        action: str,
+        action_signature: str,
+        requested_ticket_id: int,
+        target_ticket: Optional[Ticket],
+        recommended_ticket: Optional[Ticket],
+    ) -> dict[str, Any]:
         action_valid = action in {
             "assign_ticket",
+            "start_work",
             "resolve_ticket",
-            "update_status",
             "change_priority",
             "add_comment",
         }
@@ -290,10 +318,16 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "action_valid": action_valid,
             "target_exists": target_ticket is not None,
             "invalid_action": not action_valid,
+            "requested_ticket_id": requested_ticket_id,
+            "recommended_ticket_id": recommended_ticket.id if recommended_ticket else None,
+            "selected_recommended_ticket": bool(
+                target_ticket and recommended_ticket and target_ticket.id == recommended_ticket.id
+            ),
             "blocked": blocked,
             "previous_action": self._action_history[-1] if self._action_history else None,
-            "repeated_action": bool(self._action_history and self._action_history[-1] == action),
+            "repeated_action": bool(self._action_history and self._action_history[-1] == action_signature),
             "priority_before": target_ticket.priority if target_ticket else None,
+            "priority_after": target_ticket.priority if target_ticket else None,
             "status_before": target_ticket.status if target_ticket else None,
             "assigned_before": bool(target_ticket.assigned_to) if target_ticket else False,
             "ready_before": bool(target_ticket and target_ticket.assigned_to and target_ticket.status == "in_progress" and not blocked),
@@ -301,7 +335,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "higher_priority_ready_before": self._has_higher_priority_ready_ticket(target_ticket),
             "sla_risk": self._is_sla_risk(target_ticket),
             "assigned_now": False,
-            "status_updated": False,
+            "work_started": False,
             "resolved_now": False,
             "priority_changed": False,
             "comment_added": False,
@@ -310,6 +344,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "within_sla": False,
             "dependency_cleared_now": False,
             "action_success": False,
+            "missing_action_parameter": None,
             "comment_useful": False,
             "priority_change_useful": False,
             "productive_action": False,
@@ -333,11 +368,14 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             context["comment_added"] and (context["blocked"] or context["sla_risk"])
         )
         context["priority_change_useful"] = bool(
-            context["priority_changed"] and context["sla_risk"] and context["priority_before"] != "high"
+            context["priority_changed"]
+            and context["sla_risk"]
+            and self.PRIORITY_RANK.get(context["priority_after"], 3)
+            < self.PRIORITY_RANK.get(context["priority_before"], 3)
         )
         context["productive_action"] = bool(
             context["assigned_now"]
-            or context["status_updated"]
+            or context["work_started"]
             or context["resolved_now"]
             or context["priority_change_useful"]
             or context["comment_useful"]
@@ -345,14 +383,34 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         context["no_progress"] = not context["productive_action"]
         context["repeated_no_progress"] = bool(context["repeated_action"] and context["no_progress"])
 
-    def _apply_action(self, action: str, target_ticket: Optional[Ticket], context: dict[str, Any]) -> None:
+    def _apply_action(
+        self,
+        action_data: JiraTaskAction,
+        action: str,
+        target_ticket: Optional[Ticket],
+        context: dict[str, Any],
+    ) -> None:
         if target_ticket is None or not context["action_valid"]:
             return
 
         if action == "assign_ticket":
-            if not target_ticket.assigned_to:
-                target_ticket.assigned_to = "agent"
+            assignee = (action_data.assignee or "").strip()
+            if not assignee:
+                context["missing_action_parameter"] = "assignee"
+            elif not target_ticket.assigned_to and target_ticket.status != "resolved":
+                target_ticket.assigned_to = assignee
                 context["assigned_now"] = True
+                context["action_success"] = True
+            return
+
+        if action == "start_work":
+            if (
+                target_ticket.status == "open"
+                and target_ticket.assigned_to
+                and not context["blocked"]
+            ):
+                target_ticket.status = "in_progress"
+                context["work_started"] = True
                 context["action_success"] = True
             return
 
@@ -364,35 +422,42 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
                 and not context["blocked"]
             ):
                 target_ticket.status = "resolved"
+                resolution_comment = (action_data.comment or "").strip()
+                if resolution_comment:
+                    target_ticket.comments.append(resolution_comment)
                 context["resolved_now"] = True
                 context["within_sla"] = self._resolved_within_sla(target_ticket)
                 context["dependency_cleared_now"] = self._clears_dependency(target_ticket.id)
                 context["action_success"] = True
             return
 
-        if action == "update_status":
-            if target_ticket.status not in {"in_progress", "resolved"}:
-                target_ticket.status = "in_progress"
-                context["status_updated"] = True
-                context["action_success"] = True
-            return
-
         if action == "change_priority":
-            new_priority = self._next_priority(target_ticket.priority)
-            if new_priority != target_ticket.priority:
+            new_priority = action_data.priority
+            reason = (action_data.reason or "").strip()
+            if new_priority is None:
+                context["missing_action_parameter"] = "priority"
+            elif not reason:
+                context["missing_action_parameter"] = "reason"
+            elif target_ticket.status != "resolved" and new_priority != target_ticket.priority:
                 context["priority_change_first_time"] = target_ticket.id not in self._reprioritized_ticket_ids
                 target_ticket.priority = new_priority
+                context["priority_after"] = new_priority
+                target_ticket.comments.append(f"Priority changed: {reason}")
                 self._reprioritized_ticket_ids.add(target_ticket.id)
                 context["priority_changed"] = True
                 context["action_success"] = True
             return
 
         if action == "add_comment":
-            context["comment_first_time"] = target_ticket.id not in self._commented_ticket_ids
-            target_ticket.comments.append(f"Step {self._step_idx}: investigating")
-            self._commented_ticket_ids.add(target_ticket.id)
-            context["comment_added"] = True
-            context["action_success"] = True
+            comment = (action_data.comment or "").strip()
+            if not comment:
+                context["missing_action_parameter"] = "comment"
+            else:
+                context["comment_first_time"] = target_ticket.id not in self._commented_ticket_ids
+                target_ticket.comments.append(comment)
+                self._commented_ticket_ids.add(target_ticket.id)
+                context["comment_added"] = True
+                context["action_success"] = True
 
     def _is_blocked(self, ticket: Optional[Ticket]) -> bool:
         if ticket is None:
@@ -440,23 +505,24 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
                 return True
         return False
 
-    def _next_priority(self, priority: str) -> str:
-        if priority == "low":
-            return "medium"
-        if priority == "medium":
-            return "high"
-        return "high"
-
     @staticmethod
     def _describe_action_effect(action: str, context: dict[str, Any]) -> str:
         if not context["target_exists"]:
-            return "no_focus_ticket"
+            return "ticket_not_found"
         if not context["action_valid"]:
             return "invalid_action"
+        if context["missing_action_parameter"]:
+            return f"missing_{context['missing_action_parameter']}"
         if action == "assign_ticket":
             return "ticket_assigned" if context["assigned_now"] else "assignment_no_effect"
-        if action == "update_status":
-            return "status_updated_to_in_progress" if context["status_updated"] else "status_update_no_effect"
+        if action == "start_work":
+            if context["work_started"]:
+                return "work_started"
+            if context["blocked"]:
+                return "start_failed_blocked"
+            if not context["assigned_before"]:
+                return "start_failed_unassigned"
+            return "start_no_effect"
         if action == "resolve_ticket":
             if context["resolved_now"]:
                 return "ticket_resolved"
@@ -476,19 +542,21 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
     @staticmethod
     def _describe_reward_reason(action: str, context: dict[str, Any]) -> str:
         if not context["target_exists"]:
-            return "no focus ticket was available"
+            return f"ticket #{context['requested_ticket_id']} does not exist"
         if not context["action_valid"]:
             return "action name was not recognized"
+        if context["missing_action_parameter"]:
+            return f"{action} requires {context['missing_action_parameter']}"
         if action == "resolve_ticket" and context["blocked"]:
-            return "focus ticket is blocked by unresolved dependencies"
+            return "selected ticket is blocked by unresolved dependencies"
         if action == "assign_ticket" and context["assigned_now"]:
-            return f"assigned the {context['priority_before']} priority focus ticket"
-        if action == "update_status" and context["status_updated"]:
-            return "moved the assigned focus ticket into active work"
+            return f"assigned the selected {context['priority_before']} priority ticket"
+        if action == "start_work" and context["work_started"]:
+            return "moved the selected assigned ticket into active work"
         if action == "resolve_ticket" and context["resolved_now"]:
             if context["within_sla"]:
-                return "resolved the focus ticket within SLA"
-            return "resolved the focus ticket after SLA pressure increased"
+                return "resolved the selected ticket within SLA"
+            return "resolved the selected ticket after SLA pressure increased"
         if action == "change_priority" and context["priority_changed"]:
             if context["priority_change_useful"]:
                 return "reprioritized a ticket that was approaching SLA risk"

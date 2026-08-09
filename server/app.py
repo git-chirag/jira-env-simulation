@@ -49,8 +49,8 @@ def _render_task_cards() -> str:
     cards: list[str] = []
     reference_scores = {
         "easy": "0.650",
-        "medium": "0.469",
-        "hard": "0.399",
+        "medium": "0.481",
+        "hard": "0.406",
     }
     for task_id, definition in TASKS.items():
         cards.append(
@@ -232,7 +232,7 @@ def root() -> HTMLResponse:
             </div>
             <div class="metric">
               <strong>Supported actions</strong>
-              <span><code>assign_ticket</code>, <code>resolve_ticket</code>, <code>update_status</code>, <code>change_priority</code>, <code>add_comment</code></span>
+              <span><code>assign_ticket</code>, <code>start_work</code>, <code>resolve_ticket</code>, <code>change_priority</code>, <code>add_comment</code></span>
             </div>
             <div class="metric">
               <strong>API</strong>

@@ -51,7 +51,7 @@ Observations are natural-language Jira summaries. Each observation includes:
 - ticket summaries for all visible tickets
 - assignment status
 - blocking dependency status
-- a short hint about the current focus ticket
+- a short hint about the recommended focus ticket
 
 The observation format is intentionally textual so that a general-purpose LLM agent must interpret workflow state rather than rely on a hand-engineered game board.
 
@@ -60,12 +60,39 @@ The observation format is intentionally textual so that a general-purpose LLM ag
 The action model supports five operational moves:
 
 - `assign_ticket`
+- `start_work`
 - `resolve_ticket`
-- `update_status`
 - `change_priority`
 - `add_comment`
 
-These are intentionally simple action labels, but their effect depends on the live environment state.
+Every action selects a `ticket_id`; action-specific fields provide the assignee,
+new priority, justification, or comment when needed. Requests retain the nested
+HTTP envelope:
+
+```json
+{
+  "action": {
+    "action": "assign_ticket",
+    "ticket_id": 1,
+    "assignee": "agent"
+  }
+}
+```
+
+The agent chooses the target and workflow intention. The environment validates
+the request against live state and performs the resulting transition.
+
+| Action | Required action fields | Environment effect |
+| :--- | :--- | :--- |
+| `assign_ticket` | `ticket_id`, `assignee` | Sets ownership without changing status |
+| `start_work` | `ticket_id` | Moves an assigned, unblocked ticket from `open` to `in_progress` |
+| `resolve_ticket` | `ticket_id` | Moves eligible `in_progress` work to `resolved`; `comment` is optional |
+| `change_priority` | `ticket_id`, `priority`, `reason` | Applies a justified triage decision |
+| `add_comment` | `ticket_id`, `comment` | Records the agent-supplied note |
+
+Missing action-specific fields, nonexistent tickets, and illegal workflow
+transitions return low-reward training feedback rather than silently targeting
+a different ticket.
 
 ## Task Ladder
 
@@ -129,8 +156,8 @@ Resolving within SLA adds a bonus. Missing the window reduces the reward for the
 The environment intentionally models simple but realistic operational discipline:
 
 - `assign_ticket` gives ownership to the agent but does not automatically start active work
-- `update_status` is used to move an assigned ticket into `in_progress`
-- `resolve_ticket` only succeeds when the focus ticket is:
+- `start_work` moves an assigned, unblocked ticket from `open` to `in_progress`
+- `resolve_ticket` only succeeds when the selected ticket is:
   - assigned
   - already `in_progress`
   - not blocked by dependencies
@@ -138,7 +165,7 @@ The environment intentionally models simple but realistic operational discipline
 This means the cleanest `easy` trajectory is now:
 
 1. `assign_ticket`
-2. `update_status`
+2. `start_work`
 3. `resolve_ticket`
 
 ### Exact Grading Rules
@@ -164,7 +191,7 @@ Common action scoring:
 - `assign_ticket`:
   - successful assignment: reward by priority
   - otherwise: `0.04`
-- `update_status`:
+- `start_work`:
   - status updated on an already assigned ticket: `0.22`
   - status updated otherwise: `0.08`
   - no useful change: `0.04`
@@ -186,7 +213,7 @@ Global penalties applied after the action reward:
 
 - repeated action: `-0.05`
 - repeated no-progress action: `-0.08`
-- no-progress `assign_ticket`, `resolve_ticket`, or `update_status`: `-0.06`
+- no-progress `assign_ticket`, `resolve_ticket`, or `start_work`: `-0.06`
 - ignoring a higher-priority ready ticket with a non-assignment action: `-0.07`
 
 Task-specific bonuses:
@@ -234,8 +261,8 @@ The current deterministic safe policy achieves the following local scores over t
 | Task | Latest Local Baseline |
 | :--- | ---: |
 | `easy` | `0.650` |
-| `medium` | `0.469` |
-| `hard` | `0.399` |
+| `medium` | `0.481` |
+| `hard` | `0.406` |
 
 These are trajectory means over the current reward function and provide a stable local reference point for debugging and regression checks.
 
@@ -244,7 +271,7 @@ These are trajectory means over the current reward function and provide a stable
 Weak agents in this environment usually fail in a few predictable ways:
 
 - they try to resolve work before ownership is established
-- they skip the `update_status` transition and attempt to close tickets that are not yet actively in progress
+- they skip the `start_work` transition and attempt to close tickets that are not yet actively in progress
 - they spend steps on comments or reprioritization when the queue needs operational work instead
 - they ignore dependency blockers and attempt follow-up work too early
 - they waste steps on low-priority items while higher-priority ready work is still available
@@ -264,7 +291,7 @@ Stronger agents are distinguished by disciplined workflow sequencing:
 For the `hard` task, a strong short trajectory is:
 
 1. `assign_ticket` on the high-priority blocking incident
-2. `update_status` on the blocker
+2. `start_work` on the blocker
 3. `resolve_ticket` on the blocker
 4. continue activating and resolving the newly unblocked follow-up tickets in priority order
 

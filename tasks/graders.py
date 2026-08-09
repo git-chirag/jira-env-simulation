@@ -34,9 +34,9 @@ def grade_action(task_id: str, action: str, transition: dict) -> float:
     action = (action or "").lower().strip()
     valid_actions = (
         "assign_ticket",
+        "start_work",
         "resolve_ticket",
         "add_comment",
-        "update_status",
         "change_priority",
     )
 
@@ -63,8 +63,8 @@ def grade_easy(action: str, transition: dict) -> float:
     if action == "assign_ticket" and transition.get("assigned_now") and transition.get("priority_before") == "high":
         bonus += 0.04
     if (
-        action == "update_status"
-        and transition.get("status_updated")
+        action == "start_work"
+        and transition.get("work_started")
         and transition.get("assigned_before")
         and transition.get("priority_before") == "high"
     ):
@@ -97,6 +97,9 @@ def _grade_common(action: str, transition: dict, task_bonus: float) -> float:
     if not transition.get("action_valid", True):
         return 0.01
 
+    if transition.get("missing_action_parameter"):
+        return 0.01
+
     if transition.get("blocked", False) and action == "resolve_ticket":
         return 0.01
 
@@ -104,10 +107,10 @@ def _grade_common(action: str, transition: dict, task_bonus: float) -> float:
 
     if action == "assign_ticket":
         reward = ASSIGNMENT_REWARD_BY_PRIORITY.get(priority, 0.20) if transition.get("assigned_now") else 0.04
-    elif action == "update_status":
-        if transition.get("status_updated") and transition.get("assigned_before"):
+    elif action == "start_work":
+        if transition.get("work_started") and transition.get("assigned_before"):
             reward = 0.22
-        elif transition.get("status_updated"):
+        elif transition.get("work_started"):
             reward = 0.08
         else:
             reward = 0.04
@@ -140,9 +143,9 @@ def _grade_common(action: str, transition: dict, task_bonus: float) -> float:
         reward -= 0.05
     if transition.get("repeated_no_progress"):
         reward -= 0.08
-    elif transition.get("no_progress") and action in {"assign_ticket", "resolve_ticket", "update_status"}:
+    elif transition.get("no_progress") and action in {"assign_ticket", "resolve_ticket", "start_work"}:
         reward -= 0.06
-    if transition.get("higher_priority_ready_before") and action != "assign_ticket":
+    if transition.get("higher_priority_ready_before"):
         reward -= 0.07
     if transition.get("episode_completed"):
         reward += 0.06

@@ -10,15 +10,19 @@ observation_space:
     assignment status, workflow discipline, and the best next move.
 
 action_space:
-  type: discrete
+  type: structured
   actions:
     - assign_ticket
-    - update_status
+    - start_work
     - resolve_ticket
     - change_priority
     - add_comment
   description: >
-    Jira workflow action chosen for the current synthetic scenario step.
+    A nested Jira workflow command. Every action selects a ticket_id and may
+    include action-specific assignee, priority, reason, or comment fields.
+  schema:
+    required: [action, ticket_id]
+    optional: [assignee, priority, reason, comment]
 
 endpoints:
   health: /
