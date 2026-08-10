@@ -2,10 +2,6 @@
 # TRL is pinned because its trainer arguments change more frequently than the
 # lower-level Hugging Face libraries.
 trl==0.26.2
-# TRL detects optional integrations from installed package metadata. Some
-# Colab runtimes expose Weave metadata without an importable module, which
-# makes GRPOTrainer fail during import even though we do not use Weave logging.
-weave>=0.52.22,<0.54
 transformers>=4.56.0,<6
 datasets>=3.6.0,<5
 peft>=0.17.0,<1

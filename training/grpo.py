@@ -214,6 +214,21 @@ def _trainable_parameter_dtypes(model, torch_module) -> dict[str, int]:
     return dtypes
 
 
+def _disable_unused_trl_integrations() -> None:
+    """Keep broken optional Colab packages from blocking GRPOTrainer imports.
+
+    TRL 0.26.2 caches optional-package availability before importing its shared
+    callbacks module. Some Colab images expose metadata for Weave or MergeKit
+    without an importable package. This project uses neither callback, so mark
+    both integrations unavailable before importing the pinned trainer.
+    """
+
+    import trl.import_utils as trl_import_utils
+
+    trl_import_utils._weave_available = False
+    trl_import_utils._mergekit_available = False
+
+
 def _remote_resume_checkpoint(config: dict[str, Any], token: str) -> Path | None:
     """Download the Hub's latest resumable checkpoint after a Colab restart."""
 
@@ -251,6 +266,8 @@ def run_training(
     from peft import PeftModel, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
     from transformers.trainer_utils import get_last_checkpoint
+
+    _disable_unused_trl_integrations()
     from trl import GRPOConfig, GRPOTrainer
 
     token = os.getenv("HF_TOKEN")
