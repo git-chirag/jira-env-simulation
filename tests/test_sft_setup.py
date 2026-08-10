@@ -44,6 +44,11 @@ class SFTSetupTests(unittest.TestCase):
         self.assertIn("userdata.get('HF_TOKEN')", source)
         self.assertNotIn("hf_", source)
         self.assertIn("training/sft.py", source)
+        self.assertIn("shutil.rmtree(REPO_DIR)", source)
+        self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"]))
+        self.assertTrue(
+            all(cell.get("execution_count") is None for cell in notebook["cells"] if cell["cell_type"] == "code")
+        )
 
 
 if __name__ == "__main__":
