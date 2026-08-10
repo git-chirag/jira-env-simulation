@@ -1,0 +1,87 @@
+{
+  "sources": {
+    "baseline_rollouts": "https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-sft/resolve/main/evaluation/sft-environment-rollouts/rollouts.jsonl",
+    "candidate_rollouts": "https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-grpo/resolve/main/evaluation/grpo-environment-rollouts-neutral/rollouts.jsonl",
+    "trainer_state": "https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-grpo/resolve/main/trainer_state.json"
+  },
+  "baseline": {
+    "episodes": 60,
+    "steps": 660,
+    "completion_rate": 0.0,
+    "mean_episode_return": 0.334333,
+    "invalid_action_rate": 0.0,
+    "mean_steps": 11,
+    "action_counts": {
+      "assign_ticket": 477,
+      "resolve_ticket": 183
+    },
+    "effect_counts": {
+      "assignment_no_effect": 435,
+      "resolve_failed_unassigned": 155,
+      "ticket_assigned": 42,
+      "resolve_failed_not_in_progress": 28
+    },
+    "reward_counts": {
+      "0.010": 618,
+      "0.440": 14,
+      "0.320": 14,
+      "0.360": 6,
+      "0.110": 4,
+      "0.130": 2,
+      "0.190": 2
+    },
+    "dominant_action": "assign_ticket",
+    "dominant_action_rate": 0.722727,
+    "productive_transition_rate": 0.063636,
+    "same_action_repeat_rate": 0.953333,
+    "focus_ticket_selection_rate": 0.748485
+  },
+  "candidate": {
+    "episodes": 60,
+    "steps": 660,
+    "completion_rate": 0.0,
+    "mean_episode_return": 0.154,
+    "invalid_action_rate": 0.0,
+    "mean_steps": 11,
+    "action_counts": {
+      "resolve_ticket": 660
+    },
+    "effect_counts": {
+      "resolve_failed_unassigned": 594,
+      "resolve_failed_not_in_progress": 56,
+      "resolve_blocked_by_dependency": 7,
+      "ticket_resolved": 3
+    },
+    "reward_counts": {
+      "0.010": 637,
+      "0.040": 20,
+      "0.690": 3
+    },
+    "dominant_action": "resolve_ticket",
+    "dominant_action_rate": 1.0,
+    "productive_transition_rate": 0.004545,
+    "same_action_repeat_rate": 1.0,
+    "focus_ticket_selection_rate": 0.871212
+  },
+  "candidate_minus_baseline": {
+    "completion_rate": 0.0,
+    "mean_episode_return": -0.180333,
+    "invalid_action_rate": 0.0,
+    "mean_steps": 0.0,
+    "productive_transition_rate": -0.059091,
+    "dominant_action_rate": 0.277273,
+    "same_action_repeat_rate": 0.046667
+  },
+  "training_signal": {
+    "logged_steps": 100,
+    "zero_reward_std_steps": 78,
+    "zero_reward_std_rate": 0.78,
+    "zero_grad_steps": 78,
+    "zero_grad_rate": 0.78,
+    "mean_environment_reward": 0.12555,
+    "mean_entropy": 0.041646,
+    "first_window_mean_completion_length": 17.5375,
+    "last_window_mean_completion_length": 14.0,
+    "schema_reward_was_constant": true
+  }
+}

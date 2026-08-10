@@ -14,6 +14,21 @@ tags:
 
 Jira Env Simulation is an OpenEnv-compatible environment for evaluating AI agents on a real operational workflow: triaging, assigning, and resolving Jira-style tickets under priority pressure, SLA expectations, and dependency constraints.
 
+## Current Experiment Status
+
+The environment, data pipeline, QLoRA SFT, GRPO trainer, Hugging Face publishing,
+and held-out rollout evaluation are operational. The first learned policies did
+not solve the neutral benchmark: SFT collapsed mostly to assignment and GRPO v1
+collapsed completely to resolution, lowering mean return from `0.334333` to
+`0.154`. GRPO v1 is therefore an archived negative result, not a performance
+claim.
+
+The repository now includes a hint-free neutral-v2 dataset pipeline, balanced
+progress reward, collapse audits, and go/no-go gates. Read
+[the complete handoff](docs/PROJECT_HANDOFF.md),
+[tomorrow's recovery checklist](docs/TOMORROW_CHECKLIST.md), and
+[interview preparation](docs/INTERVIEW_PREP.md) before running another model.
+
 ## Why This Environment Exists
 
 Many production agents look competent on one-shot benchmarks but fail on operational discipline. Real support and incident queues require the agent to:
@@ -237,11 +252,11 @@ Common action scoring:
     - `+0.04` if this closes the final remaining ticket
   - failed resolution: `0.02`
 - `change_priority`:
-  - useful reprioritization: `0.18`
-  - unnecessary reprioritization: `0.05`
+  - useful first reprioritization: `0.12` before task-specific bonuses
+  - unnecessary reprioritization: `0.02` before penalties
 - `add_comment`:
-  - useful documentation on blocked or SLA-risk work: `0.16`
-  - low-value comment: `0.07`
+  - useful first documentation on blocked or SLA-risk work: `0.10`
+  - low-value comment: `0.02` before penalties
 
 Global penalties applied after the action reward:
 
@@ -340,6 +355,10 @@ rate, and mean steps. The same rollout records can later feed SFT and GRPO.
 
 ## Phase 2: QLoRA Supervised Fine-Tuning
 
+> **Historical v1 workflow:** this section documents the completed guided-data
+> experiment for reproducibility. New work must use
+> `training/sft_neutral_config.json` and the recovery checklist linked above.
+
 [Open the Phase 2 notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase2_sft_colab.ipynb)
 
 The notebook trains `Qwen/Qwen3-0.6B` on the expert demonstrations using 4-bit
@@ -402,6 +421,11 @@ python -m training.rescore_sft_predictions --config training/sft_eval_config.jso
 
 ## Phase 4: Environment-Backed GRPO
 
+> **Historical v1 workflow:** the following commands reproduce the archived
+> experiment that regressed. Do not continue training this adapter. The only
+> approved next GRPO run is the gated 20-step v2 canary in
+> `docs/TOMORROW_CHECKLIST.md`.
+
 [Open the Phase 4 GRPO notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase4_grpo_colab.ipynb)
 
 GRPO begins from `chirag070901/jirarl-qwen3-0.6b-sft` and trains the existing
@@ -416,11 +440,14 @@ Always run the five-step local smoke test first:
 python -m training.grpo --config training/grpo_config.json --max-steps 5 --output-dir /content/jirarl-grpo-smoke --no-push
 ```
 
-Then run the 100-step checkpointed experiment:
+The archived 100-step checkpointed experiment was run as follows:
 
 ```bash
 python -m training.grpo --config training/grpo_config.json
 ```
+
+Do not rerun this command as a recovery attempt; it preserves the known v1
+reward design only for reproducibility.
 
 The five-step Colab smoke test has been completed successfully: it loaded all
 500 neutral prompt states, sampled four actions per prompt, ran five optimizer

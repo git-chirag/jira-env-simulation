@@ -39,6 +39,10 @@ Each row represents one decision in a multi-step episode:
 - `reward`: post-action environment reward stored as metadata, not exposed in
   the model's input
 
+Version 2 generation uses neutral observations: ticket facts are visible, but
+`Recommended focus` and explicit next-action hints are excluded. This prevents
+the supervised target from being indirectly revealed in the user prompt.
+
 The environment supports five actions: `assign_ticket`, `start_work`,
 `resolve_ticket`, `change_priority`, and `add_comment`. This expert-demonstration
 version contains the productive `assign_ticket`, `start_work`, and

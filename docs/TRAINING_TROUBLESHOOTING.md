@@ -5,6 +5,10 @@ why they happened, how they were fixed, and what should be improved after the
 first complete GRPO experiment. It is intended to make the Colab workflow
 reproducible without relying on the original development conversation.
 
+For the complete final diagnosis and recovery design, see
+[PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). For exact next commands, see
+[TOMORROW_CHECKLIST.md](TOMORROW_CHECKLIST.md).
+
 ## Current Training Flow
 
 1. Generate deterministic expert Jira trajectories from the environment.
@@ -175,9 +179,26 @@ samples, and held-out rollout results. If rewards and gradient norms are always
 zero, the four generations are too similar or receive identical rewards and the
 run has no useful learning signal.
 
-## Running and Resuming the Full Experiment
+## Final GRPO v1 Result
 
-Run the checked-in 100-step configuration:
+The 100-step run completed, but the held-out policy regressed:
+
+- completion rate remained `0.0`
+- mean episode return fell from SFT `0.334333` to GRPO `0.154`
+- GRPO emitted `resolve_ticket` on all 660 evaluation steps
+- only 3/660 transitions actually resolved a ticket
+- 78/100 training steps had zero reward variance and zero gradient norm
+
+GRPO v1 is preserved as an auditable negative result. It must not be used as the
+starting point for future training. The checked-in neutral-v2 workflow starts
+again from base Qwen and a fresh hint-free SFT adapter.
+
+## Reproducing and Resuming the Archived v1 Experiment
+
+The commands in this section are historical and must not be used as the next
+recovery run. Use [TOMORROW_CHECKLIST.md](TOMORROW_CHECKLIST.md) for neutral-v2.
+
+The completed 100-step v1 configuration was run with:
 
 ```bash
 python -u -m training.grpo --config training/grpo_config.json

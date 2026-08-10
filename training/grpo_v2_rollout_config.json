@@ -1,0 +1,16 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "adapter_repo": "chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary",
+  "upload_repo": "chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary",
+  "output_dir": "/content/jirarl-grpo-v2-canary-rollouts",
+  "split": "test",
+  "observation_mode": "neutral",
+  "episodes_per_task": 20,
+  "max_input_length": 1536,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "policy_name": "qwen3_0.6b_grpo_v2_canary",
+  "upload_path": "evaluation/grpo-v2-canary-rollouts",
+  "progress_label": "Running GRPO-v2 canary episodes",
+  "upload_commit_message": "Add held-out GRPO-v2 canary rollouts"
+}

@@ -50,13 +50,21 @@ def load_config(path: Path) -> dict[str, Any]:
     return config
 
 
-def _to_prompt_completion(example: dict[str, Any]) -> dict[str, Any]:
+def _to_prompt_completion(
+    example: dict[str, Any],
+    require_neutral_observations: bool = False,
+) -> dict[str, Any]:
     """Separate context and target so loss is applied to the expert action only."""
     messages = example["messages"]
     if [message["role"] for message in messages] != ["system", "user", "assistant"]:
         raise ValueError("Expected system, user, assistant message order")
     if 'Example: {"action":' in messages[1]["content"]:
         raise ValueError("Dataset contains the removed target-specific action example")
+    if require_neutral_observations and any(
+        marker in messages[1]["content"]
+        for marker in ("Recommended focus:", "The best next move", "The next move should")
+    ):
+        raise ValueError("Neutral SFT dataset contains a leaked next-action hint")
     return {"prompt": messages[:2], "completion": messages[2:]}
 
 
@@ -86,6 +94,11 @@ def run_training(config: dict[str, Any]) -> None:
         raise ValueError(f"Dataset is missing splits: {required_splits - set(dataset)}")
     prepared = dataset.map(
         _to_prompt_completion,
+        fn_kwargs={
+            "require_neutral_observations": bool(
+                config.get("require_neutral_observations", False)
+            )
+        },
         remove_columns=dataset["train"].column_names,
         desc="Converting trajectories to prompt/completion pairs",
     )
@@ -215,6 +228,9 @@ def run_training(config: dict[str, Any]) -> None:
         "train_examples": len(prepared["train"]),
         "validation_examples": len(prepared["validation"]),
         "test_examples_reserved": len(prepared["test"]),
+        "require_neutral_observations": bool(
+            config.get("require_neutral_observations", False)
+        ),
         "train_metrics": train_metrics,
         "eval_metrics": eval_metrics,
     }

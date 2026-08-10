@@ -27,7 +27,11 @@ def _content_hash(row: dict[str, Any]) -> str:
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
-def validate_split(path: Path, split: str) -> tuple[dict[str, Any], set[str]]:
+def validate_split(
+    path: Path,
+    split: str,
+    require_neutral: bool = True,
+) -> tuple[dict[str, Any], set[str]]:
     """Validate one JSONL split and return summary statistics plus content hashes."""
     allowed_seeds = SPLIT_RANGES[split]
     identities: set[tuple[str, int, int]] = set()
@@ -36,6 +40,7 @@ def validate_split(path: Path, split: str) -> tuple[dict[str, Any], set[str]]:
     tasks: Counter[str] = Counter()
     seeds: set[tuple[str, int]] = set()
     reward_total = 0.0
+    guided_hint_rows = 0
 
     with path.open(encoding="utf-8") as source:
         for line_number, line in enumerate(source, start=1):
@@ -52,6 +57,16 @@ def validate_split(path: Path, split: str) -> tuple[dict[str, Any], set[str]]:
                 raise ValueError(f"{path}:{line_number}: unexpected message roles {roles}")
             if not all(isinstance(message.get("content"), str) and message["content"] for message in messages):
                 raise ValueError(f"{path}:{line_number}: every message needs non-empty content")
+            user_content = messages[1]["content"]
+            has_guided_hint = any(
+                marker in user_content
+                for marker in ("Recommended focus:", "The best next move", "The next move should")
+            )
+            guided_hint_rows += int(has_guided_hint)
+            if require_neutral and has_guided_hint:
+                raise ValueError(
+                    f"{path}:{line_number}: guided next-action hint leaks the expert decision"
+                )
 
             task_id = row.get("task_id")
             seed = row.get("seed")
@@ -94,12 +109,13 @@ def validate_split(path: Path, split: str) -> tuple[dict[str, Any], set[str]]:
             "task_distribution": dict(sorted(tasks.items())),
             "action_distribution": dict(sorted(actions.items())),
             "unique_content_rows": len(content_hashes),
+            "guided_hint_rows": guided_hint_rows,
         },
         content_hashes,
     )
 
 
-def validate_dataset(data_dir: Path) -> dict[str, Any]:
+def validate_dataset(data_dir: Path, require_neutral: bool = True) -> dict[str, Any]:
     """Validate all splits and fail if identical examples cross split boundaries."""
     split_stats: dict[str, Any] = {}
     hashes: dict[str, set[str]] = {}
@@ -107,7 +123,9 @@ def validate_dataset(data_dir: Path) -> dict[str, Any]:
         path = data_dir / f"{split}.jsonl"
         if not path.is_file():
             raise FileNotFoundError(f"Missing dataset split: {path}")
-        split_stats[split], hashes[split] = validate_split(path, split)
+        split_stats[split], hashes[split] = validate_split(
+            path, split, require_neutral=require_neutral
+        )
 
     overlap = {
         "train_validation": len(hashes["train"] & hashes["validation"]),
@@ -129,8 +147,13 @@ def validate_dataset(data_dir: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument(
+        "--allow-guided",
+        action="store_true",
+        help="Allow legacy hint-bearing data for reproduction only.",
+    )
     args = parser.parse_args()
-    statistics = validate_dataset(args.data_dir)
+    statistics = validate_dataset(args.data_dir, require_neutral=not args.allow_guided)
     output_path = args.data_dir / "statistics.json"
     output_path.write_text(json.dumps(statistics, indent=2), encoding="utf-8")
     print(json.dumps(statistics, indent=2))

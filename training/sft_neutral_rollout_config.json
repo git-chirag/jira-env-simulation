@@ -1,0 +1,16 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "adapter_repo": "chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2",
+  "upload_repo": "chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2",
+  "output_dir": "/content/jirarl-sft-neutral-v2-rollouts",
+  "split": "test",
+  "observation_mode": "neutral",
+  "episodes_per_task": 20,
+  "max_input_length": 1536,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "policy_name": "qwen3_0.6b_sft_neutral_v2",
+  "upload_path": "evaluation/sft-neutral-v2-rollouts",
+  "progress_label": "Running neutral-v2 SFT episodes",
+  "upload_commit_message": "Add held-out neutral-v2 SFT rollouts"
+}

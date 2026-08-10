@@ -32,6 +32,20 @@ class SFTSetupTests(unittest.TestCase):
         self.assertEqual([item["role"] for item in converted["completion"]], ["assistant"])
         self.assertNotIn("reward", converted)
 
+    def test_neutral_sft_rejects_guided_target_hints(self) -> None:
+        example = {
+            "messages": [
+                {"role": "system", "content": "system"},
+                {"role": "user", "content": "Recommended focus: Ticket #1"},
+                {
+                    "role": "assistant",
+                    "content": '{"action":"start_work","ticket_id":1}',
+                },
+            ]
+        }
+        with self.assertRaisesRegex(ValueError, "leaked next-action hint"):
+            _to_prompt_completion(example, require_neutral_observations=True)
+
     def test_colab_notebook_has_no_embedded_token(self) -> None:
         notebook_path = ROOT / "notebooks" / "phase2_sft_colab.ipynb"
         notebook = json.loads(notebook_path.read_text(encoding="utf-8"))

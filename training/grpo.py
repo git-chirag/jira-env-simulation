@@ -72,6 +72,11 @@ def load_config(path: Path) -> dict[str, Any]:
         raise ValueError("Effective batch size must be divisible by num_generations")
     if int(config["max_steps"]) < 1:
         raise ValueError("max_steps must be positive")
+    config.setdefault("reward_mode", "dense_environment")
+    config.setdefault("repetition_penalty", 1.0)
+    config.setdefault("quality_gate_max_zero_reward_std_rate", 1.0)
+    if config["reward_mode"] not in {"dense_environment", "balanced_progress"}:
+        raise ValueError("reward_mode must be dense_environment or balanced_progress")
     return config
 
 
@@ -219,6 +224,45 @@ def schema_reward(completions: Sequence[Any], **_: Any) -> list[float]:
     ]
 
 
+def balanced_progress_reward(
+    completions: Sequence[Any],
+    task_id: Sequence[str],
+    seed: Sequence[int],
+    state_step: Sequence[int],
+    **_: Any,
+) -> list[float]:
+    """Reward state-dependent workflow progress without favoring one stage.
+
+    Successful assignment, start-work, and resolution transitions receive the
+    same score. This removes the v1 reward-magnitude bias toward resolution.
+    Administrative actions and syntactically valid no-ops receive no reward.
+    """
+
+    productive_effects = {"ticket_assigned", "work_started", "ticket_resolved"}
+    rewards: list[float] = []
+    for completion, task, scenario_seed, step in zip(
+        completions, task_id, seed, state_step, strict=True
+    ):
+        action = normalize_action(_completion_text(completion))
+        if action is None:
+            rewards.append(0.0)
+            continue
+        try:
+            env = reconstruct_environment(task, int(scenario_seed), int(step))
+            result = env.step(JiraTaskAction(**action))
+        except (TypeError, ValueError):
+            rewards.append(0.0)
+            continue
+        metadata = dict(result.metadata or {})
+        if metadata.get("action_effect") not in productive_effects:
+            rewards.append(0.0)
+        elif metadata.get("selected_recommended_ticket"):
+            rewards.append(1.0)
+        else:
+            rewards.append(0.5)
+    return rewards
+
+
 def _trainable_parameter_dtypes(model, torch_module) -> dict[str, int]:
     """Keep small LoRA gradients in FP32 for Colab GradScaler compatibility."""
 
@@ -363,11 +407,16 @@ def run_training(
         max_completion_length=int(config["max_completion_length"]),
         temperature=float(config["temperature"]),
         top_p=float(config["top_p"]),
+        repetition_penalty=float(config["repetition_penalty"]),
         beta=float(config["beta"]),
-        reward_weights=[
-            float(config["environment_reward_weight"]),
-            float(config["schema_reward_weight"]),
-        ],
+        reward_weights=(
+            [1.0]
+            if config["reward_mode"] == "balanced_progress"
+            else [
+                float(config["environment_reward_weight"]),
+                float(config["schema_reward_weight"]),
+            ]
+        ),
         loss_type="dr_grpo",
         scale_rewards="none",
         gradient_checkpointing=True,
@@ -394,9 +443,14 @@ def run_training(
         hub_strategy="checkpoint",
         hub_always_push=True,
     )
+    reward_funcs = (
+        [balanced_progress_reward]
+        if config["reward_mode"] == "balanced_progress"
+        else [jira_environment_reward, schema_reward]
+    )
     trainer = GRPOTrainer(
         model=model,
-        reward_funcs=[jira_environment_reward, schema_reward],
+        reward_funcs=reward_funcs,
         args=args,
         train_dataset=dataset,
         processing_class=tokenizer,
@@ -428,6 +482,14 @@ def run_training(
         )
         trainer.push_to_hub(commit_message="Complete environment-backed Jira GRPO")
 
+    from training.analyze_rollouts import summarize_trainer_state
+
+    training_signal = summarize_trainer_state({"log_history": trainer.state.log_history})
+    zero_std_limit = float(config["quality_gate_max_zero_reward_std_rate"])
+    quality_gate = {
+        "max_zero_reward_std_rate": zero_std_limit,
+        "passed": training_signal["zero_reward_std_rate"] <= zero_std_limit,
+    }
     summary = {
         "base_model": config["base_model"],
         "sft_adapter_repo": config["sft_adapter_repo"],
@@ -437,10 +499,13 @@ def run_training(
         "num_generations": int(config["num_generations"]),
         "max_steps": int(config["max_steps"]),
         "reward_functions": {
+            "mode": config["reward_mode"],
             "environment": float(config["environment_reward_weight"]),
             "schema": float(config["schema_reward_weight"]),
         },
         "train_metrics": train_metrics,
+        "training_signal": training_signal,
+        "quality_gate": quality_gate,
         "resumed_from": resume_checkpoint,
     }
     summary_path = output_dir / "grpo_experiment_summary.json"
@@ -454,6 +519,11 @@ def run_training(
             commit_message="Add GRPO experiment summary",
         )
     print(json.dumps(summary, indent=2, default=float))
+    if not quality_gate["passed"]:
+        print(
+            "QUALITY GATE FAILED: too many prompt groups had identical rewards. "
+            "Do not scale this run until completion diversity is improved."
+        )
     return summary
 
 
@@ -476,11 +546,13 @@ def main() -> None:
         config["max_steps"] = args.max_steps
     if args.output_dir is not None:
         config["output_dir"] = str(args.output_dir)
-    run_training(
+    summary = run_training(
         config,
         push_to_hub=not args.no_push,
         resume_from_hub=args.resume_from_hub,
     )
+    if not summary["quality_gate"]["passed"]:
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

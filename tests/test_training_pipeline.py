@@ -37,6 +37,14 @@ class TrainingPipelineTests(unittest.TestCase):
         self.assertEqual(rollout.invalid_actions, 0)
         self.assertTrue(all(step.action is not None for step in rollout.steps))
 
+    def test_rule_policy_completes_neutral_rollout_without_hints(self) -> None:
+        rollout = collect_episode(
+            RuleBasedPolicy(), "hard", seed=42, observation_mode="neutral"
+        )
+        self.assertTrue(rollout.completed)
+        self.assertEqual(rollout.invalid_actions, 0)
+        self.assertNotIn("Recommended focus", rollout.steps[0].observation)
+
     def test_invalid_output_is_scored_without_expert_fallback(self) -> None:
         rollout = collect_episode(InvalidPolicy(), "easy", seed=42)
         self.assertFalse(rollout.completed)
@@ -63,6 +71,7 @@ class TrainingPipelineTests(unittest.TestCase):
         self.assertEqual([message["role"] for message in rows[0]["messages"]], ["system", "user", "assistant"])
         self.assertIsInstance(json.loads(rows[0]["messages"][2]["content"]), dict)
         self.assertNotIn('Example: {"action":', rows[0]["messages"][1]["content"])
+        self.assertNotIn("Recommended focus", rows[0]["messages"][1]["content"])
 
     def test_generated_dataset_passes_validation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

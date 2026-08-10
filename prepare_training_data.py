@@ -33,7 +33,12 @@ def build_sft_example(task_id: str, seed: int, step: dict) -> dict:
     }
 
 
-def generate_split(output_dir: Path, split: str, episodes_per_task: int) -> dict:
+def generate_split(
+    output_dir: Path,
+    split: str,
+    episodes_per_task: int,
+    observation_mode: str = "neutral",
+) -> dict:
     """Collect expert rollouts for one split and write one JSON object per line."""
 
     policy = RuleBasedPolicy()
@@ -45,7 +50,12 @@ def generate_split(output_dir: Path, split: str, episodes_per_task: int) -> dict
     with output_path.open("w", encoding="utf-8") as output:
         for task_id in TASK_NAMES:
             for seed in seeds_for_split(split, episodes_per_task):
-                rollout = collect_episode(policy, task_id, seed)
+                rollout = collect_episode(
+                    policy,
+                    task_id,
+                    seed,
+                    observation_mode=observation_mode,
+                )
                 episode_count += 1
                 completed_count += int(rollout.completed)
                 for record in rollout.to_dict()["steps"]:
@@ -67,6 +77,12 @@ def main() -> None:
     parser.add_argument("--train-episodes-per-task", type=int, default=100)
     parser.add_argument("--validation-episodes-per-task", type=int, default=20)
     parser.add_argument("--test-episodes-per-task", type=int, default=20)
+    parser.add_argument(
+        "--observation-mode",
+        choices=("neutral", "guided"),
+        default="neutral",
+        help="Use neutral for honest training; guided exists only for legacy reproduction.",
+    )
     args = parser.parse_args()
     split_sizes = {
         "train": args.train_episodes_per_task,
@@ -81,8 +97,14 @@ def main() -> None:
         "format": "chat_messages_jsonl",
         "expert_policy": "rule",
         "generator": "jira-env-simulation/prepare_training_data.py",
+        "observation_mode": args.observation_mode,
         "splits": {
-            split: generate_split(args.output_dir, split, split_sizes[split])
+            split: generate_split(
+                args.output_dir,
+                split,
+                split_sizes[split],
+                observation_mode=args.observation_mode,
+            )
             for split in split_sizes
         },
     }

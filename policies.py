@@ -38,6 +38,7 @@ SYSTEM_PROMPT = textwrap.dedent(
 
 FOCUS_PATTERN = re.compile(r"(?:Recommended|Current) focus:\s*Ticket #(\d+)", re.IGNORECASE)
 TICKET_PATTERN = re.compile(r"Ticket #(\d+)", re.IGNORECASE)
+PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
 
 
 @dataclass(frozen=True)
@@ -125,10 +126,75 @@ def build_action_payload(action_name: str, ticket_id: int) -> dict[str, Any]:
     return payload
 
 
+def _neutral_ticket_states(observation: str) -> dict[int, dict[str, Any]]:
+    """Parse the machine-regular neutral observation without using hidden hints."""
+
+    tickets: dict[int, dict[str, Any]] = {}
+    for line in (observation or "").splitlines():
+        match = re.match(r"Ticket #(\d+):\s*(.*)", line.strip(), flags=re.IGNORECASE)
+        if not match:
+            continue
+        fields: dict[str, str] = {}
+        for segment in match.group(2).rstrip(".").split("; "):
+            if "=" in segment:
+                key, value = segment.split("=", 1)
+                fields[key.strip().lower()] = value.strip().strip("'").lower()
+        if not {"priority", "status", "assignee", "blocked_by"}.issubset(fields):
+            continue
+        blocked_by = [
+            int(value)
+            for value in fields["blocked_by"].split(",")
+            if value.strip().isdigit()
+        ]
+        tickets[int(match.group(1))] = {
+            **fields,
+            "blocked_by": blocked_by,
+        }
+    return tickets
+
+
+def _neutral_rule_action(observation: str) -> dict[str, Any] | None:
+    """Choose a productive action from visible neutral-state facts only."""
+
+    tickets = _neutral_ticket_states(observation)
+    unresolved = [
+        (ticket_id, ticket)
+        for ticket_id, ticket in tickets.items()
+        if ticket["status"] != "resolved"
+    ]
+    if not unresolved:
+        return None
+
+    def blocked(ticket: dict[str, Any]) -> bool:
+        return any(
+            tickets.get(dependency_id, {}).get("status") != "resolved"
+            for dependency_id in ticket["blocked_by"]
+        )
+
+    ready = [(ticket_id, ticket) for ticket_id, ticket in unresolved if not blocked(ticket)]
+    candidates = ready or unresolved
+    ticket_id, ticket = min(
+        candidates,
+        key=lambda item: (PRIORITY_RANK.get(item[1]["priority"], 3), item[0]),
+    )
+    if ticket["assignee"] == "none":
+        action_name = "assign_ticket"
+    elif ticket["status"] == "open" and not blocked(ticket):
+        action_name = "start_work"
+    elif ticket["status"] == "in_progress" and not blocked(ticket):
+        action_name = "resolve_ticket"
+    else:
+        return None
+    return build_action_payload(action_name, ticket_id)
+
+
 def choose_rule_based_action(observation: str) -> dict[str, Any]:
     """Implement the expert's assign -> start -> resolve workflow discipline."""
 
-    text = (observation or "").lower()
+    neutral_action = _neutral_rule_action(observation)
+    if neutral_action is not None:
+        return neutral_action
+
     focus_id = focus_ticket_id(observation)
     visible_ids = extract_ticket_ids(observation)
     ticket_id = focus_id or (visible_ids[0] if visible_ids else 1)
@@ -151,6 +217,27 @@ def choose_rule_based_action(observation: str) -> dict[str, Any]:
 
 def action_is_plausible(action: dict[str, Any], observation: str) -> bool:
     """Conservative safety check used only by the guarded demonstration policy."""
+
+    neutral_states = _neutral_ticket_states(observation)
+    if neutral_states:
+        ticket = neutral_states.get(action["ticket_id"])
+        if not ticket or ticket["status"] == "resolved":
+            return False
+        is_blocked = any(
+            neutral_states.get(dependency_id, {}).get("status") != "resolved"
+            for dependency_id in ticket["blocked_by"]
+        )
+        if action["action"] == "assign_ticket":
+            return ticket["assignee"] == "none"
+        if action["action"] == "start_work":
+            return ticket["status"] == "open" and ticket["assignee"] != "none" and not is_blocked
+        if action["action"] == "resolve_ticket":
+            return (
+                ticket["status"] == "in_progress"
+                and ticket["assignee"] != "none"
+                and not is_blocked
+            )
+        return action["action"] in {"change_priority", "add_comment"}
 
     ticket_id = action["ticket_id"]
     line = next(

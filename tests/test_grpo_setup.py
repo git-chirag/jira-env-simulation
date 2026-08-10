@@ -7,6 +7,7 @@ from pathlib import Path
 from server.jira_environment import JiraTaskEnvironment
 from training.grpo import (
     _ensure_trl_model_compatibility,
+    balanced_progress_reward,
     build_prompt_rows,
     expert_action_for_environment,
     filter_prompt_rows_by_length,
@@ -47,6 +48,14 @@ class GRPOSetupTests(unittest.TestCase):
         self.assertEqual(config["observation_mode"], "neutral")
         self.assertEqual(config["train_split"], "train")
 
+    def test_v2_canary_is_bounded_and_uses_balanced_progress(self) -> None:
+        config = load_config(ROOT / "training" / "grpo_v2_canary_config.json")
+        self.assertEqual(config["max_steps"], 20)
+        self.assertEqual(config["reward_mode"], "balanced_progress")
+        self.assertEqual(config["schema_reward_weight"], 0.0)
+        self.assertLess(config["learning_rate"], 0.00001)
+        self.assertLessEqual(config["quality_gate_max_zero_reward_std_rate"], 0.5)
+
     def test_prompt_rows_have_no_expert_target_or_guidance(self) -> None:
         rows = build_prompt_rows("train", episodes_per_task=1)
         self.assertEqual(len(rows), 25)
@@ -67,6 +76,29 @@ class GRPOSetupTests(unittest.TestCase):
         )[0]
         self.assertGreater(good, invalid)
         self.assertEqual(invalid, 0.01)
+
+    def test_balanced_reward_treats_all_productive_stages_equally(self) -> None:
+        rewards = []
+        for state_step, completion in enumerate(
+            [
+                '{"action":"assign_ticket","ticket_id":964,"assignee":"agent"}',
+                '{"action":"start_work","ticket_id":964}',
+                '{"action":"resolve_ticket","ticket_id":964}',
+            ]
+        ):
+            env = JiraTaskEnvironment()
+            env.reset(task_id="easy", seed=0, observation_mode="neutral")
+            ticket_id = env._select_focus_ticket().id
+            completion = completion.replace("964", str(ticket_id))
+            rewards.extend(
+                balanced_progress_reward(
+                    [completion],
+                    task_id=["easy"],
+                    seed=[0],
+                    state_step=[state_step],
+                )
+            )
+        self.assertEqual(rewards, [1.0, 1.0, 1.0])
 
     def test_schema_reward_is_independent(self) -> None:
         rewards = schema_reward(
