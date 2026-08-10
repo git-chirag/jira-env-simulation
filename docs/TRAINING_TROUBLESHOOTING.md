@@ -183,6 +183,16 @@ Run the checked-in 100-step configuration:
 python -u -m training.grpo --config training/grpo_config.json
 ```
 
+After training, run the prepared held-out evaluation configuration:
+
+```bash
+python -u -m training.evaluate_sft_rollouts --config training/grpo_rollout_config.json
+```
+
+It uses the same test seeds, episode count, observation mode, and deterministic
+generation settings as the SFT neutral baseline, then uploads both the summary
+and raw trajectories to the GRPO adapter repository.
+
 After a Colab interruption, reconnect to a GPU runtime, authenticate, pull the
 latest source, and resume the latest Hub checkpoint:
 

@@ -41,6 +41,15 @@ class SFTRolloutSetupTests(unittest.TestCase):
         self.assertEqual(config["episodes_per_task"], 20)
         self.assertEqual(config["adapter_repo"], "chirag070901/jirarl-qwen3-0.6b-sft")
 
+    def test_grpo_config_reuses_the_same_untouched_benchmark(self) -> None:
+        sft = load_config(ROOT / "training" / "sft_rollout_config.json")
+        grpo = load_config(ROOT / "training" / "grpo_rollout_config.json")
+        for key in ("split", "observation_mode", "episodes_per_task", "seed"):
+            self.assertEqual(grpo[key], sft[key])
+        self.assertEqual(grpo["adapter_repo"], "chirag070901/jirarl-qwen3-0.6b-grpo")
+        self.assertEqual(grpo["policy_name"], "qwen3_0.6b_grpo")
+        self.assertNotEqual(grpo["upload_path"], sft["upload_path"])
+
     def test_neutral_observation_removes_recommendations(self) -> None:
         observation = JiraTaskEnvironment().reset(
             task_id="easy", seed=2000, observation_mode="neutral"

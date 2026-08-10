@@ -1,4 +1,4 @@
-"""Run the trained SFT policy through complete held-out Jira episodes.
+"""Run a trained LoRA policy through complete held-out Jira episodes.
 
 This is the bridge between one-step imitation metrics and reinforcement
 learning. The policy sees only the current observation, generates one action,
@@ -53,6 +53,12 @@ def load_config(path: Path) -> dict[str, Any]:
     for key in ("episodes_per_task", "max_input_length", "max_new_tokens"):
         if int(config[key]) < 1:
             raise ValueError(f"{key} must be positive")
+    config.setdefault("policy_name", "qwen3_0.6b_sft")
+    config.setdefault(
+        "upload_path", f"evaluation/sft-environment-rollouts-{config['observation_mode']}"
+    )
+    config.setdefault("progress_label", "Running SFT episodes")
+    config.setdefault("upload_commit_message", "Add held-out SFT environment rollouts")
     return config
 
 
@@ -89,14 +95,13 @@ def aggregate_rollouts(rollouts: Iterable[EpisodeRollout]) -> dict[str, Any]:
 class QuantizedSFTPolicy:
     """Deterministic Qwen-plus-LoRA policy implementing the shared Policy API."""
 
-    name = "qwen3_0.6b_sft"
-
     def __init__(self, config: dict[str, Any], token: str) -> None:
         import torch
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
         self._torch = torch
+        self.name = str(config["policy_name"])
         self._max_input_length = int(config["max_input_length"])
         self._max_new_tokens = int(config["max_new_tokens"])
         self._tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
@@ -193,7 +198,9 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
             scenario_seed,
             observation_mode=config["observation_mode"],
         )
-        for task_id, scenario_seed in tqdm(episode_specs, desc="Running SFT episodes")
+        for task_id, scenario_seed in tqdm(
+            episode_specs, desc=str(config["progress_label"])
+        )
     ]
     summary = {
         "policy": policy.name,
@@ -210,10 +217,10 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
     _write_rollouts(output_dir / "rollouts.jsonl", rollouts)
     HfApi(token=token).upload_folder(
         folder_path=output_dir,
-        path_in_repo=f"evaluation/sft-environment-rollouts-{config['observation_mode']}",
+        path_in_repo=config["upload_path"],
         repo_id=config["upload_repo"],
         repo_type="model",
-        commit_message="Add held-out SFT environment rollouts",
+        commit_message=config["upload_commit_message"],
     )
     print(json.dumps(summary, indent=2))
     return summary

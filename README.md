@@ -441,6 +441,18 @@ in a new GPU runtime and run:
 python -m training.grpo --config training/grpo_config.json --resume-from-hub
 ```
 
+After the final adapter has uploaded, evaluate it on the same 60 untouched
+neutral episodes used for the SFT baseline:
+
+```bash
+python -u -m training.evaluate_sft_rollouts --config training/grpo_rollout_config.json
+```
+
+The summary and raw trajectories are uploaded to
+`evaluation/grpo-environment-rollouts-neutral` in the GRPO model repository.
+Compare that summary directly with the SFT neutral baseline; no retraining or
+paid inference service is required for the comparison.
+
 ### Deterministic Safe-Policy Scores
 
 The current deterministic safe policy achieves the following local scores over the published tasks:

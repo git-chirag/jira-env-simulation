@@ -1,0 +1,16 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "adapter_repo": "chirag070901/jirarl-qwen3-0.6b-grpo",
+  "upload_repo": "chirag070901/jirarl-qwen3-0.6b-grpo",
+  "output_dir": "/content/jirarl-grpo-rollouts-neutral",
+  "split": "test",
+  "observation_mode": "neutral",
+  "episodes_per_task": 20,
+  "max_input_length": 1536,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "policy_name": "qwen3_0.6b_grpo",
+  "upload_path": "evaluation/grpo-environment-rollouts-neutral",
+  "progress_label": "Running GRPO episodes",
+  "upload_commit_message": "Add held-out GRPO environment rollouts"
+}
