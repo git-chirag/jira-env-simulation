@@ -367,7 +367,7 @@ Token accuracy is not task accuracy. Before reinforcement learning, compare the
 base Qwen model and the SFT adapter on all 500 untouched test examples:
 
 ```bash
-python training/evaluate_sft.py --config training/sft_eval_config.json
+python -m training.evaluate_sft --config training/sft_eval_config.json
 ```
 
 The evaluator never includes the expert answer in the generation prompt. It
