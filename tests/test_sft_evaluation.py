@@ -37,6 +37,7 @@ class SFTEvaluationTests(unittest.TestCase):
         self.assertEqual(notebook["nbformat"], 4)
         self.assertIn("userdata.get('HF_TOKEN')", source)
         self.assertIn("python -u -m training.evaluate_sft", source)
+        self.assertIn("python -u -m training.evaluate_sft_rollouts", source)
         self.assertNotIn("hf_", source)
         self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"]))
         self.assertTrue(

@@ -378,6 +378,19 @@ accuracy. It saves auditable per-example predictions and uploads the results to
 checks imitation quality; live environment episode return remains the decisive
 metric for GRPO.
 
+Run the SFT adapter through 60 complete, held-out environment episodes after
+the one-step comparison finishes:
+
+```bash
+python -m training.evaluate_sft_rollouts --config training/sft_rollout_config.json
+```
+
+This loads the model once and passes each generated action to the same
+`JiraTaskEnvironment` used by the API. It reports completion rate, mean episode
+return, invalid-action rate, mean steps, and per-difficulty results. Full
+trajectories are uploaded to `evaluation/sft-environment-rollouts` in the model
+repository so later GRPO results can be compared against the exact baseline.
+
 ### Deterministic Safe-Policy Scores
 
 The current deterministic safe policy achieves the following local scores over the published tasks:
