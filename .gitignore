@@ -14,5 +14,6 @@ sample_*.txt
 test_hf_api.py
 data/*.jsonl
 data/manifest.json
+data/statistics.json
 checkpoints/
 outputs/

@@ -9,6 +9,7 @@ from experiment_splits import seeds_for_split
 from policies import PolicyDecision, RuleBasedPolicy, normalize_action
 from prepare_training_data import generate_split
 from rollouts import collect_episode
+from validate_training_data import validate_dataset
 
 
 class InvalidPolicy:
@@ -61,6 +62,16 @@ class TrainingPipelineTests(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual([message["role"] for message in rows[0]["messages"]], ["system", "user", "assistant"])
         self.assertIsInstance(json.loads(rows[0]["messages"][2]["content"]), dict)
+
+    def test_generated_dataset_passes_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            data_dir = Path(directory)
+            for split in ("train", "validation", "test"):
+                generate_split(data_dir, split, episodes_per_task=1)
+            statistics = validate_dataset(data_dir)
+        self.assertEqual(statistics["validation_status"], "passed")
+        self.assertEqual(statistics["total_episodes"], 9)
+        self.assertTrue(statistics["total_rows"] > 9)
 
 
 if __name__ == "__main__":

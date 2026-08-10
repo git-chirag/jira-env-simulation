@@ -313,13 +313,20 @@ The experiment uses fixed, non-overlapping scenario ranges:
 Generate expert chat-format JSONL files before supervised fine-tuning:
 
 ```bash
-python prepare_training_data.py --episodes-per-task 100 --output-dir data
+python prepare_training_data.py --train-episodes-per-task 100 --validation-episodes-per-task 20 --test-episodes-per-task 20 --output-dir data
+python validate_training_data.py --data-dir data
 ```
 
 This creates `train.jsonl`, `validation.jsonl`, `test.jsonl`, and a manifest.
 Generated datasets, checkpoints, and experiment outputs are gitignored; publish
 the dataset as a versioned Hugging Face Dataset rather than committing it to the
 source repository.
+
+After authenticating with `hf auth login`, upload only the validated artifacts:
+
+```bash
+python upload_dataset.py --repo-id chirag070901/jira-agent-trajectories
+```
 
 Run a held-out baseline evaluation without an API server:
 

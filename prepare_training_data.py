@@ -64,18 +64,26 @@ def generate_split(output_dir: Path, split: str, episodes_per_task: int) -> dict
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("data"))
-    parser.add_argument("--episodes-per-task", type=int, default=100)
+    parser.add_argument("--train-episodes-per-task", type=int, default=100)
+    parser.add_argument("--validation-episodes-per-task", type=int, default=20)
+    parser.add_argument("--test-episodes-per-task", type=int, default=20)
     args = parser.parse_args()
-    if args.episodes_per_task < 1:
-        parser.error("--episodes-per-task must be at least 1")
+    split_sizes = {
+        "train": args.train_episodes_per_task,
+        "validation": args.validation_episodes_per_task,
+        "test": args.test_episodes_per_task,
+    }
+    if any(size < 1 for size in split_sizes.values()):
+        parser.error("all per-task episode counts must be at least 1")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     manifest = {
         "format": "chat_messages_jsonl",
         "expert_policy": "rule",
+        "generator": "jira-env-simulation/prepare_training_data.py",
         "splits": {
-            split: generate_split(args.output_dir, split, args.episodes_per_task)
-            for split in ("train", "validation", "test")
+            split: generate_split(args.output_dir, split, split_sizes[split])
+            for split in split_sizes
         },
     }
     (args.output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

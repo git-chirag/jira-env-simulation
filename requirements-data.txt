@@ -1,0 +1,2 @@
+# CPU-only dependencies for validating and uploading the generated dataset.
+huggingface_hub>=1.9.0,<2
