@@ -175,6 +175,22 @@ def run_training(config: dict[str, Any]) -> None:
         processing_class=tokenizer,
         peft_config=peft_config,
     )
+
+    # Qwen's config can cause newly attached LoRA parameters to inherit BF16
+    # even though the Colab trainer uses FP16 autocast. FP16 GradScaler cannot
+    # unscale BF16 gradients, so keep the small trainable adapter in FP32 while
+    # the frozen base model remains quantized to 4-bit.
+    trainable_dtypes: dict[str, int] = {}
+    for parameter in trainer.model.parameters():
+        if parameter.requires_grad:
+            if parameter.dtype in {torch.float16, torch.bfloat16}:
+                parameter.data = parameter.data.float()
+            dtype_name = str(parameter.dtype).replace("torch.", "")
+            trainable_dtypes[dtype_name] = trainable_dtypes.get(dtype_name, 0) + parameter.numel()
+    if set(trainable_dtypes) != {"float32"}:
+        raise RuntimeError(f"Unexpected trainable parameter dtypes: {trainable_dtypes}")
+    print(f"Trainable adapter dtypes: {trainable_dtypes}")
+
     train_metrics = trainer.train().metrics
     trainer.save_model(config["output_dir"])
     tokenizer.save_pretrained(config["output_dir"])

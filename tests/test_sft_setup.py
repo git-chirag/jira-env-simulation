@@ -56,6 +56,8 @@ class SFTSetupTests(unittest.TestCase):
         self.assertIn("compute_dtype = torch.float16", source)
         self.assertIn("fp16=True", source)
         self.assertIn("bf16=False", source)
+        self.assertIn("parameter.data = parameter.data.float()", source)
+        self.assertIn('set(trainable_dtypes) != {"float32"}', source)
 
 
 if __name__ == "__main__":
