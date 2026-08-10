@@ -1,0 +1,433 @@
+"""Environment-backed GRPO for the neutral Jira structured-action policy.
+
+The SFT adapter supplies a schema-aware starting policy. GRPO samples multiple
+candidate actions for each neutral state, replays that state in the real Jira
+environment, and learns from relative environment rewards without a learned
+reward model or paid API.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from experiment_splits import seeds_for_split
+from models import JiraTaskAction
+from policies import SYSTEM_PROMPT, build_action_payload, normalize_action
+from server.jira_environment import JiraTaskEnvironment
+from tasks.definitions import TASK_NAMES
+
+
+REQUIRED_CONFIG_KEYS = {
+    "base_model",
+    "sft_adapter_repo",
+    "output_repo",
+    "output_dir",
+    "train_split",
+    "observation_mode",
+    "train_episodes_per_task",
+    "max_steps",
+    "learning_rate",
+    "per_device_train_batch_size",
+    "gradient_accumulation_steps",
+    "num_generations",
+    "max_prompt_length",
+    "max_completion_length",
+    "temperature",
+    "top_p",
+    "beta",
+    "environment_reward_weight",
+    "schema_reward_weight",
+    "logging_steps",
+    "save_steps",
+    "warmup_steps",
+    "seed",
+}
+
+
+def load_config(path: Path) -> dict[str, Any]:
+    """Load the checked-in experiment and reject unsafe GRPO settings."""
+
+    config = json.loads(path.read_text(encoding="utf-8"))
+    missing = REQUIRED_CONFIG_KEYS - set(config)
+    if missing:
+        raise ValueError(f"GRPO config is missing: {', '.join(sorted(missing))}")
+    if config["train_split"] != "train":
+        raise ValueError("GRPO must not optimize on validation or test seeds")
+    if config["observation_mode"] != "neutral":
+        raise ValueError("GRPO must use neutral observations without action hints")
+    effective_batch = int(config["per_device_train_batch_size"]) * int(
+        config["gradient_accumulation_steps"]
+    )
+    if effective_batch % int(config["num_generations"]) != 0:
+        raise ValueError("Effective batch size must be divisible by num_generations")
+    if int(config["max_steps"]) < 1:
+        raise ValueError("max_steps must be positive")
+    return config
+
+
+def expert_action_for_environment(env: JiraTaskEnvironment) -> dict[str, Any]:
+    """Choose the deterministic transition used only to reconstruct train states."""
+
+    focus = env._select_focus_ticket()
+    if focus is None:
+        raise RuntimeError("Cannot choose an expert action after episode completion")
+    if not focus.assigned_to:
+        action_name = "assign_ticket"
+    elif focus.status != "in_progress":
+        action_name = "start_work"
+    else:
+        action_name = "resolve_ticket"
+    return build_action_payload(action_name, focus.id)
+
+
+def _advance_with_expert(env: JiraTaskEnvironment, observation) -> Any:
+    """Replay one deterministic expert transition to reconstruct a train state."""
+
+    del observation
+    return env.step(JiraTaskAction(**expert_action_for_environment(env)))
+
+
+def build_prompt_rows(
+    split: str,
+    episodes_per_task: int,
+    observation_mode: str = "neutral",
+) -> list[dict[str, Any]]:
+    """Create prompt-only states; expert actions are never stored as targets."""
+
+    rows: list[dict[str, Any]] = []
+    for task_id in TASK_NAMES:
+        for seed in seeds_for_split(split, episodes_per_task):
+            env = JiraTaskEnvironment()
+            observation = env.reset(
+                task_id=task_id,
+                seed=seed,
+                observation_mode=observation_mode,
+            )
+            state_step = 0
+            while not env.state.done:
+                rows.append(
+                    {
+                        "prompt": [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": observation.text},
+                        ],
+                        "task_id": task_id,
+                        "seed": seed,
+                        "state_step": state_step,
+                    }
+                )
+                observation = _advance_with_expert(env, observation)
+                state_step += 1
+    return rows
+
+
+def _completion_text(completion: Any) -> str:
+    """Accept both standard and conversational completion shapes from TRL."""
+
+    if isinstance(completion, str):
+        return completion
+    if isinstance(completion, list) and completion:
+        final = completion[-1]
+        if isinstance(final, dict):
+            return str(final.get("content", ""))
+    return ""
+
+
+def reconstruct_environment(
+    task_id: str,
+    seed: int,
+    state_step: int,
+    observation_mode: str = "neutral",
+) -> JiraTaskEnvironment:
+    """Rebuild exactly the state associated with one GRPO prompt."""
+
+    env = JiraTaskEnvironment()
+    observation = env.reset(
+        task_id=task_id,
+        seed=int(seed),
+        observation_mode=observation_mode,
+    )
+    for _ in range(int(state_step)):
+        if env.state.done:
+            raise ValueError("state_step extends beyond the reconstructed episode")
+        observation = _advance_with_expert(env, observation)
+    return env
+
+
+def jira_environment_reward(
+    completions: Sequence[Any],
+    task_id: Sequence[str],
+    seed: Sequence[int],
+    state_step: Sequence[int],
+    **_: Any,
+) -> list[float]:
+    """Score each sampled action through the authoritative transition engine."""
+
+    rewards: list[float] = []
+    for completion, task, scenario_seed, step in zip(
+        completions, task_id, seed, state_step, strict=True
+    ):
+        action = normalize_action(_completion_text(completion))
+        if action is None:
+            rewards.append(0.01)
+            continue
+        try:
+            env = reconstruct_environment(task, int(scenario_seed), int(step))
+            result = env.step(JiraTaskAction(**action))
+            rewards.append(float(result.reward or 0.01))
+        except (TypeError, ValueError):
+            rewards.append(0.01)
+    return rewards
+
+
+def schema_reward(completions: Sequence[Any], **_: Any) -> list[float]:
+    """Preserve executable JSON while behavior is optimized by the environment."""
+
+    return [
+        1.0 if normalize_action(_completion_text(completion)) is not None else 0.0
+        for completion in completions
+    ]
+
+
+def _trainable_parameter_dtypes(model, torch_module) -> dict[str, int]:
+    """Keep small LoRA gradients in FP32 for Colab GradScaler compatibility."""
+
+    dtypes: dict[str, int] = {}
+    for parameter in model.parameters():
+        if parameter.requires_grad:
+            if parameter.dtype in {torch_module.float16, torch_module.bfloat16}:
+                parameter.data = parameter.data.float()
+            name = str(parameter.dtype).replace("torch.", "")
+            dtypes[name] = dtypes.get(name, 0) + parameter.numel()
+    if set(dtypes) != {"float32"}:
+        raise RuntimeError(f"Unexpected trainable parameter dtypes: {dtypes}")
+    return dtypes
+
+
+def _remote_resume_checkpoint(config: dict[str, Any], token: str) -> Path | None:
+    """Download the Hub's latest resumable checkpoint after a Colab restart."""
+
+    from huggingface_hub import HfApi, snapshot_download
+
+    api = HfApi(token=token)
+    try:
+        files = api.list_repo_files(config["output_repo"], repo_type="model")
+    except Exception:
+        return None
+    if "last-checkpoint/trainer_state.json" not in files:
+        return None
+    output_dir = Path(config["output_dir"])
+    snapshot_download(
+        repo_id=config["output_repo"],
+        repo_type="model",
+        allow_patterns=["last-checkpoint/*"],
+        local_dir=output_dir,
+        token=token,
+    )
+    return output_dir / "last-checkpoint"
+
+
+def run_training(
+    config: dict[str, Any],
+    *,
+    push_to_hub: bool = True,
+    resume_from_hub: bool = False,
+) -> dict[str, Any]:
+    """Train the existing SFT adapter with online grouped environment rewards."""
+
+    import torch
+    from datasets import Dataset
+    from huggingface_hub import HfApi, login
+    from peft import PeftModel, prepare_model_for_kbit_training
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from transformers.trainer_utils import get_last_checkpoint
+    from trl import GRPOConfig, GRPOTrainer
+
+    token = os.getenv("HF_TOKEN")
+    if not token:
+        raise RuntimeError("HF_TOKEN is missing. Add it through Colab Secrets.")
+    if not torch.cuda.is_available():
+        raise RuntimeError("A CUDA GPU is required. Select a GPU Colab runtime.")
+    login(token=token, add_to_git_credential=False)
+    if push_to_hub:
+        HfApi(token=token).create_repo(
+            repo_id=config["output_repo"],
+            repo_type="model",
+            private=False,
+            exist_ok=True,
+        )
+
+    rows = build_prompt_rows(
+        config["train_split"],
+        int(config["train_episodes_per_task"]),
+        config["observation_mode"],
+    )
+    dataset = Dataset.from_list(rows)
+    tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "left"
+
+    quantization = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=torch.float16,
+    )
+    base = AutoModelForCausalLM.from_pretrained(
+        config["base_model"],
+        token=token,
+        quantization_config=quantization,
+        device_map="auto",
+        dtype=torch.float16,
+    )
+    base.config.use_cache = False
+    base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True)
+    model = PeftModel.from_pretrained(
+        base,
+        config["sft_adapter_repo"],
+        token=token,
+        is_trainable=True,
+    )
+    trainable_dtypes = _trainable_parameter_dtypes(model, torch)
+    print(f"GRPO prompt states: {len(rows)}")
+    print(f"Trainable adapter dtypes: {trainable_dtypes}")
+
+    args = GRPOConfig(
+        output_dir=config["output_dir"],
+        overwrite_output_dir=True,
+        max_steps=int(config["max_steps"]),
+        learning_rate=float(config["learning_rate"]),
+        per_device_train_batch_size=int(config["per_device_train_batch_size"]),
+        gradient_accumulation_steps=int(config["gradient_accumulation_steps"]),
+        num_generations=int(config["num_generations"]),
+        max_prompt_length=int(config["max_prompt_length"]),
+        max_completion_length=int(config["max_completion_length"]),
+        temperature=float(config["temperature"]),
+        top_p=float(config["top_p"]),
+        beta=float(config["beta"]),
+        reward_weights=[
+            float(config["environment_reward_weight"]),
+            float(config["schema_reward_weight"]),
+        ],
+        loss_type="dr_grpo",
+        scale_rewards="none",
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
+        optim="paged_adamw_8bit",
+        fp16=True,
+        bf16=False,
+        warmup_steps=int(config["warmup_steps"]),
+        logging_steps=int(config["logging_steps"]),
+        logging_first_step=True,
+        save_strategy="steps",
+        save_steps=int(config["save_steps"]),
+        save_total_limit=2,
+        remove_unused_columns=False,
+        report_to="tensorboard",
+        log_completions=True,
+        num_completions_to_print=4,
+        chat_template_kwargs={"enable_thinking": False},
+        seed=int(config["seed"]),
+        push_to_hub=push_to_hub,
+        hub_model_id=config["output_repo"] if push_to_hub else None,
+        hub_strategy="checkpoint",
+        hub_always_push=True,
+    )
+    trainer = GRPOTrainer(
+        model=model,
+        reward_funcs=[jira_environment_reward, schema_reward],
+        args=args,
+        train_dataset=dataset,
+        processing_class=tokenizer,
+    )
+
+    output_dir = Path(config["output_dir"])
+    local_checkpoint = get_last_checkpoint(str(output_dir)) if output_dir.exists() else None
+    resume_checkpoint: str | None = local_checkpoint
+    if resume_checkpoint is None and resume_from_hub:
+        remote = _remote_resume_checkpoint(config, token)
+        resume_checkpoint = str(remote) if remote else None
+    if resume_checkpoint:
+        print(f"Resuming GRPO from {resume_checkpoint}")
+
+    train_metrics = trainer.train(resume_from_checkpoint=resume_checkpoint).metrics
+    trainer.save_model(config["output_dir"])
+    tokenizer.save_pretrained(config["output_dir"])
+    trainer.save_metrics("train", train_metrics)
+    trainer.save_state()
+    if push_to_hub:
+        trainer.create_model_card(
+            model_name="JiraRL Qwen3-0.6B GRPO",
+            dataset_name="Procedural neutral Jira environment states",
+            tags=["jira", "agents", "grpo", "openenv", "qlora"],
+        )
+        trainer.push_to_hub(commit_message="Complete environment-backed Jira GRPO")
+
+    summary = {
+        "base_model": config["base_model"],
+        "sft_adapter_repo": config["sft_adapter_repo"],
+        "output_repo": config["output_repo"],
+        "observation_mode": config["observation_mode"],
+        "prompt_states": len(rows),
+        "num_generations": int(config["num_generations"]),
+        "max_steps": int(config["max_steps"]),
+        "reward_functions": {
+            "environment": float(config["environment_reward_weight"]),
+            "schema": float(config["schema_reward_weight"]),
+        },
+        "train_metrics": train_metrics,
+        "resumed_from": resume_checkpoint,
+    }
+    summary_path = output_dir / "grpo_experiment_summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2, default=float), encoding="utf-8")
+    if push_to_hub:
+        HfApi(token=token).upload_file(
+            path_or_fileobj=summary_path,
+            path_in_repo="grpo_experiment_summary.json",
+            repo_id=config["output_repo"],
+            repo_type="model",
+            commit_message="Add GRPO experiment summary",
+        )
+    print(json.dumps(summary, indent=2, default=float))
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("training/grpo_config.json"))
+    parser.add_argument("--max-steps", type=int, help="Override steps for a smoke test")
+    parser.add_argument("--output-dir", type=Path, help="Override local output directory")
+    parser.add_argument("--no-push", action="store_true", help="Keep a smoke test local")
+    parser.add_argument(
+        "--resume-from-hub",
+        action="store_true",
+        help="Restore the Hub last-checkpoint after a Colab restart",
+    )
+    args = parser.parse_args()
+    config = load_config(args.config)
+    if args.max_steps is not None:
+        if args.max_steps < 1:
+            parser.error("--max-steps must be positive")
+        config["max_steps"] = args.max_steps
+    if args.output_dir is not None:
+        config["output_dir"] = str(args.output_dir)
+    run_training(
+        config,
+        push_to_hub=not args.no_push,
+        resume_from_hub=args.resume_from_hub,
+    )
+
+
+if __name__ == "__main__":
+    main()

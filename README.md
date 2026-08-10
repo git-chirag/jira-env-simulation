@@ -400,6 +400,36 @@ changes:
 python -m training.rescore_sft_predictions --config training/sft_eval_config.json
 ```
 
+## Phase 4: Environment-Backed GRPO
+
+[Open the Phase 4 GRPO notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase4_grpo_colab.ipynb)
+
+GRPO begins from `chirag070901/jirarl-qwen3-0.6b-sft` and trains the existing
+LoRA adapter in 4-bit mode. Each neutral Jira state produces four sampled JSON
+actions. The custom reward function reconstructs that exact seeded state,
+executes the candidate through `JiraTaskEnvironment`, and returns its shaped
+environment reward. A small secondary reward preserves the executable schema.
+
+Always run the five-step local smoke test first:
+
+```bash
+python -m training.grpo --config training/grpo_config.json --max-steps 5 --output-dir /content/jirarl-grpo-smoke --no-push
+```
+
+Then run the 100-step checkpointed experiment:
+
+```bash
+python -m training.grpo --config training/grpo_config.json
+```
+
+The Hub strategy keeps a resumable `last-checkpoint` in
+`chirag070901/jirarl-qwen3-0.6b-grpo`. After a Colab interruption, authenticate
+in a new GPU runtime and run:
+
+```bash
+python -m training.grpo --config training/grpo_config.json --resume-from-hub
+```
+
 ### Deterministic Safe-Policy Scores
 
 The current deterministic safe policy achieves the following local scores over the published tasks:

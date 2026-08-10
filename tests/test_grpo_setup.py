@@ -1,0 +1,71 @@
+"""Fast tests for neutral prompt construction and environment-backed rewards."""
+
+import json
+import unittest
+from pathlib import Path
+
+from server.jira_environment import JiraTaskEnvironment
+from training.grpo import (
+    build_prompt_rows,
+    expert_action_for_environment,
+    jira_environment_reward,
+    load_config,
+    schema_reward,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class GRPOSetupTests(unittest.TestCase):
+    def test_config_has_valid_group_size_and_neutral_training(self) -> None:
+        config = load_config(ROOT / "training" / "grpo_config.json")
+        effective = config["per_device_train_batch_size"] * config["gradient_accumulation_steps"]
+        self.assertEqual(effective % config["num_generations"], 0)
+        self.assertEqual(config["observation_mode"], "neutral")
+        self.assertEqual(config["train_split"], "train")
+
+    def test_prompt_rows_have_no_expert_target_or_guidance(self) -> None:
+        rows = build_prompt_rows("train", episodes_per_task=1)
+        self.assertEqual(len(rows), 25)
+        self.assertEqual(set(rows[0]), {"prompt", "task_id", "seed", "state_step"})
+        prompt_text = json.dumps(rows)
+        self.assertNotIn("Recommended focus", prompt_text)
+        self.assertNotIn('"role": "assistant"', prompt_text)
+
+    def test_environment_reward_prefers_expert_action(self) -> None:
+        env = JiraTaskEnvironment()
+        observation = env.reset(task_id="easy", seed=0, observation_mode="neutral")
+        completion = json.dumps(expert_action_for_environment(env), separators=(",", ":"))
+        good = jira_environment_reward(
+            [completion], task_id=["easy"], seed=[0], state_step=[0]
+        )[0]
+        invalid = jira_environment_reward(
+            ["not json"], task_id=["easy"], seed=[0], state_step=[0]
+        )[0]
+        self.assertGreater(good, invalid)
+        self.assertEqual(invalid, 0.01)
+
+    def test_schema_reward_is_independent(self) -> None:
+        rewards = schema_reward(
+            ['{"action":"start_work","ticket_id":1}', "not json"]
+        )
+        self.assertEqual(rewards, [1.0, 0.0])
+
+    def test_colab_notebook_has_smoke_full_and_resume_paths(self) -> None:
+        notebook = json.loads(
+            (ROOT / "notebooks" / "phase4_grpo_colab.ipynb").read_text(encoding="utf-8")
+        )
+        source = "\n".join(
+            line for cell in notebook["cells"] for line in cell.get("source", [])
+        )
+        self.assertIn("--max-steps 5", source)
+        self.assertIn("--no-push", source)
+        self.assertIn("--resume-from-hub", source)
+        self.assertIn("userdata.get('HF_TOKEN')", source)
+        self.assertNotIn("hf_", source)
+        self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
