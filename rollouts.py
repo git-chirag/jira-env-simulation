@@ -50,7 +50,12 @@ class EpisodeRollout:
         return asdict(self)
 
 
-def collect_episode(policy: Policy, task_id: str, seed: int) -> EpisodeRollout:
+def collect_episode(
+    policy: Policy,
+    task_id: str,
+    seed: int,
+    observation_mode: str = "guided",
+) -> EpisodeRollout:
     """Run a policy directly against an isolated environment instance.
 
     Invalid model output consumes a decision but is not replaced by an expert
@@ -58,7 +63,11 @@ def collect_episode(policy: Policy, task_id: str, seed: int) -> EpisodeRollout:
     """
     # A fresh instance is the isolation boundary: no state crosses episodes.
     env = JiraTaskEnvironment()
-    observation = env.reset(task_id=task_id, seed=seed)
+    observation = env.reset(
+        task_id=task_id,
+        seed=seed,
+        observation_mode=observation_mode,
+    )
     records: list[StepRecord] = []
     history: list[dict[str, Any]] = []
     decision_budget = len(TASKS[task_id]["steps"])

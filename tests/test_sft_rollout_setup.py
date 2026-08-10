@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from rollouts import EpisodeRollout, StepRecord
+from server.jira_environment import JiraTaskEnvironment
 from training.evaluate_sft_rollouts import aggregate_rollouts, load_config
 
 
@@ -36,8 +37,19 @@ class SFTRolloutSetupTests(unittest.TestCase):
     def test_config_uses_full_held_out_episode_set(self) -> None:
         config = load_config(ROOT / "training" / "sft_rollout_config.json")
         self.assertEqual(config["split"], "test")
+        self.assertEqual(config["observation_mode"], "neutral")
         self.assertEqual(config["episodes_per_task"], 20)
         self.assertEqual(config["adapter_repo"], "chirag070901/jirarl-qwen3-0.6b-sft")
+
+    def test_neutral_observation_removes_recommendations(self) -> None:
+        observation = JiraTaskEnvironment().reset(
+            task_id="easy", seed=2000, observation_mode="neutral"
+        )
+        self.assertNotIn("Recommended focus", observation.text)
+        self.assertNotIn("best next move", observation.text)
+        self.assertNotIn("ready to close", observation.text)
+        self.assertIn("status=open", observation.text)
+        self.assertIn("assignee=none", observation.text)
 
     def test_episode_aggregation_keeps_behavioral_metrics_separate(self) -> None:
         result = aggregate_rollouts(

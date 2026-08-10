@@ -56,6 +56,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._task_def: Any = None
         self._tickets: List[Ticket] = []
         self._dependencies: dict[int, list[int]] = {}
+        self._observation_mode: str = "guided"
 
     def reset(self, seed: Optional[int] = None, episode_id: Optional[str] = None, **kwargs: Any) -> JiraTaskObservation:
         """Reset the environment to the start of a task."""
@@ -63,6 +64,9 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._task_id = kwargs.get("task_id") or kwargs.get("task") or TASK_NAMES[0]
         if self._task_id not in TASKS:
             self._task_id = TASK_NAMES[0]
+        self._observation_mode = str(kwargs.get("observation_mode", "guided"))
+        if self._observation_mode not in {"guided", "neutral"}:
+            raise ValueError("observation_mode must be 'guided' or 'neutral'")
 
         # Generate a private scenario copy so parallel episodes never share
         # mutable ticket or dependency state.
@@ -184,6 +188,9 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
     def _build_observation(self) -> str:
         """Render the complete visible queue as an LLM-readable state snapshot."""
 
+        if self._observation_mode == "neutral":
+            return self._build_neutral_observation()
+
         focus_ticket = self._select_focus_ticket()
         lines = [
             "Jira Simulation Report:",
@@ -251,6 +258,36 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         lines.append(
             "Choose an action and ticket_id: assign_ticket, start_work, resolve_ticket, "
             "change_priority, or add_comment."
+        )
+        return "\n".join(lines)
+
+    def _build_neutral_observation(self) -> str:
+        """Expose facts without revealing the environment's recommended move."""
+
+        lines = [
+            "Jira Simulation State:",
+            f"Task: {self._task_id}",
+            f"Scenario seed: {self._seed}",
+            f"Current step: {self._step_idx + 1}/{len(self._task_def['steps'])}",
+            f"Objective: {self._task_def['description']}",
+            "",
+            "Tickets:",
+        ]
+        for ticket in sorted(self._tickets, key=lambda item: item.id):
+            dependencies = self._dependencies.get(ticket.id, [])
+            blocked_by = ",".join(str(ticket_id) for ticket_id in dependencies) or "none"
+            lines.append(
+                f"Ticket #{ticket.id}: title={ticket.title!r}; priority={ticket.priority}; "
+                f"status={ticket.status}; assignee={ticket.assigned_to or 'none'}; "
+                f"blocked_by={blocked_by}."
+            )
+        lines.extend(
+            [
+                "",
+                "Available actions: assign_ticket, start_work, resolve_ticket, "
+                "change_priority, add_comment.",
+                "Choose one action and its required arguments.",
+            ]
         )
         return "\n".join(lines)
 

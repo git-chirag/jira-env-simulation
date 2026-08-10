@@ -31,6 +31,7 @@ REQUIRED_CONFIG_KEYS = {
     "upload_repo",
     "output_dir",
     "split",
+    "observation_mode",
     "episodes_per_task",
     "max_input_length",
     "max_new_tokens",
@@ -47,6 +48,8 @@ def load_config(path: Path) -> dict[str, Any]:
         raise ValueError(f"Rollout config is missing: {', '.join(sorted(missing))}")
     if config["split"] != "test":
         raise ValueError("Final SFT rollouts must use the untouched test split")
+    if config["observation_mode"] != "neutral":
+        raise ValueError("The diagnostic rollout must remove guided observations")
     for key in ("episodes_per_task", "max_input_length", "max_new_tokens"):
         if int(config[key]) < 1:
             raise ValueError(f"{key} must be positive")
@@ -184,7 +187,12 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
         )
     ]
     rollouts = [
-        collect_episode(policy, task_id, scenario_seed)
+        collect_episode(
+            policy,
+            task_id,
+            scenario_seed,
+            observation_mode=config["observation_mode"],
+        )
         for task_id, scenario_seed in tqdm(episode_specs, desc="Running SFT episodes")
     ]
     summary = {
@@ -192,6 +200,7 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
         "base_model": config["base_model"],
         "adapter_repo": config["adapter_repo"],
         "split": config["split"],
+        "observation_mode": config["observation_mode"],
         **aggregate_rollouts(rollouts),
     }
 

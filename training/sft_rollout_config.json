@@ -4,6 +4,7 @@
   "upload_repo": "chirag070901/jirarl-qwen3-0.6b-sft",
   "output_dir": "/content/jirarl-sft-rollouts",
   "split": "test",
+  "observation_mode": "neutral",
   "episodes_per_task": 20,
   "max_input_length": 1536,
   "max_new_tokens": 128,

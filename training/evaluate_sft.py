@@ -11,6 +11,7 @@ import argparse
 import gc
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Iterable
@@ -22,7 +23,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from policies import normalize_action
+from policies import ACTION_NAMES, normalize_action
 
 
 REQUIRED_CONFIG_KEYS = {
@@ -41,10 +42,10 @@ REQUIRED_CONFIG_KEYS = {
 METRIC_KEYS = (
     "strict_json",
     "schema_valid",
-    "action_correct",
-    "ticket_correct",
-    "core_action_correct",
-    "exact_match",
+    "semantic_action_correct",
+    "semantic_ticket_correct",
+    "semantic_core_correct",
+    "normalized_action_match",
 )
 
 
@@ -84,21 +85,47 @@ def is_strict_json_object(text: str) -> bool:
         return False
 
 
+def diagnostic_action(text: str) -> dict[str, Any] | None:
+    """Extract core intent leniently without claiming API schema validity."""
+
+    candidate = (text or "").strip()
+    if candidate.startswith("```"):
+        candidate = re.sub(
+            r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE
+        )
+    try:
+        payload = json.loads(candidate)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    action = str(payload.get("action", "")).strip().lower()
+    if action not in ACTION_NAMES:
+        return None
+    ticket_id = payload.get("ticket_id")
+    if isinstance(ticket_id, str) and ticket_id.strip().isdigit():
+        ticket_id = int(ticket_id.strip())
+    if not isinstance(ticket_id, int) or isinstance(ticket_id, bool):
+        return {"action": action, "ticket_id": None}
+    return {"action": action, "ticket_id": ticket_id}
+
+
 def score_prediction(raw_prediction: str, expected: dict[str, Any]) -> dict[str, Any]:
     """Score one free generation against its hidden expert action."""
 
     predicted = normalize_action(raw_prediction)
-    schema_valid = predicted is not None
-    action_correct = bool(predicted and predicted["action"] == expected["action"])
-    ticket_correct = bool(predicted and predicted["ticket_id"] == expected["ticket_id"])
+    diagnostic = diagnostic_action(raw_prediction)
+    action_correct = bool(diagnostic and diagnostic["action"] == expected["action"])
+    ticket_correct = bool(diagnostic and diagnostic["ticket_id"] == expected["ticket_id"])
     return {
         "strict_json": is_strict_json_object(raw_prediction),
-        "schema_valid": schema_valid,
-        "action_correct": action_correct,
-        "ticket_correct": ticket_correct,
-        "core_action_correct": action_correct and ticket_correct,
-        "exact_match": bool(predicted == expected),
+        "schema_valid": predicted is not None,
+        "semantic_action_correct": action_correct,
+        "semantic_ticket_correct": ticket_correct,
+        "semantic_core_correct": action_correct and ticket_correct,
+        "normalized_action_match": bool(predicted == expected),
         "prediction": predicted,
+        "diagnostic_action": diagnostic,
     }
 
 

@@ -386,10 +386,19 @@ python -m training.evaluate_sft_rollouts --config training/sft_rollout_config.js
 ```
 
 This loads the model once and passes each generated action to the same
-`JiraTaskEnvironment` used by the API. It reports completion rate, mean episode
+`JiraTaskEnvironment` used by the API. The checked-in rollout configuration uses
+neutral observations containing ticket facts without `Recommended focus` or
+next-action instructions. It reports completion rate, mean episode
 return, invalid-action rate, mean steps, and per-difficulty results. Full
 trajectories are uploaded to `evaluation/sft-environment-rollouts` in the model
 repository so later GRPO results can be compared against the exact baseline.
+
+Previously generated base/SFT outputs can be rescored without a GPU after metric
+changes:
+
+```bash
+python -m training.rescore_sft_predictions --config training/sft_eval_config.json
+```
 
 ### Deterministic Safe-Policy Scores
 

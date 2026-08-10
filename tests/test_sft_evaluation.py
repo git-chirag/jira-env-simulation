@@ -6,6 +6,7 @@ from pathlib import Path
 
 from training.evaluate_sft import (
     aggregate_records,
+    diagnostic_action,
     is_strict_json_object,
     load_config,
     score_prediction,
@@ -56,10 +57,10 @@ class SFTEvaluationTests(unittest.TestCase):
                 for key in (
                     "strict_json",
                     "schema_valid",
-                    "action_correct",
-                    "ticket_correct",
-                    "core_action_correct",
-                    "exact_match",
+                    "semantic_action_correct",
+                    "semantic_ticket_correct",
+                    "semantic_core_correct",
+                    "normalized_action_match",
                 )
             )
         )
@@ -69,14 +70,22 @@ class SFTEvaluationTests(unittest.TestCase):
         score = score_prediction(text, self.expected)
         self.assertFalse(is_strict_json_object(text))
         self.assertTrue(score["schema_valid"])
-        self.assertTrue(score["exact_match"])
+        self.assertTrue(score["normalized_action_match"])
 
     def test_wrong_ticket_can_still_have_correct_action_name(self) -> None:
         score = score_prediction('{"action":"start_work","ticket_id":18}', self.expected)
-        self.assertTrue(score["action_correct"])
-        self.assertFalse(score["ticket_correct"])
-        self.assertFalse(score["core_action_correct"])
-        self.assertFalse(score["exact_match"])
+        self.assertTrue(score["semantic_action_correct"])
+        self.assertFalse(score["semantic_ticket_correct"])
+        self.assertFalse(score["semantic_core_correct"])
+        self.assertFalse(score["normalized_action_match"])
+
+    def test_string_ticket_id_is_semantically_visible_but_schema_invalid(self) -> None:
+        text = '{"action":"start_work","ticket_id":"17"}'
+        score = score_prediction(text, self.expected)
+        self.assertFalse(score["schema_valid"])
+        self.assertTrue(score["semantic_action_correct"])
+        self.assertTrue(score["semantic_ticket_correct"])
+        self.assertEqual(diagnostic_action(text), self.expected)
 
     def test_aggregate_reports_overall_and_task_rates(self) -> None:
         records = [
@@ -89,9 +98,9 @@ class SFTEvaluationTests(unittest.TestCase):
         result = aggregate_records(records)
         self.assertEqual(result["examples"], 2)
         self.assertEqual(result["schema_valid_rate"], 0.5)
-        self.assertEqual(result["exact_match_rate"], 0.5)
-        self.assertEqual(result["by_task"]["easy"]["exact_match_rate"], 1.0)
-        self.assertEqual(result["by_task"]["hard"]["exact_match_rate"], 0.0)
+        self.assertEqual(result["normalized_action_match_rate"], 0.5)
+        self.assertEqual(result["by_task"]["easy"]["normalized_action_match_rate"], 1.0)
+        self.assertEqual(result["by_task"]["hard"]["normalized_action_match_rate"], 0.0)
 
 
 if __name__ == "__main__":
