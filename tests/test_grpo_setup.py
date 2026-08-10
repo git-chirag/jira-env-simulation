@@ -66,6 +66,10 @@ class GRPOSetupTests(unittest.TestCase):
         self.assertNotIn("hf_", source)
         self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"]))
 
+    def test_grpo_does_not_use_removed_transformers_argument(self) -> None:
+        source = (ROOT / "training" / "grpo.py").read_text(encoding="utf-8")
+        self.assertNotIn("overwrite_output_dir=", source)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -322,7 +322,6 @@ def run_training(
 
     args = GRPOConfig(
         output_dir=config["output_dir"],
-        overwrite_output_dir=True,
         max_steps=int(config["max_steps"]),
         learning_rate=float(config["learning_rate"]),
         per_device_train_batch_size=int(config["per_device_train_batch_size"]),
