@@ -1,0 +1,13 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "adapter_repo": "chirag070901/jirarl-qwen3-0.6b-sft",
+  "dataset_repo": "chirag070901/jira-agent-trajectories",
+  "upload_repo": "chirag070901/jirarl-qwen3-0.6b-sft",
+  "output_dir": "/content/jirarl-sft-evaluation",
+  "split": "test",
+  "max_examples": 500,
+  "max_input_length": 1536,
+  "max_new_tokens": 128,
+  "batch_size": 8,
+  "seed": 42
+}

@@ -359,6 +359,25 @@ adapter weights, validation metrics, and an experiment summary to
 `chirag070901/jirarl-qwen3-0.6b-sft`. The untouched test split is reserved for
 the environment-level comparison in Phase 3.
 
+## Phase 3: Held-Out SFT Generation Evaluation
+
+[Open the Phase 3 evaluation notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase3_sft_evaluation_colab.ipynb)
+
+Token accuracy is not task accuracy. Before reinforcement learning, compare the
+base Qwen model and the SFT adapter on all 500 untouched test examples:
+
+```bash
+python training/evaluate_sft.py --config training/sft_eval_config.json
+```
+
+The evaluator never includes the expert answer in the generation prompt. It
+reports strict-JSON rate, action-schema validity, action-name accuracy,
+ticket-id accuracy, joint action/ticket accuracy, and exact normalized-action
+accuracy. It saves auditable per-example predictions and uploads the results to
+`evaluation/sft-held-out` inside the adapter repository. This offline comparison
+checks imitation quality; live environment episode return remains the decisive
+metric for GRPO.
+
 ### Deterministic Safe-Policy Scores
 
 The current deterministic safe policy achieves the following local scores over the published tasks:
