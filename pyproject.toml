@@ -2,6 +2,7 @@
 requires = ["setuptools>=45", "wheel"]
 build-backend = "setuptools.build_meta"
 
+# Installable package metadata used by local development and the Docker build.
 [project]
 name = "jira-env-simulation"
 version = "0.1.0"
@@ -13,9 +14,11 @@ dependencies = [
 ]
 
 [project.scripts]
+# Enables the ``server`` command after package installation.
 server = "jira_env_simulation.server.app:main"
 
 [tool.setuptools]
+# The repository root is the package root, while server/ and tasks/ are subpackages.
 include-package-data = true
 packages = ["jira_env_simulation", "jira_env_simulation.server", "jira_env_simulation.tasks"]
 package-dir = { "jira_env_simulation" = ".", "jira_env_simulation.server" = "server", "jira_env_simulation.tasks" = "tasks" }

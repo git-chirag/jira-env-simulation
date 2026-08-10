@@ -1,3 +1,10 @@
+"""Create diverse but reproducible instances from the task templates.
+
+Only surface details and safe backlog variations are randomized. Difficulty,
+dependency validity, and the existence of a solution within the step budget are
+preserved so reward comparisons remain meaningful.
+"""
+
 from __future__ import annotations
 
 import copy
@@ -49,11 +56,16 @@ def build_task_scenario(task_id: str, seed: int | None = None) -> tuple[dict[str
     if task_id not in TASKS:
         raise KeyError(f"Unknown task: {task_id}")
 
+    # An omitted seed creates variety; returning the generated value still makes
+    # every observed failure reproducible later.
     effective_seed = seed if seed is not None else secrets.randbits(32)
+    # Include task id so the same numeric seed does not couple different tasks.
     rng = random.Random(f"{task_id}:{effective_seed}")
     scenario = copy.deepcopy(TASKS[task_id])
     tickets = scenario["initial_tickets"]
 
+    # Remap IDs together with dependency edges to prevent the model memorizing
+    # fixed identifiers while guaranteeing that every reference remains valid.
     old_ids = [ticket["id"] for ticket in tickets]
     new_ids = rng.sample(range(100, 1000), len(tickets))
     id_map = dict(zip(old_ids, new_ids))

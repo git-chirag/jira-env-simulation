@@ -1,3 +1,5 @@
+"""Regression tests for data splits, honest scoring, and SFT serialization."""
+
 import json
 import tempfile
 import unittest
@@ -10,6 +12,8 @@ from rollouts import collect_episode
 
 
 class InvalidPolicy:
+    """Test double representing a model that never emits parseable JSON."""
+
     name = "invalid"
 
     def decide(self, observation, history):

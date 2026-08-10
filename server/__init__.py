@@ -1,4 +1,4 @@
-"""Jira environment server components."""
+"""Server package exposing the authoritative Jira state machine."""
 
 from .jira_environment import JiraTaskEnvironment
 

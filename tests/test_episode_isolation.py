@@ -1,3 +1,5 @@
+"""Concurrency and lifecycle tests for independently addressed REST episodes."""
+
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 import re
@@ -15,6 +17,7 @@ class EpisodeIsolationTests(unittest.TestCase):
         self.episode_ids: list[str] = []
 
     def tearDown(self) -> None:
+        # Explicit cleanup keeps the module-level API store from leaking test state.
         for episode_id in self.episode_ids:
             self.client.delete(f"/episodes/{episode_id}")
 

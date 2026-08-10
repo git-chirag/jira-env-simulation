@@ -43,6 +43,7 @@ POLICY_RANDOM = "random"
 EpisodePayload = dict[str, Any]
 
 
+# These three log shapes were retained from the hackathon validator contract.
 def log_start(task: str, env: str, model: str) -> None:
     print(f"[START] task={task} env={env} model={model}", flush=True)
 
@@ -65,6 +66,8 @@ def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> No
 
 
 def _post_env_json(path: str, payload: dict[str, Any]) -> EpisodePayload:
+    """Call the deployed environment, raising on transport or HTTP failure."""
+
     response = requests.post(f"{ENV_BASE_URL}{path}", json=payload, timeout=HTTP_TIMEOUT)
     response.raise_for_status()
     return response.json()
@@ -88,6 +91,8 @@ def delete_env(episode_id: str) -> None:
 
 
 def create_policy(name: str, client: OpenAI | None = None, seed: int = 42) -> Policy:
+    """Construct a policy while only requiring credentials for LLM policies."""
+
     if name == POLICY_RULE:
         return RuleBasedPolicy()
     if name == POLICY_RANDOM:
@@ -136,6 +141,8 @@ def run_task(
             observation = response.get("observation", {}).get("text", "")
             decision = policy_object.decide(observation, history)
             error = decision.error
+            # A malformed raw-model answer must not be repaired during evaluation.
+            # It consumes the outer decision budget while leaving env state intact.
             if decision.action is None:
                 reward = 0.01
                 done = False
@@ -199,6 +206,8 @@ def run_random_agent(seed: int = 42) -> list[EpisodePayload]:
 
 
 def compare_agents(seed: int = 42) -> dict[str, list[EpisodePayload]]:
+    """Compare the unguarded model with a random lower-bound baseline."""
+
     if not API_KEY:
         raise RuntimeError("Set API_KEY, HF_TOKEN, or OPENAI_API_KEY for LLM comparison")
     client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)

@@ -1,3 +1,11 @@
+"""Thread-safe, process-local storage for REST episode resources.
+
+Training rollouts create environments directly and do not use this registry.
+The store exists for deployed HTTP clients that must address several independent
+episodes by id. A production multi-worker deployment would replace it with
+shared storage such as Redis.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -23,6 +31,8 @@ class EpisodeCapacityError(RuntimeError):
 
 @dataclass
 class EpisodeRecord:
+    """Environment plus lifecycle metadata and its per-episode step lock."""
+
     environment: JiraTaskEnvironment
     created_at: float
     last_accessed_at: float
@@ -43,6 +53,8 @@ class EpisodeStore:
         task_id: str,
         seed: int | None = None,
     ) -> tuple[str, JiraTaskObservation]:
+        """Allocate and reset a new isolated environment under a random id."""
+
         now = monotonic()
         with self._lock:
             self._remove_expired(now)
@@ -60,6 +72,8 @@ class EpisodeStore:
         return episode_id, observation
 
     def step(self, episode_id: str, action: JiraTaskAction) -> JiraTaskObservation:
+        """Serialize mutations within one episode while allowing others to run."""
+
         record = self._get_record(episode_id)
         with record.lock:
             result = record.environment.step(action)
@@ -88,6 +102,8 @@ class EpisodeStore:
             return record
 
     def _remove_expired(self, now: float) -> None:
+        """Lazily reclaim inactive episodes whenever the registry is accessed."""
+
         expired = [
             episode_id
             for episode_id, record in self._episodes.items()

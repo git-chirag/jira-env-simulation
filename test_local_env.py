@@ -1,3 +1,9 @@
+"""Manual smoke test for a Jira environment server already running locally.
+
+Unlike the automated unit tests, this script makes real HTTP calls and is useful
+for checking a Docker container or Hugging Face Space after deployment.
+"""
+
 import os
 from typing import Any
 

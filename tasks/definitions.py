@@ -1,3 +1,10 @@
+"""Difficulty templates from which seeded Jira scenarios are generated.
+
+These dictionaries describe invariant task structure and maximum step budgets.
+``tasks.scenarios`` copies and randomizes them, so this module is never mutated
+during an episode.
+"""
+
 TASKS = {
     "easy": {
         "description": "Resolve the active urgent production issue cleanly while ignoring already-closed background work in the queue.",
@@ -169,4 +176,5 @@ TASKS = {
     },
 }
 
+# A single canonical order avoids slightly different task lists across scripts.
 TASK_NAMES = ["easy", "medium", "hard"]

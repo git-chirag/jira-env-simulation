@@ -1,4 +1,9 @@
-"""Evaluate non-LLM baselines on held-out seeded scenarios."""
+"""Evaluate non-LLM baselines on held-out seeded scenarios.
+
+This is deliberately independent of FastAPI so baseline measurements are fast.
+Later, the trained local policy should plug into the same rollout function and
+be compared using exactly these metrics and test seeds.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +17,8 @@ from tasks.definitions import TASK_NAMES
 
 
 def main() -> None:
+    """Run the selected baseline over every task and print aggregate JSON."""
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", choices=("rule", "random"), default="rule")
     parser.add_argument("--split", choices=("train", "validation", "test"), default="test")

@@ -1,3 +1,5 @@
+"""Tests that generated scenarios are reproducible, valid, and solvable."""
+
 import unittest
 
 from models import JiraTaskAction

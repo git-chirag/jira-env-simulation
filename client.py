@@ -1,8 +1,15 @@
+"""Typed WebSocket client for agents that use the native OpenEnv protocol.
+
+REST callers do not need this class; they can use the episode routes exposed by
+``server.app``. Both paths ultimately execute the same environment class.
+"""
+
 from typing import Dict, Any
 
 from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
 
+# Support both installed-package imports and direct execution from this repo.
 try:
     from .models import JiraTaskAction, JiraTaskObservation, JiraTaskState
 except ImportError:
@@ -18,6 +25,8 @@ class JiraClient(EnvClient[JiraTaskAction, JiraTaskObservation, JiraTaskState]):
     """
 
     def _step_payload(self, action: JiraTaskAction) -> Dict[str, Any]:
+        """Serialize a typed action into the payload expected by OpenEnv."""
+
         """
         Convert JiraTaskAction to JSON payload for step message.
         """

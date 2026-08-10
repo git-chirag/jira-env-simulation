@@ -1,4 +1,9 @@
-"""Agent policies shared by inference, data collection, and evaluation."""
+"""Agent policies shared by inference, data collection, and evaluation.
+
+A policy maps the current textual observation and short history to one decision.
+It does not mutate the environment. Keeping this boundary small lets hosted,
+rule-based, random, and later locally-trained policies use the same rollouts.
+"""
 
 from __future__ import annotations
 
@@ -50,6 +55,8 @@ class PolicyDecision:
 
 
 class Policy(Protocol):
+    """Structural interface implemented by every policy used in a rollout."""
+
     name: str
 
     def decide(self, observation: str, history: Sequence[dict[str, Any]]) -> PolicyDecision:
@@ -57,6 +64,8 @@ class Policy(Protocol):
 
 
 def normalize_action(text: str) -> dict[str, Any] | None:
+    """Parse strict model JSON and enforce action-specific required fields."""
+
     candidate = (text or "").strip()
     if candidate.startswith("```"):
         candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE)
@@ -91,15 +100,21 @@ def normalize_action(text: str) -> dict[str, Any] | None:
 
 
 def extract_ticket_ids(observation: str) -> list[int]:
+    """Find visible ticket identifiers without depending on private env state."""
+
     return sorted({int(match) for match in TICKET_PATTERN.findall(observation or "")})
 
 
 def focus_ticket_id(observation: str) -> int | None:
+    """Read the environment's recommended ticket from the textual observation."""
+
     match = FOCUS_PATTERN.search(observation or "")
     return int(match.group(1)) if match else None
 
 
 def build_action_payload(action_name: str, ticket_id: int) -> dict[str, Any]:
+    """Fill safe defaults for baselines that select only action name and target."""
+
     payload: dict[str, Any] = {"action": action_name, "ticket_id": ticket_id}
     if action_name == "assign_ticket":
         payload["assignee"] = "agent"
@@ -111,6 +126,8 @@ def build_action_payload(action_name: str, ticket_id: int) -> dict[str, Any]:
 
 
 def choose_rule_based_action(observation: str) -> dict[str, Any]:
+    """Implement the expert's assign -> start -> resolve workflow discipline."""
+
     text = (observation or "").lower()
     focus_id = focus_ticket_id(observation)
     visible_ids = extract_ticket_ids(observation)
@@ -133,6 +150,8 @@ def choose_rule_based_action(observation: str) -> dict[str, Any]:
 
 
 def action_is_plausible(action: dict[str, Any], observation: str) -> bool:
+    """Conservative safety check used only by the guarded demonstration policy."""
+
     ticket_id = action["ticket_id"]
     line = next(
         (line.lower() for line in observation.splitlines() if line.lower().startswith(f"ticket #{ticket_id} ")),
@@ -151,6 +170,8 @@ def action_is_plausible(action: dict[str, Any], observation: str) -> bool:
 
 
 class RuleBasedPolicy:
+    """Deterministic expert used for demonstrations and an upper-bound baseline."""
+
     name = "rule"
 
     def decide(self, observation: str, history: Sequence[dict[str, Any]]) -> PolicyDecision:
@@ -159,6 +180,8 @@ class RuleBasedPolicy:
 
 
 class RandomPolicy:
+    """Schema-valid but behaviorally random lower-bound policy."""
+
     name = "random"
 
     def __init__(self, seed: int = 42) -> None:
@@ -183,6 +206,8 @@ class HostedLLMPolicy:
         self.max_tokens = max_tokens
 
     def decide(self, observation: str, history: Sequence[dict[str, Any]]) -> PolicyDecision:
+        """Ask an OpenAI-compatible endpoint for one uncorrected JSON action."""
+
         recent = json.dumps(list(history[-3:]), separators=(",", ":")) if history else "[]"
         prompt = f"Current Jira observation:\n{observation}\n\nRecent decisions:\n{recent}\n\nYour decision:"
         try:
@@ -217,6 +242,8 @@ class GuardedLLMPolicy:
         self.fallback = RuleBasedPolicy()
 
     def decide(self, observation: str, history: Sequence[dict[str, Any]]) -> PolicyDecision:
+        """Use the expert only when the hosted model cannot produce a safe action."""
+
         decision = self.model_policy.decide(observation, history)
         if decision.action is not None and action_is_plausible(decision.action, observation):
             return decision

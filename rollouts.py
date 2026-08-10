@@ -1,4 +1,9 @@
-"""In-process episode rollouts for fast data collection and honest evaluation."""
+"""In-process episode rollouts for fast data collection and honest evaluation.
+
+FastAPI is an integration boundary for external agents, not a requirement for
+training. Calling the authoritative environment directly removes network
+overhead while preserving identical transitions and rewards.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +18,8 @@ from tasks.definitions import TASKS
 
 @dataclass
 class StepRecord:
+    """Everything needed to audit or train from a single agent decision."""
+
     step: int
     observation: str
     action: dict[str, Any] | None
@@ -27,6 +34,8 @@ class StepRecord:
 
 @dataclass
 class EpisodeRollout:
+    """Serializable trajectory plus summary metrics for one seeded episode."""
+
     task_id: str
     seed: int
     policy: str
@@ -47,6 +56,7 @@ def collect_episode(policy: Policy, task_id: str, seed: int) -> EpisodeRollout:
     Invalid model output consumes a decision but is not replaced by an expert
     action. This prevents evaluation metrics from crediting the safety fallback.
     """
+    # A fresh instance is the isolation boundary: no state crosses episodes.
     env = JiraTaskEnvironment()
     observation = env.reset(task_id=task_id, seed=seed)
     records: list[StepRecord] = []
@@ -59,6 +69,8 @@ def collect_episode(policy: Policy, task_id: str, seed: int) -> EpisodeRollout:
         observation_text = observation.text
         decision = policy.decide(observation_text, history)
         if decision.action is None:
+            # Invalid text cannot instantiate the typed action model. Score it
+            # explicitly rather than allowing the rule expert to hide the error.
             reward = 0.01
             done = False
             info = {"action_effect": "invalid_policy_output", "reward_reason": decision.error}

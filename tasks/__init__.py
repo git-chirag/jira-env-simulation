@@ -1,1 +1,1 @@
-# tasks package
+"""Scenario templates, seeded variations, and reward functions."""

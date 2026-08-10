@@ -1,3 +1,5 @@
+"""Contract tests for action parsing and Jira workflow transition rules."""
+
 import unittest
 
 from inference import build_action_payload, normalize_action

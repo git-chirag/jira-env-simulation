@@ -1,4 +1,9 @@
-"""Generate deterministic SFT demonstrations from the rule-based expert."""
+"""Generate deterministic SFT demonstrations from the rule-based expert.
+
+The output is chat-style JSONL so Hugging Face Datasets and common SFT trainers
+can load it directly. GRPO data is not precomputed here: GRPO must generate and
+score fresh candidate actions against the live environment during training.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +18,8 @@ from tasks.definitions import TASK_NAMES
 
 
 def build_sft_example(task_id: str, seed: int, step: dict) -> dict:
+    """Turn one expert decision into a system/user/assistant training example."""
+
     return {
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -27,11 +34,14 @@ def build_sft_example(task_id: str, seed: int, step: dict) -> dict:
 
 
 def generate_split(output_dir: Path, split: str, episodes_per_task: int) -> dict:
+    """Collect expert rollouts for one split and write one JSON object per line."""
+
     policy = RuleBasedPolicy()
     output_path = output_dir / f"{split}.jsonl"
     episode_count = 0
     example_count = 0
     completed_count = 0
+    # Stream rows instead of retaining the entire dataset in laptop memory.
     with output_path.open("w", encoding="utf-8") as output:
         for task_id in TASK_NAMES:
             for seed in seeds_for_split(split, episodes_per_task):

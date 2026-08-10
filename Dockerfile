@@ -1,4 +1,5 @@
 ARG BASE_IMAGE=ghcr.io/meta-pytorch/openenv-base:latest
+# Two stages keep build tools out of the final runtime image.
 FROM ${BASE_IMAGE} AS builder
 
 WORKDIR /app
@@ -45,6 +46,7 @@ COPY --from=builder /app/env /app/env
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/env:$PYTHONPATH"
 
+# Hugging Face Spaces and container platforms can detect a stuck API process.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:7860/health || exit 1
 

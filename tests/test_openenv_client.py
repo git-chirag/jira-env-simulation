@@ -1,3 +1,5 @@
+"""Integration test proving OpenEnv WebSockets use the authoritative state machine."""
+
 import re
 import unittest
 

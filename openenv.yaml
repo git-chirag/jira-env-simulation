@@ -3,6 +3,8 @@ description: A simplified Jira-like ticket management environment for evaluating
 version: "1.0.0"
 author: Chirag
 
+# Public benchmark contract. Runtime validation is enforced by models.py and the
+# authoritative transitions in server/jira_environment.py.
 observation_space:
   type: text
   description: >
@@ -31,6 +33,7 @@ endpoints:
   state: /state
 
 episodes:
+  # REST callers keep this id and send it with every later state/step request.
   id_field: episode_id
   seed_field: seed
   ttl_seconds: 3600
@@ -40,6 +43,7 @@ episodes:
   delete: /episodes/{episode_id}
 
 scenario_generation:
+  # The seed is the experiment identity: identical task + seed means identical state.
   seeded: true
   randomize:
     - ticket_ids

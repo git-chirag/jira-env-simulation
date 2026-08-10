@@ -1,5 +1,10 @@
-# tasks/graders.py
-# Reward functions for the Jira environment. All rewards are strictly in (0.0, 1.0).
+"""Dense reward functions for useful Jira workflow behavior.
+
+Syntax validation happens in the Pydantic action model, state transitions happen
+in the environment, and this module scores the resulting transition facts. This
+separation keeps rewards auditable and prevents the grader from changing state.
+All step rewards are clipped to the validator-compatible range 0.01..0.99.
+"""
 
 RESOLUTION_REWARD_BY_PRIORITY = {
     "high": 0.82,
@@ -23,10 +28,14 @@ __all__ = [
 
 
 def _clamp_reward(value: float) -> float:
+    """Keep rewards inside the strict range expected by OpenEnv validators."""
+
     return round(min(max(value, 0.01), 0.99), 3)
 
 
 def grade_action(task_id: str, action: str, transition: dict) -> float:
+    """Dispatch to a difficulty-specific grader using environment-derived facts."""
+
     """
     Score a single action for a given task and state transition context.
     Returns a float in (0.0, 1.0).
@@ -91,6 +100,8 @@ def grade_hard(action: str, transition: dict) -> float:
 
 
 def _grade_common(action: str, transition: dict, task_bonus: float) -> float:
+    """Score shared workflow behavior before difficulty-specific adjustments."""
+
     if not transition.get("target_exists", False):
         return 0.01
 

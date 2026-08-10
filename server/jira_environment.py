@@ -1,8 +1,17 @@
+"""Authoritative state machine for one isolated Jira episode.
+
+The environment owns tickets, applies legal transitions, derives transition
+facts, and asks the grader for a reward. API routes and training rollouts both
+instantiate this same class, preventing deployment and training behavior from
+drifting apart.
+"""
+
 from dataclasses import dataclass, field
 from typing import Any, List, Optional
 
 from openenv.core.env_server import Environment
 
+# Support imports both as an installed package and from a repository checkout.
 try:
     from ..models import JiraTaskAction, JiraTaskObservation, JiraTaskState
     from ..tasks.definitions import TASKS, TASK_NAMES
@@ -17,6 +26,8 @@ except ImportError:
 
 @dataclass
 class Ticket:
+    """Mutable internal ticket state; it is never accepted directly from agents."""
+
     id: int
     title: str
     priority: str
@@ -27,6 +38,8 @@ class Ticket:
 
 
 class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraTaskState]):
+    """One episode of the Jira workflow exposed through the OpenEnv interface."""
+
     SUPPORTS_CONCURRENT_SESSIONS = True
     PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
     SLA_THRESHOLDS = {"high": 3, "medium": 5, "low": 7}
@@ -51,6 +64,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         if self._task_id not in TASKS:
             self._task_id = TASK_NAMES[0]
 
+        # Generate a private scenario copy so parallel episodes never share
+        # mutable ticket or dependency state.
         self._task_def, self._seed = build_task_scenario(self._task_id, seed)
         self._step_idx = 0
         self._done = False
@@ -96,6 +111,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         recommended_ticket = self._select_focus_ticket()
         target_ticket = self._get_ticket(action.ticket_id)
         action_signature = f"{normalized_action}:{action.ticket_id}"
+        # Capture facts from before and after the mutation. The grader consumes
+        # this context rather than reaching into the environment's private state.
         context = self._build_transition_context(
             normalized_action,
             action_signature,
@@ -165,6 +182,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         return None
 
     def _build_observation(self) -> str:
+        """Render the complete visible queue as an LLM-readable state snapshot."""
+
         focus_ticket = self._select_focus_ticket()
         lines = [
             "Jira Simulation Report:",
@@ -240,6 +259,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         return "\n".join(lines)
 
     def _select_focus_ticket(self) -> Optional[Ticket]:
+        """Choose the highest-priority unresolved ticket that is not blocked."""
+
         unresolved = [ticket for ticket in self._tickets if ticket.status != "resolved"]
         if not unresolved:
             return None
@@ -256,6 +277,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         target_ticket: Optional[Ticket],
         recommended_ticket: Optional[Ticket],
     ) -> dict[str, Any]:
+        """Snapshot all facts the reward function may need before mutation."""
+
         action_valid = action in {
             "assign_ticket",
             "start_work",
@@ -343,6 +366,8 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         target_ticket: Optional[Ticket],
         context: dict[str, Any],
     ) -> None:
+        """Apply a legal action effect and annotate why invalid actions failed."""
+
         if target_ticket is None or not context["action_valid"]:
             return
 
