@@ -62,6 +62,7 @@ class TrainingPipelineTests(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual([message["role"] for message in rows[0]["messages"]], ["system", "user", "assistant"])
         self.assertIsInstance(json.loads(rows[0]["messages"][2]["content"]), dict)
+        self.assertNotIn('Example: {"action":', rows[0]["messages"][1]["content"])
 
     def test_generated_dataset_passes_validation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -36,7 +36,8 @@ Each row represents one decision in a multi-step episode:
 - `task_id`: `easy`, `medium`, or `hard`
 - `seed`: reproducible scenario seed
 - `step`: decision number within the episode
-- `reward`: reward returned after executing the expert action
+- `reward`: post-action environment reward stored as metadata, not exposed in
+  the model's input
 
 The environment supports five actions: `assign_ticket`, `start_work`,
 `resolve_ticket`, `change_priority`, and `add_comment`. This expert-demonstration

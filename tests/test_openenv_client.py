@@ -38,7 +38,8 @@ class OpenEnvClientRouteTests(unittest.TestCase):
 
             self.assertEqual(reset["type"], "observation")
             self.assertEqual(observation["task_id"], "easy")
-            self.assertIn(f'"ticket_id":{focus_id}', observation["text"])
+            self.assertIn(f"Recommended focus: Ticket #{focus_id}", observation["text"])
+            self.assertNotIn('Example: {"action":', observation["text"])
             self.assertEqual(step["type"], "observation")
             self.assertEqual(step["data"]["reward"], 0.44)
             self.assertIn("assigned to agent", step["data"]["observation"]["text"])
