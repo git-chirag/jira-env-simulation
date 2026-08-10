@@ -6,6 +6,7 @@ from pathlib import Path
 
 from server.jira_environment import JiraTaskEnvironment
 from training.grpo import (
+    _ensure_trl_model_compatibility,
     build_prompt_rows,
     expert_action_for_environment,
     jira_environment_reward,
@@ -18,6 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class GRPOSetupTests(unittest.TestCase):
+    def test_trl_model_compatibility_adds_warning_registry(self) -> None:
+        class ModelWithoutRegistry:
+            pass
+
+        model = ModelWithoutRegistry()
+        _ensure_trl_model_compatibility(model)
+        self.assertEqual(model.warnings_issued, {})
+
     def test_config_has_valid_group_size_and_neutral_training(self) -> None:
         config = load_config(ROOT / "training" / "grpo_config.json")
         effective = config["per_device_train_batch_size"] * config["gradient_accumulation_steps"]

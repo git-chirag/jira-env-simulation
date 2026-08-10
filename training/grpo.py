@@ -229,6 +229,15 @@ def _disable_unused_trl_integrations() -> None:
     trl_import_utils._mergekit_available = False
 
 
+def _ensure_trl_model_compatibility(model) -> None:
+    """Restore the warning registry expected by TRL on newer model classes."""
+
+    try:
+        model.warnings_issued
+    except AttributeError:
+        model.warnings_issued = {}
+
+
 def _remote_resume_checkpoint(config: dict[str, Any], token: str) -> Path | None:
     """Download the Hub's latest resumable checkpoint after a Colab restart."""
 
@@ -316,6 +325,7 @@ def run_training(
         token=token,
         is_trainable=True,
     )
+    _ensure_trl_model_compatibility(model)
     trainable_dtypes = _trainable_parameter_dtypes(model, torch)
     print(f"GRPO prompt states: {len(rows)}")
     print(f"Trainable adapter dtypes: {trainable_dtypes}")
