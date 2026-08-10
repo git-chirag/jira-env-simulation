@@ -44,11 +44,18 @@ class SFTSetupTests(unittest.TestCase):
         self.assertIn("userdata.get('HF_TOKEN')", source)
         self.assertNotIn("hf_", source)
         self.assertIn("training/sft.py", source)
+        self.assertIn("!python -u training/sft.py", source)
         self.assertIn("shutil.rmtree(REPO_DIR)", source)
         self.assertTrue(all(not cell.get("outputs") for cell in notebook["cells"]))
         self.assertTrue(
             all(cell.get("execution_count") is None for cell in notebook["cells"] if cell["cell_type"] == "code")
         )
+
+    def test_colab_training_uses_fp16_compatibility_path(self) -> None:
+        source = (ROOT / "training" / "sft.py").read_text(encoding="utf-8")
+        self.assertIn("compute_dtype = torch.float16", source)
+        self.assertIn("fp16=True", source)
+        self.assertIn("bf16=False", source)
 
 
 if __name__ == "__main__":

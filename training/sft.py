@@ -90,10 +90,10 @@ def run_training(config: dict[str, Any]) -> None:
         desc="Converting trajectories to prompt/completion pairs",
     )
 
-    # T4 uses float16; Ampere and newer GPUs can use bfloat16.
-    major_capability, _ = torch.cuda.get_device_capability()
-    use_bf16 = major_capability >= 8
-    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    # Use float16 consistently across Colab GPU types. Some Colab combinations
+    # advertise BF16 support but fail when Accelerate asks PyTorch to unscale
+    # BF16 gradients, so capability-based selection is not reliable here.
+    compute_dtype = torch.float16
     quantization = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
@@ -156,8 +156,8 @@ def run_training(config: dict[str, Any]) -> None:
         load_best_model_at_end=True,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
-        fp16=not use_bf16,
-        bf16=use_bf16,
+        fp16=True,
+        bf16=False,
         report_to="tensorboard",
         seed=int(config["seed"]),
         dataset_num_proc=2,
