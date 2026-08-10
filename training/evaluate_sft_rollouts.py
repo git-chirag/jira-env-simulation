@@ -210,7 +210,7 @@ def run_evaluation(config: dict[str, Any]) -> dict[str, Any]:
     _write_rollouts(output_dir / "rollouts.jsonl", rollouts)
     HfApi(token=token).upload_folder(
         folder_path=output_dir,
-        path_in_repo="evaluation/sft-environment-rollouts",
+        path_in_repo=f"evaluation/sft-environment-rollouts-{config['observation_mode']}",
         repo_id=config["upload_repo"],
         repo_type="model",
         commit_message="Add held-out SFT environment rollouts",

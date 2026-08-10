@@ -390,7 +390,7 @@ This loads the model once and passes each generated action to the same
 neutral observations containing ticket facts without `Recommended focus` or
 next-action instructions. It reports completion rate, mean episode
 return, invalid-action rate, mean steps, and per-difficulty results. Full
-trajectories are uploaded to `evaluation/sft-environment-rollouts` in the model
+trajectories are uploaded to `evaluation/sft-environment-rollouts-neutral` in the model
 repository so later GRPO results can be compared against the exact baseline.
 
 Previously generated base/SFT outputs can be rescored without a GPU after metric

@@ -2,7 +2,7 @@
   "base_model": "Qwen/Qwen3-0.6B",
   "adapter_repo": "chirag070901/jirarl-qwen3-0.6b-sft",
   "upload_repo": "chirag070901/jirarl-qwen3-0.6b-sft",
-  "output_dir": "/content/jirarl-sft-rollouts",
+  "output_dir": "/content/jirarl-sft-rollouts-neutral",
   "split": "test",
   "observation_mode": "neutral",
   "episodes_per_task": 20,
