@@ -422,6 +422,17 @@ Then run the 100-step checkpointed experiment:
 python -m training.grpo --config training/grpo_config.json
 ```
 
+The five-step Colab smoke test has been completed successfully: it loaded all
+500 neutral prompt states, sampled four actions per prompt, ran five optimizer
+steps in 27.3 seconds, and saved the local adapter. A reported smoke-test loss
+of `0.0` is not by itself a quality result because GRPO centers advantages
+within each sampled group. Reward trends and held-out environment rollouts are
+the decisive measures.
+
+See [Training Troubleshooting, Results, and Follow-up Work](docs/TRAINING_TROUBLESHOOTING.md)
+for the SFT/GRPO errors encountered in Colab, their root causes and fixes, and
+the prioritized work required after the full run.
+
 The Hub strategy keeps a resumable `last-checkpoint` in
 `chirag070901/jirarl-qwen3-0.6b-grpo`. After a Colab interruption, authenticate
 in a new GPU runtime and run:
