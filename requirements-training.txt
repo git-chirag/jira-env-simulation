@@ -1,0 +1,11 @@
+# GPU-only training stack used by the Colab notebook, not the API container.
+# TRL is pinned because its trainer arguments change more frequently than the
+# lower-level Hugging Face libraries.
+trl==0.26.2
+transformers>=4.56.0,<6
+datasets>=3.6.0,<5
+peft>=0.17.0,<1
+accelerate>=1.10.0,<2
+bitsandbytes>=0.46.0,<1
+huggingface_hub>=0.34.0,<2
+tensorboard>=2.17.0,<3

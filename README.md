@@ -338,6 +338,27 @@ python evaluate.py --policy random --split test --episodes-per-task 20
 The reported metrics are completion rate, mean episode return, invalid-action
 rate, and mean steps. The same rollout records can later feed SFT and GRPO.
 
+## Phase 2: QLoRA Supervised Fine-Tuning
+
+[Open the Phase 2 notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase2_sft_colab.ipynb)
+
+The notebook trains `Qwen/Qwen3-0.6B` on the expert demonstrations using 4-bit
+QLoRA. It converts each conversational row into prompt/completion form so only
+the expert JSON action contributes to the supervised loss. The reward column is
+post-action metadata and is never inserted into the model prompt.
+
+Before running the notebook:
+
+1. select a GPU runtime in Colab
+2. add a write-capable `HF_TOKEN` through Colab Secrets
+3. enable notebook access for that secret
+
+Training configuration is versioned in `training/sft_config.json`; the reusable
+entry point is `training/sft.py`. The notebook uploads checkpoints, final LoRA
+adapter weights, validation metrics, and an experiment summary to
+`chirag070901/jirarl-qwen3-0.6b-sft`. The untouched test split is reserved for
+the environment-level comparison in Phase 3.
+
 ### Deterministic Safe-Policy Scores
 
 The current deterministic safe policy achieves the following local scores over the published tasks:

@@ -1,0 +1,227 @@
+"""QLoRA supervised fine-tuning for the Jira structured-action policy.
+
+This script is intentionally independent of FastAPI and OpenEnv. SFT only needs
+the uploaded expert demonstrations; environment interaction returns during
+episode evaluation and GRPO. Heavy ML imports stay inside ``run_training`` so
+configuration tests can run on laptops without the Colab training stack.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+
+REQUIRED_CONFIG_KEYS = {
+    "base_model",
+    "dataset_repo",
+    "output_repo",
+    "output_dir",
+    "max_length",
+    "num_train_epochs",
+    "learning_rate",
+    "per_device_train_batch_size",
+    "per_device_eval_batch_size",
+    "gradient_accumulation_steps",
+    "logging_steps",
+    "eval_steps",
+    "save_steps",
+    "warmup_ratio",
+    "lora_rank",
+    "lora_alpha",
+    "lora_dropout",
+    "seed",
+}
+
+
+def load_config(path: Path) -> dict[str, Any]:
+    """Load the checked-in experiment config and reject incomplete runs early."""
+    config = json.loads(path.read_text(encoding="utf-8"))
+    missing = REQUIRED_CONFIG_KEYS - set(config)
+    if missing:
+        raise ValueError(f"Training config is missing: {', '.join(sorted(missing))}")
+    if int(config["max_length"]) < 256:
+        raise ValueError("max_length is too small for Jira observations")
+    if int(config["num_train_epochs"]) < 1:
+        raise ValueError("num_train_epochs must be at least one")
+    return config
+
+
+def _to_prompt_completion(example: dict[str, Any]) -> dict[str, Any]:
+    """Separate context and target so loss is applied to the expert action only."""
+    messages = example["messages"]
+    if [message["role"] for message in messages] != ["system", "user", "assistant"]:
+        raise ValueError("Expected system, user, assistant message order")
+    if 'Example: {"action":' in messages[1]["content"]:
+        raise ValueError("Dataset contains the removed target-specific action example")
+    return {"prompt": messages[:2], "completion": messages[2:]}
+
+
+def run_training(config: dict[str, Any]) -> None:
+    """Load data/model, train LoRA parameters, evaluate, and push the adapter."""
+    import torch
+    from datasets import load_dataset
+    from huggingface_hub import HfApi, login
+    from peft import LoraConfig, prepare_model_for_kbit_training
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from trl import SFTConfig, SFTTrainer
+
+    token = os.getenv("HF_TOKEN")
+    if not token:
+        raise RuntimeError("HF_TOKEN is missing. Add it through Colab Secrets.")
+    if not torch.cuda.is_available():
+        raise RuntimeError("A CUDA GPU is required. Select a GPU Colab runtime.")
+
+    login(token=token, add_to_git_credential=False)
+    HfApi(token=token).create_repo(
+        repo_id=config["output_repo"], repo_type="model", private=False, exist_ok=True
+    )
+
+    dataset = load_dataset(config["dataset_repo"], token=token)
+    required_splits = {"train", "validation", "test"}
+    if not required_splits.issubset(dataset):
+        raise ValueError(f"Dataset is missing splits: {required_splits - set(dataset)}")
+    prepared = dataset.map(
+        _to_prompt_completion,
+        remove_columns=dataset["train"].column_names,
+        desc="Converting trajectories to prompt/completion pairs",
+    )
+
+    # T4 uses float16; Ampere and newer GPUs can use bfloat16.
+    major_capability, _ = torch.cuda.get_device_capability()
+    use_bf16 = major_capability >= 8
+    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    quantization = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=compute_dtype,
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "right"
+
+    model = AutoModelForCausalLM.from_pretrained(
+        config["base_model"],
+        token=token,
+        quantization_config=quantization,
+        device_map="auto",
+        dtype=compute_dtype,
+    )
+    model.config.use_cache = False
+    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+
+    peft_config = LoraConfig(
+        r=int(config["lora_rank"]),
+        lora_alpha=int(config["lora_alpha"]),
+        lora_dropout=float(config["lora_dropout"]),
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=[
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+        ],
+    )
+
+    training_args = SFTConfig(
+        output_dir=config["output_dir"],
+        max_length=int(config["max_length"]),
+        completion_only_loss=True,
+        num_train_epochs=float(config["num_train_epochs"]),
+        learning_rate=float(config["learning_rate"]),
+        per_device_train_batch_size=int(config["per_device_train_batch_size"]),
+        per_device_eval_batch_size=int(config["per_device_eval_batch_size"]),
+        gradient_accumulation_steps=int(config["gradient_accumulation_steps"]),
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
+        optim="paged_adamw_8bit",
+        lr_scheduler_type="cosine",
+        warmup_ratio=float(config["warmup_ratio"]),
+        logging_steps=int(config["logging_steps"]),
+        eval_strategy="steps",
+        eval_steps=int(config["eval_steps"]),
+        save_strategy="steps",
+        save_steps=int(config["save_steps"]),
+        save_total_limit=2,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        fp16=not use_bf16,
+        bf16=use_bf16,
+        report_to="tensorboard",
+        seed=int(config["seed"]),
+        dataset_num_proc=2,
+        packing=False,
+        hub_model_id=config["output_repo"],
+        hub_strategy="every_save",
+        push_to_hub=True,
+    )
+
+    trainer = SFTTrainer(
+        model=model,
+        args=training_args,
+        train_dataset=prepared["train"],
+        eval_dataset=prepared["validation"],
+        processing_class=tokenizer,
+        peft_config=peft_config,
+    )
+    train_metrics = trainer.train().metrics
+    trainer.save_model(config["output_dir"])
+    tokenizer.save_pretrained(config["output_dir"])
+    trainer.log_metrics("train", train_metrics)
+    trainer.save_metrics("train", train_metrics)
+    trainer.save_state()
+
+    eval_metrics = trainer.evaluate()
+    trainer.log_metrics("eval", eval_metrics)
+    trainer.save_metrics("eval", eval_metrics)
+    trainer.create_model_card(
+        model_name="JiraRL Qwen3-0.6B SFT",
+        dataset_name=config["dataset_repo"],
+        tags=["jira", "agents", "structured-output", "qlora", "sft"],
+    )
+    trainer.push_to_hub(commit_message="Complete JiraRL QLoRA supervised fine-tuning")
+
+    summary = {
+        "base_model": config["base_model"],
+        "dataset_repo": config["dataset_repo"],
+        "output_repo": config["output_repo"],
+        "train_examples": len(prepared["train"]),
+        "validation_examples": len(prepared["validation"]),
+        "test_examples_reserved": len(prepared["test"]),
+        "train_metrics": train_metrics,
+        "eval_metrics": eval_metrics,
+    }
+    summary_path = Path(config["output_dir"]) / "experiment_summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    HfApi(token=token).upload_file(
+        path_or_fileobj=summary_path,
+        path_in_repo="experiment_summary.json",
+        repo_id=config["output_repo"],
+        repo_type="model",
+        commit_message="Add SFT experiment summary",
+    )
+    print(json.dumps(summary, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--config", type=Path, default=Path("training/sft_config.json")
+    )
+    args = parser.parse_args()
+    run_training(load_config(args.config))
+
+
+if __name__ == "__main__":
+    main()
