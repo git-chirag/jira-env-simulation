@@ -1,0 +1,76 @@
+"""Generate deterministic SFT demonstrations from the rule-based expert."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from experiment_splits import seeds_for_split
+from policies import RuleBasedPolicy, SYSTEM_PROMPT
+from rollouts import collect_episode
+from tasks.definitions import TASK_NAMES
+
+
+def build_sft_example(task_id: str, seed: int, step: dict) -> dict:
+    return {
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": step["observation"]},
+            {"role": "assistant", "content": json.dumps(step["action"], separators=(",", ":"))},
+        ],
+        "task_id": task_id,
+        "seed": seed,
+        "step": step["step"],
+        "reward": step["reward"],
+    }
+
+
+def generate_split(output_dir: Path, split: str, episodes_per_task: int) -> dict:
+    policy = RuleBasedPolicy()
+    output_path = output_dir / f"{split}.jsonl"
+    episode_count = 0
+    example_count = 0
+    completed_count = 0
+    with output_path.open("w", encoding="utf-8") as output:
+        for task_id in TASK_NAMES:
+            for seed in seeds_for_split(split, episodes_per_task):
+                rollout = collect_episode(policy, task_id, seed)
+                episode_count += 1
+                completed_count += int(rollout.completed)
+                for record in rollout.to_dict()["steps"]:
+                    if record["action"] is None:
+                        continue
+                    output.write(json.dumps(build_sft_example(task_id, seed, record)) + "\n")
+                    example_count += 1
+    return {
+        "file": output_path.name,
+        "episodes": episode_count,
+        "completed_episodes": completed_count,
+        "examples": example_count,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=Path("data"))
+    parser.add_argument("--episodes-per-task", type=int, default=100)
+    args = parser.parse_args()
+    if args.episodes_per_task < 1:
+        parser.error("--episodes-per-task must be at least 1")
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "format": "chat_messages_jsonl",
+        "expert_policy": "rule",
+        "splits": {
+            split: generate_split(args.output_dir, split, args.episodes_per_task)
+            for split in ("train", "validation", "test")
+        },
+    }
+    (args.output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(json.dumps(manifest, indent=2))
+
+
+if __name__ == "__main__":
+    main()

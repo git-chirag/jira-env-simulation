@@ -276,7 +276,12 @@ This keeps the benchmark realistic while still deterministic enough for reproduc
 
 ## Baseline Agent
 
-`inference.py` provides a validator-compatible baseline agent.
+`inference.py` provides an HTTP inference runner with four explicit policies:
+
+- `raw_llm`: the model acts without correction; use this for honest evaluation
+- `safe_llm`: the previous guarded demo behavior with a rule fallback
+- `rule`: the deterministic expert used to create demonstrations
+- `random`: a lower-bound baseline
 
 Key properties:
 
@@ -286,7 +291,45 @@ Key properties:
 - applies a deterministic safety layer on top of the model output
 - falls back to a rule-based Jira policy if the model output is unusable
 
-The baseline does not blindly trust the model. It accepts model suggestions only when they fit the currently visible workflow state. This keeps the trajectory reproducible and avoids obvious mistakes such as trying to resolve an unassigned focus ticket.
+The guarded demo does not blindly trust the model. It accepts model suggestions
+only when they fit the visible workflow state. The raw policy intentionally does
+not do this: malformed output receives the minimum reward and consumes a
+decision, preventing the expert fallback from inflating model results.
+
+## Training Preparation
+
+Training and evaluation code should not send every action through FastAPI.
+`rollouts.py` runs isolated `JiraTaskEnvironment` instances directly, while the
+HTTP interface remains available for deployment and external agents.
+
+The experiment uses fixed, non-overlapping scenario ranges:
+
+| Split | Scenario seeds | Purpose |
+| :--- | :--- | :--- |
+| train | `0-999` | demonstrations and policy updates |
+| validation | `1000-1199` | model selection |
+| test | `2000-2199` | final, untouched reporting |
+
+Generate expert chat-format JSONL files before supervised fine-tuning:
+
+```bash
+python prepare_training_data.py --episodes-per-task 100 --output-dir data
+```
+
+This creates `train.jsonl`, `validation.jsonl`, `test.jsonl`, and a manifest.
+Generated datasets, checkpoints, and experiment outputs are gitignored; publish
+the dataset as a versioned Hugging Face Dataset rather than committing it to the
+source repository.
+
+Run a held-out baseline evaluation without an API server:
+
+```bash
+python evaluate.py --policy rule --split test --episodes-per-task 20
+python evaluate.py --policy random --split test --episodes-per-task 20
+```
+
+The reported metrics are completion rate, mean episode return, invalid-action
+rate, and mean steps. The same rollout records can later feed SFT and GRPO.
 
 ### Deterministic Safe-Policy Scores
 
@@ -356,7 +399,7 @@ $env:API_BASE_URL="https://router.huggingface.co/v1"
 $env:MODEL_NAME="gpt-4o-mini"
 $env:HF_TOKEN="your_token_here"
 $env:ENV_BASE_URL="http://127.0.0.1:7860"
-python inference.py
+python inference.py --policy raw_llm
 ```
 
 POSIX shell:
@@ -366,7 +409,7 @@ export API_BASE_URL=https://router.huggingface.co/v1
 export MODEL_NAME=gpt-4o-mini
 export HF_TOKEN=your_token_here
 export ENV_BASE_URL=http://127.0.0.1:7860
-python inference.py
+python inference.py --policy raw_llm
 ```
 
 ## Validation and Development Notes
