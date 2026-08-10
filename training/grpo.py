@@ -143,6 +143,26 @@ def _completion_text(completion: Any) -> str:
     return ""
 
 
+def filter_prompt_rows_by_length(
+    rows: Sequence[dict[str, Any]], tokenizer, max_prompt_length: int
+) -> list[dict[str, Any]]:
+    """Apply TRL's recommended prompt limit before constructing the dataset."""
+
+    kept: list[dict[str, Any]] = []
+    for row in rows:
+        token_ids = tokenizer.apply_chat_template(
+            row["prompt"],
+            tokenize=True,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+        if len(token_ids) <= max_prompt_length:
+            kept.append(row)
+    if not kept:
+        raise RuntimeError("Every GRPO prompt exceeded max_prompt_length")
+    return kept
+
+
 def reconstruct_environment(
     task_id: str,
     seed: int,
@@ -298,11 +318,16 @@ def run_training(
         int(config["train_episodes_per_task"]),
         config["observation_mode"],
     )
-    dataset = Dataset.from_list(rows)
     tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
+    filtered_rows = filter_prompt_rows_by_length(
+        rows, tokenizer, int(config["max_prompt_length"])
+    )
+    if len(filtered_rows) != len(rows):
+        print(f"Filtered {len(rows) - len(filtered_rows)} overlong GRPO prompts")
+    dataset = Dataset.from_list(filtered_rows)
 
     quantization = BitsAndBytesConfig(
         load_in_4bit=True,
@@ -326,9 +351,7 @@ def run_training(
         is_trainable=True,
     )
     _ensure_trl_model_compatibility(model)
-    trainable_dtypes = _trainable_parameter_dtypes(model, torch)
-    print(f"GRPO prompt states: {len(rows)}")
-    print(f"Trainable adapter dtypes: {trainable_dtypes}")
+    print(f"GRPO prompt states: {len(filtered_rows)}")
 
     args = GRPOConfig(
         output_dir=config["output_dir"],
@@ -337,7 +360,6 @@ def run_training(
         per_device_train_batch_size=int(config["per_device_train_batch_size"]),
         gradient_accumulation_steps=int(config["gradient_accumulation_steps"]),
         num_generations=int(config["num_generations"]),
-        max_prompt_length=int(config["max_prompt_length"]),
         max_completion_length=int(config["max_completion_length"]),
         temperature=float(config["temperature"]),
         top_p=float(config["top_p"]),
@@ -351,7 +373,9 @@ def run_training(
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
         optim="paged_adamw_8bit",
-        fp16=True,
+        # The base remains 4-bit/FP16, but disabling Trainer AMP avoids an
+        # unsupported GradScaler path when PEFT produces BF16 adapter grads.
+        fp16=False,
         bf16=False,
         warmup_steps=int(config["warmup_steps"]),
         logging_steps=int(config["logging_steps"]),
@@ -360,7 +384,7 @@ def run_training(
         save_steps=int(config["save_steps"]),
         save_total_limit=2,
         remove_unused_columns=False,
-        report_to="tensorboard",
+        report_to="none",
         log_completions=True,
         num_completions_to_print=4,
         chat_template_kwargs={"enable_thinking": False},
@@ -377,6 +401,10 @@ def run_training(
         train_dataset=dataset,
         processing_class=tokenizer,
     )
+    # Trainer construction can alter trainable PEFT parameters, so enforce the
+    # safe dtype afterwards, before the optimizer is created by train().
+    trainable_dtypes = _trainable_parameter_dtypes(trainer.model, torch)
+    print(f"Post-trainer trainable adapter dtypes: {trainable_dtypes}")
 
     output_dir = Path(config["output_dir"])
     local_checkpoint = get_last_checkpoint(str(output_dir)) if output_dir.exists() else None
@@ -405,7 +433,7 @@ def run_training(
         "sft_adapter_repo": config["sft_adapter_repo"],
         "output_repo": config["output_repo"],
         "observation_mode": config["observation_mode"],
-        "prompt_states": len(rows),
+        "prompt_states": len(filtered_rows),
         "num_generations": int(config["num_generations"]),
         "max_steps": int(config["max_steps"]),
         "reward_functions": {

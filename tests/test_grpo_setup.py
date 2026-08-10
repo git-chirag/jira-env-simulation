@@ -9,6 +9,7 @@ from training.grpo import (
     _ensure_trl_model_compatibility,
     build_prompt_rows,
     expert_action_for_environment,
+    filter_prompt_rows_by_length,
     jira_environment_reward,
     load_config,
     schema_reward,
@@ -19,6 +20,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class GRPOSetupTests(unittest.TestCase):
+    def test_prompt_length_filter_removes_only_overlong_rows(self) -> None:
+        class Tokenizer:
+            def apply_chat_template(self, messages, **kwargs):
+                del kwargs
+                return list(range(len(messages[-1]["content"])))
+
+        rows = [
+            {"prompt": [{"role": "user", "content": "short"}]},
+            {"prompt": [{"role": "user", "content": "much too long"}]},
+        ]
+        self.assertEqual(filter_prompt_rows_by_length(rows, Tokenizer(), 5), rows[:1])
+
     def test_trl_model_compatibility_adds_warning_registry(self) -> None:
         class ModelWithoutRegistry:
             pass
@@ -78,6 +91,14 @@ class GRPOSetupTests(unittest.TestCase):
     def test_grpo_does_not_use_removed_transformers_argument(self) -> None:
         source = (ROOT / "training" / "grpo.py").read_text(encoding="utf-8")
         self.assertNotIn("overwrite_output_dir=", source)
+        self.assertNotIn('max_prompt_length=int(config["max_prompt_length"])', source)
+        self.assertIn("fp16=False", source)
+        self.assertIn('report_to="none"', source)
+
+    def test_training_dependencies_exclude_transformers_v5(self) -> None:
+        requirements = (ROOT / "requirements-training.txt").read_text(encoding="utf-8")
+        self.assertIn("transformers>=4.56.1,<5", requirements)
+        self.assertIn("huggingface_hub>=0.34.0,<1", requirements)
 
 
 if __name__ == "__main__":
