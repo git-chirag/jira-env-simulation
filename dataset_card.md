@@ -42,6 +42,8 @@ Each row represents one decision in a multi-step episode:
 Version 2 generation uses neutral observations: ticket facts are visible, but
 `Recommended focus` and explicit next-action hints are excluded. This prevents
 the supervised target from being indirectly revealed in the user prompt.
+Dataset validation fails if those guided markers appear, and the neutral-v2 SFT
+configuration performs the same check again before training.
 
 The environment supports five actions: `assign_ticket`, `start_work`,
 `resolve_ticket`, `change_priority`, and `add_comment`. This expert-demonstration
@@ -79,4 +81,7 @@ structured-action generation and agent evaluation experiments.
 The queues are synthetic and simplified. The expert follows the environment's
 designed workflow and is not evidence of optimal behavior in every real Jira
 organization. Test examples should remain excluded from model training and
-hyperparameter selection.
+hyperparameter selection. The seed splits vary ticket details but share the
+same observation grammar and workflow family; passing this test distribution is
+not evidence of robustness to paraphrases, new queue sizes, new workflow
+topologies, or production Jira data.

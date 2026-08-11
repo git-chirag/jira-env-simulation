@@ -5,7 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 
-from training.analyze_rollouts import compare, load_jsonl, summarize_rollouts
+from training.analyze_rollouts import (
+    classify_comparison,
+    compare,
+    load_jsonl,
+    summarize_rollouts,
+)
 
 
 def evaluate_improvement(baseline: dict, candidate: dict) -> dict:
@@ -23,6 +28,7 @@ def evaluate_improvement(baseline: dict, candidate: dict) -> dict:
     }
     return {
         "passed": all(checks.values()),
+        "outcome": classify_comparison(deltas),
         "checks": checks,
         "candidate_minus_baseline": deltas,
         "baseline": baseline,

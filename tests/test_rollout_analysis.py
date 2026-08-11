@@ -3,6 +3,7 @@
 import unittest
 
 from training.analyze_rollouts import (
+    classify_comparison,
     render_markdown,
     summarize_rollouts,
     summarize_trainer_state,
@@ -50,6 +51,20 @@ class RolloutAnalysisTests(unittest.TestCase):
         self.assertEqual(summary["zero_reward_std_rate"], 0.5)
         self.assertEqual(summary["zero_grad_rate"], 0.5)
 
+    def test_reads_balanced_progress_reward_name(self) -> None:
+        state = {
+            "log_history": [
+                {
+                    "reward_std": 0.0,
+                    "grad_norm": 0.0,
+                    "rewards/balanced_progress_reward/mean": 1.0,
+                }
+            ]
+        }
+        summary = summarize_trainer_state(state)
+        self.assertEqual(summary["environment_reward_name"], "balanced_progress_reward")
+        self.assertEqual(summary["mean_environment_reward"], 1.0)
+
     def test_report_decision_reflects_candidate_regression(self) -> None:
         baseline = {
             "completion_rate": 0.0,
@@ -73,6 +88,18 @@ class RolloutAnalysisTests(unittest.TestCase):
         report = render_markdown({"baseline": baseline, "candidate": candidate})
         self.assertIn("failed to improve safely", report)
         self.assertIn("| Baseline | Candidate |", report)
+
+    def test_exact_match_is_reported_as_saturation_not_regression(self) -> None:
+        deltas = {
+            "completion_rate": 0.0,
+            "mean_episode_return": 0.0,
+            "invalid_action_rate": 0.0,
+            "mean_steps": 0.0,
+            "productive_transition_rate": 0.0,
+            "dominant_action_rate": 0.0,
+            "same_action_repeat_rate": 0.0,
+        }
+        self.assertEqual(classify_comparison(deltas), "matched_baseline")
 
 
 if __name__ == "__main__":

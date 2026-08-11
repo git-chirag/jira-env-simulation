@@ -1,131 +1,197 @@
 # JiraRL Interview Preparation
 
-## One-minute project explanation
+## Project name
 
-I built an OpenEnv-compatible Jira workflow simulator for training and
-evaluating language-model agents. The environment owns ticket state,
-dependencies, legal transitions, episode isolation, and dense rewards. I
-generated seeded expert trajectories, trained a Qwen3-0.6B QLoRA adapter, and
-then connected GRPO directly to the executable environment. The first offline
-metric looked perfect, but a neutral end-to-end benchmark exposed action
-collapse. I audited raw trajectories and trainer logs, found guided-prompt
-leakage and 78% zero-variance GRPO groups, and added neutral data generation,
-balanced rewards, and automated promotion gates. The main result is a
-reproducible agent-training system plus an honest diagnosis of why the first RL
-policy regressed.
+**JiraRL — Environment-Backed Training and Evaluation for LLM Agents**
 
-## Questions and answers
+## 30-second explanation
 
-### Why build an environment instead of fine-tuning directly on Jira examples?
+I built a stateful Jira workflow simulator where an LLM selects structured
+ticket actions and receives rewards from executable state transitions. I
+generated hint-free expert trajectories, fine-tuned Qwen3-0.6B with 4-bit
+QLoRA, and evaluated it through complete held-out episodes. The SFT policy
+completed all 60 in-distribution neutral episodes with zero invalid actions. I
+also implemented GRPO: the first run exposed action collapse, while a safer
+canary exposed zero-gradient benchmark saturation. The project is ongoing with
+out-of-distribution workflows and failure-state training.
 
-Supervised examples teach imitation but cannot verify whether an action is legal
-or whether a sequence completes the workflow. The environment executes actions,
-owns state, and supplies consequences, enabling episode-level evaluation and RL.
+## Two-minute explanation
 
-### Why does FastAPI not own the training loop?
+The environment owns ticket state, dependencies, assignment, status changes,
+legal transitions, episode isolation, and rewards. An agent sees a textual Jira
+queue and returns an action containing an action name, ticket ID, and any
+required parameters. FastAPI exposes the environment externally, while training
+calls the same state machine in-process for speed.
 
-FastAPI is the external integration boundary. Training and evaluation call the
-same `JiraTaskEnvironment` in-process to avoid HTTP overhead while preserving
-identical state transitions and rewards.
+The original supervised dataset accidentally included a recommended ticket and
+an explicit next-move hint. That produced a misleading one-step score. I added
+neutral observations, leakage validation, disjoint seeded splits, and complete
+episode evaluation. A fresh QLoRA SFT adapter then completed 60/60 neutral test
+episodes and made 500/500 productive transitions.
+
+I connected GRPO directly to the executable environment. GRPO v1 regressed
+because most groups had no reward variance and the few effective updates were
+biased toward resolution. After balancing rewards and starting from the new
+SFT model, a 20-step canary matched SFT exactly—but all groups still had zero
+reward variance and every gradient was zero because SFT had saturated the
+benchmark. I stopped the long run and made the result auditable instead of
+claiming an RL improvement. The next phase adds OOD workflows and model-created
+failure states so reinforcement learning has real headroom.
+
+## Core questions and answers
+
+### What problem does the project solve?
+
+It provides a controllable environment for training and evaluating operational
+LLM agents on multi-step ticket workflows instead of relying only on one-shot
+text similarity.
+
+### Why use an environment instead of only SFT examples?
+
+SFT teaches imitation. The environment verifies whether the selected ticket and
+action are legal, applies the transition, exposes the next state, and measures
+whether the complete workflow succeeds.
+
+### What does the agent control?
+
+It selects the action, ticket ID, and action-specific parameters such as an
+assignee, priority reason, or comment. The environment—not the model—owns status
+transitions, prerequisite checks, dependencies, and termination.
 
 ### Why are episode IDs necessary?
 
-Without them, concurrent agents would share one mutable global environment and
-overwrite each other's tickets. An episode ID maps each client to isolated
-server-side state.
+They isolate mutable state. Without episode IDs, concurrent agents would update
+one global Jira queue and corrupt each other's trajectories.
 
-### What did the agent control?
+### Why call the environment in-process during training?
 
-It selected an action, target ticket, and action-specific arguments such as an
-assignee, comment, priority, or reason. The environment—not the agent—validated
-prerequisites and changed ticket state.
+FastAPI is the external integration boundary. In-process calls avoid HTTP
+overhead while using exactly the same transition and reward implementation.
 
-### Why use QLoRA?
+### Why QLoRA?
 
-QLoRA keeps the frozen base model quantized to four bits and trains only small
-LoRA matrices. That made SFT and GRPO feasible on a free Colab GPU and produced
-small adapters that could be published independently.
+The base model remains quantized to four bits while small LoRA parameters are
+trained. This made the work feasible on a free Colab GPU and kept the published
+adapters compact.
 
-### What is the difference between SFT and GRPO here?
+### What was wrong with the first 100% SFT result?
 
-SFT learns from one expert answer per state. GRPO samples multiple answers from
-the current policy, executes them in the environment, compares their rewards,
-and adjusts the policy toward relatively better candidates.
+There was no exact train/test row overlap, but the prompt itself contained a
+recommended ticket and explicit next-action language. This was target leakage
+through representation. Complete neutral episodes exposed that SFT v1 had not
+learned the workflow.
 
-### Why was 92% token accuracy not 92% task accuracy?
+### How was leakage fixed?
 
-Token accuracy measures teacher-forced next-token agreement. It does not execute
-the predicted action, validate the sequence, or measure episode completion.
+Neutral generation exposes only ticket facts such as status, assignee,
+priority, and dependencies. Dataset validation and the SFT loader independently
+reject recommendation and next-action markers. The new evaluation also forces
+neutral observations.
 
-### Was the 100% one-step SFT result data leakage?
+### What did neutral-v2 SFT achieve?
 
-There was no exact train/test row overlap; the seed splits were disjoint. But it
-was target leakage through representation: every prompt contained a recommended
-ticket and explicit next-move hint, and test prompts used the same template.
+It completed 60/60 held-out in-distribution episodes, made 500/500 productive
+transitions, produced zero invalid actions, and used the expected minimum action
+counts for easy, medium, and hard workflows.
 
-### What did the neutral benchmark reveal?
+### Does that mean the model has 100% real-world Jira accuracy?
 
-SFT produced valid JSON but repeated `assign_ticket` and never emitted
-`start_work`. It completed 0/60 episodes. This distinguished formatting ability
-from workflow competence.
+No. The held-out seeds change ticket details, but the train and test sets share
+the same observation grammar and workflow family. The result proves strong
+in-distribution procedural performance. OOD evaluation is still required.
 
-### Why did GRPO regress?
+### What happened in GRPO v1?
 
-Seventy-eight percent of training groups had identical rewards and zero
-gradients. Resolution states were also more frequent and had much larger dense
-rewards. The few effective updates pushed the small model toward the global
+The starting SFT policy was weak, schema reward was constant, 78% of groups had
+zero reward variance, and resolution states were more frequent and received
+larger dense rewards. The few effective gradients pushed the policy toward the
 shortcut `resolve_ticket`, which it emitted on every evaluation step.
 
-### Why not simply increase GRPO steps?
+### Did GRPO v2 fail?
 
-Longer training would amplify the same bad signal. The correct response is to
-fix data, diversity, reward balance, and evaluation gates before scaling.
+It did not regress, but it did not learn. It exactly matched SFT because 20/20
+candidate groups had identical rewards and 20/20 optimizer steps had zero
+gradients. The correct classification is `matched_baseline`: stable but no
+measurable RL benefit.
 
-### Why was schema reward unhelpful?
+### How can a training job run but learn nothing?
 
-Every sampled completion was already schema-valid, so schema reward had zero
-variance. A constant reward cannot rank candidates or create a GRPO advantage.
+GRPO compares candidates within each prompt group. If rewards are equal, every
+relative advantage is zero. Backpropagation runs, but the optimizer receives a
+zero policy gradient.
 
-### Why not set a non-zero KL coefficient immediately?
+### Why not run more GRPO steps?
 
-With the current PEFT arrangement, TRL disables the adapter to obtain a
-reference, which would reference base Qwen rather than the SFT policy. A proper
-SFT anchor requires merging SFT into the base or using a separate frozen SFT
-reference.
+Increasing duration does not fix missing candidate or reward diversity. The
+canary existed to test the prerequisites for a longer run. A long run becomes
+reasonable only after harder states produce differing actions, rewards, and
+non-zero gradients.
 
-### What makes the new reward safer?
+### Why is the negative GRPO result valuable?
 
-The v2 canary gives equal reward to the three productive workflow transitions:
-assignment, starting work, and resolution. Valid no-ops and administrative
-actions receive zero. This removes the numerical preference for resolution.
+It demonstrates experimental discipline. The raw trajectories and trainer
+statistics prevented a misleading claim, identified two different RL failure
+modes, and produced automated gates that protect future runs.
 
-### How do you prevent another misleading run?
+### What would you do next?
 
-Neutral data validation rejects hints. SFT must pass absolute completion,
-progress, diversity, and repetition thresholds. GRPO must pass a reward-variance
-gate, and its rollouts must beat the exact SFT baseline before scaling.
+I would add paraphrased observations, shuffled queues, new ticket counts and
+dependency graphs, partial workflows, priority/SLA conflicts, and recovery
+states. I would evaluate SFT first, label its failures, retrain on a mixture of
+expert and recovery examples, and retry GRPO only on states with reward
+variance.
 
-### What would you change for production realism?
+### What would production integration require?
 
-I would add real Jira schemas through an adapter layer, authentication and
-authorization, persistent episode storage, richer workflows, organization-
-specific priority policies, human approval boundaries, and privacy-safe logs.
+A real Jira adapter, authentication and authorization, persistent episode and
+audit storage, organization-specific workflows, privacy-safe logging, human
+approval boundaries, rate limiting, and rollback behavior.
 
-### What is the strongest engineering lesson?
+### What was the strongest lesson?
 
-A training job completing is not evidence of learning. Raw trajectories,
-behavioral baselines, reward variance, and held-out episodes must be treated as
-first-class artifacts.
+Training completion, low loss, and token accuracy are not evidence of agent
+competence. Executed trajectories, held-out episodes, candidate reward variance,
+and gradient statistics must be first-class experiment artifacts.
 
-## Honest resume framing
+## How to explain the current project state
 
-- Built a seeded, stateful Jira RL environment with isolated REST/OpenEnv
-  episodes and executable workflow rewards.
-- Generated and validated 3,500 procedural expert actions and implemented
-  QLoRA SFT plus environment-backed GRPO on Colab.
-- Published reproducible data/model artifacts and added checkpoint recovery,
-  held-out rollouts, collapse audits, and automated policy promotion gates.
-- Diagnosed RL policy regression using raw action effects and trainer statistics,
-  identifying guided-prompt leakage and 78% zero-variance reward groups.
+Use this wording:
 
-Do not state that GRPO improved performance until a future canary passes.
+> The environment and neutral SFT pipeline are complete. The current SFT model
+> solves the held-out procedural benchmark, while GRPO has not yet shown a
+> positive improvement: v1 collapsed and v2 had zero gradients because the
+> benchmark was saturated. I am extending the project with OOD workflows and
+> model-generated recovery states before attempting another long RL run.
+
+## Resume bullets
+
+- Built a seeded OpenEnv/FastAPI Jira simulator with isolated episodes,
+  structured actions, dependency constraints, and executable transition
+  rewards.
+- Generated and validated 3,500 hint-free procedural expert decisions with
+  disjoint splits and published reproducible datasets and adapters to Hugging
+  Face.
+- Fine-tuned Qwen3-0.6B using 4-bit QLoRA, achieving 60/60 completed held-out
+  in-distribution episodes, 500/500 productive transitions, and zero invalid
+  actions.
+- Implemented environment-backed GRPO, checkpoint recovery, raw rollout audits,
+  and automated promotion gates; diagnosed action collapse and zero-gradient
+  saturation from trainer statistics.
+- Ongoing: developing out-of-distribution workflows and model-generated
+  recovery data to evaluate and improve policy generalization.
+
+## Claims to avoid
+
+- “GRPO improved the agent.”
+- “The agent has 100% real-world Jira accuracy.”
+- “The model is production ready.”
+- “The v1 one-step result proved task understanding.”
+
+## Is it still a good resume project?
+
+Yes. It combines backend state management, API design, procedural data,
+resource-efficient fine-tuning, reinforcement-learning infrastructure,
+evaluation design, model publishing, and failure analysis. The honest ongoing
+status strengthens the story: you found and corrected a misleading benchmark,
+produced a capable SFT baseline, and stopped an unjustified RL run using direct
+optimization evidence.

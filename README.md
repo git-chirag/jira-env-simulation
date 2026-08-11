@@ -17,19 +17,34 @@ Jira Env Simulation is an OpenEnv-compatible environment for evaluating AI agent
 ## Current Experiment Status
 
 The environment, data pipeline, QLoRA SFT, GRPO trainer, Hugging Face publishing,
-and held-out rollout evaluation are operational. The first learned policies did
-not solve the neutral benchmark: SFT collapsed mostly to assignment and GRPO v1
-collapsed completely to resolution, lowering mean return from `0.334333` to
-`0.154`. GRPO v1 is therefore an archived negative result, not a performance
-claim.
+and held-out rollout evaluation are operational. Neutral-v2 SFT completed all
+60 held-out in-distribution episodes with 500/500 productive transitions and
+zero invalid actions. This is the current recommended policy.
 
-The repository now includes a hint-free neutral-v2 dataset pipeline, balanced
-progress reward, collapse audits, and go/no-go gates. Read
+GRPO has not shown an improvement. GRPO v1 collapsed to `resolve_ticket` and
+reduced mean return from `0.334333` to `0.154`. A redesigned 20-step GRPO-v2
+canary exactly matched neutral-v2 SFT, but all 20 candidate groups had zero
+reward variance and all 20 optimizer steps had zero gradients. The current
+benchmark is saturated, so a longer GRPO run is intentionally blocked.
+
+The project is ongoing through out-of-distribution evaluation and failure-state
+learning. Read
 [the complete handoff](docs/PROJECT_HANDOFF.md),
-[tomorrow's recovery checklist](docs/TOMORROW_CHECKLIST.md), and
+[the continuation roadmap](docs/TOMORROW_CHECKLIST.md), and
 [interview preparation](docs/INTERVIEW_PREP.md) before running another model.
 The complete recovery workflow is also available as an executable
 [Google Colab notebook](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/recovery_v2_colab.ipynb).
+
+| Policy | Completion | Mean return | Productive transitions | Outcome |
+| :--- | ---: | ---: | ---: | :--- |
+| SFT v1, neutral evaluation | `0/60` | `0.334333` | `42/660` | Weak workflow policy |
+| GRPO v1 | `0/60` | `0.154` | `3/660` | Regressed/collapsed |
+| Neutral-v2 SFT | `60/60` | `3.773667` | `500/500` | Recommended baseline |
+| GRPO-v2 canary | `60/60` | `3.773667` | `500/500` | Exact match; zero-gradient no-op |
+
+See the checked-in [GRPO-v1 regression audit](reports/grpo_v1/audit.md) and
+[GRPO-v2 saturation audit](reports/grpo_v2/audit.md) for raw behavioral and
+training-signal interpretation.
 
 ## Why This Environment Exists
 
@@ -92,7 +107,11 @@ Observations are natural-language Jira summaries. Each observation includes:
 - ticket summaries for all visible tickets
 - assignment status
 - blocking dependency status
-- a short hint about the recommended focus ticket
+- priority and workflow state needed to infer the next action
+
+Neutral observations intentionally omit the recommended ticket and next-action
+instructions. A guided mode remains only for reproducing the original hackathon
+behavior and must not be used for current training or final evaluation.
 
 The observation format is intentionally textual so that a general-purpose LLM agent must interpret workflow state rather than rely on a hand-engineered game board.
 
@@ -357,9 +376,17 @@ rate, and mean steps. The same rollout records can later feed SFT and GRPO.
 
 ## Phase 2: QLoRA Supervised Fine-Tuning
 
+The current neutral-v2 configuration is `training/sft_neutral_config.json`. It
+trains from `chirag070901/jira-agent-trajectories-neutral-v2`, rejects guided
+hints, and publishes `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2`.
+
+The completed run achieved 60/60 neutral held-out episode completions, 500/500
+productive transitions, zero invalid actions, and mean return `3.773667`. This
+is an in-distribution procedural result, not a production-accuracy claim.
+
 > **Historical v1 workflow:** this section documents the completed guided-data
 > experiment for reproducibility. New work must use
-> `training/sft_neutral_config.json` and the recovery checklist linked above.
+> `training/sft_neutral_config.json` and the continuation roadmap linked above.
 
 [Open the Phase 2 notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase2_sft_colab.ipynb)
 
@@ -423,10 +450,20 @@ python -m training.rescore_sft_predictions --config training/sft_eval_config.jso
 
 ## Phase 4: Environment-Backed GRPO
 
+Two GRPO experiments are preserved:
+
+- v1 ran 100 steps and regressed into complete `resolve_ticket` collapse.
+- v2 ran a bounded 20-step canary from neutral-v2 SFT and exactly matched the
+  baseline, but 20/20 reward groups and gradients were zero.
+
+The v2 result is classified as `matched_baseline`: it was safe but added no
+measurable benefit. Do not start a longer run until an OOD/failure-state canary
+shows regular reward variance, non-zero gradients, and validation improvement.
+
 > **Historical v1 workflow:** the following commands reproduce the archived
-> experiment that regressed. Do not continue training this adapter. The only
-> approved next GRPO run is the gated 20-step v2 canary in
-> `docs/TOMORROW_CHECKLIST.md`.
+> experiment that regressed. Do not continue training this adapter. The v2
+> canary is also complete; `docs/TOMORROW_CHECKLIST.md` describes the next OOD
+> evaluation phase rather than another long run.
 
 [Open the Phase 4 GRPO notebook in Google Colab](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/phase4_grpo_colab.ipynb)
 

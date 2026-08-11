@@ -1,123 +1,136 @@
-# Tomorrow: Safe Recovery Checklist
+# Continue JiraRL Later
 
-Do not continue from `jirarl-qwen3-0.6b-grpo`. GRPO v1 is an archived negative
-result. Tomorrow begins from a new neutral dataset and a fresh SFT adapter.
+The neutral-v2 recovery experiment is complete. Do not repeat the guided SFT,
+GRPO v1, or a longer GRPO-v2 run. The next phase is evaluation design and
+failure-state learning.
 
-## 1. Start a clean Colab GPU runtime
+## Current checkpoint
 
-Add the existing write-capable `HF_TOKEN` secret and enable notebook access.
-Run:
+- Dataset: `chirag070901/jira-agent-trajectories-neutral-v2`
+- Recommended model: `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2`
+- GRPO canary: `chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary`
+- Neutral SFT: 60/60 episodes, 500/500 productive transitions
+- GRPO-v2: exact SFT match, 20/20 zero-variance groups, 20/20 zero gradients
+- Decision: keep SFT; do not scale GRPO on the current benchmark
 
-```python
-from google.colab import userdata
-import os
+## First thing when resuming
 
-os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
-```
-
-Clone and install the pinned project environment:
-
-```bash
-!git clone --depth 1 https://github.com/git-chirag/jira-env-simulation.git /content/jira-env-simulation
-%cd /content/jira-env-simulation
-!pip install -q -r requirements-training.txt -r requirements.txt
-```
-
-If the repository already exists in a still-clean runtime, use `git pull
---ff-only` instead of cloning.
-
-## 2. Generate and upload neutral-v2 data
+1. Read `docs/PROJECT_HANDOFF.md` and `reports/grpo_v2/audit.md`.
+2. Pull the latest repository and run the tests.
+3. Create an OOD evaluation branch before changing training data.
 
 ```bash
-!python prepare_training_data.py \
-  --output-dir /content/jira-data-neutral-v2 \
-  --train-episodes-per-task 100 \
-  --validation-episodes-per-task 20 \
-  --test-episodes-per-task 20 \
-  --observation-mode neutral
-
-!python validate_training_data.py --data-dir /content/jira-data-neutral-v2
-
-!python upload_dataset.py \
-  --repo-id chirag070901/jira-agent-trajectories-neutral-v2 \
-  --data-dir /content/jira-data-neutral-v2
+git pull --ff-only
+python -m unittest discover -s tests -v
+git switch -c codex/ood-evaluation
 ```
 
-Expected validation facts:
+If working in Colab, use a fresh GPU runtime only when model evaluation is
+ready. OOD scenario and test development can be done locally without a GPU.
 
-- 3,500 rows
-- 420 episodes
-- 0 guided-hint rows
-- 0 cross-split duplicate rows
-- all 420 expert episodes completed
+## Phase A — Build the untouched OOD suite
 
-Stop if any expectation fails.
+Add an evaluation-only scenario layer; do not mix these episodes into the
+current train/validation/test generator.
 
-## 3. Train neutral-v2 SFT
+Required variations:
 
-```bash
-!python -u -m training.sft --config training/sft_neutral_config.json
-```
+1. Paraphrase the observation grammar with at least three renderer styles.
+2. Shuffle ticket order independently of priority.
+3. Vary queue sizes beyond the current templates.
+4. Generate new acyclic dependency shapes.
+5. Start from partially completed and incorrectly assigned workflows.
+6. Include multiple ready tickets and priority/SLA conflicts.
+7. Include blocked and failed-action recovery states.
+8. Add unseen ticket titles, vocabulary, and irrelevant details.
 
-This publishes `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2`.
+Suggested new files:
 
-## 4. Evaluate neutral-v2 SFT before any GRPO
+- `tasks/ood_scenarios.py`
+- `training/evaluate_ood_rollouts.py`
+- `training/ood_eval_config.json`
+- `tests/test_ood_scenarios.py`
 
-```bash
-!python -u -m training.evaluate_sft_rollouts \
-  --config training/sft_neutral_rollout_config.json
-```
+Keep a permanent OOD test seed range that is never used for tuning.
 
-Run the absolute policy gate:
+## Phase B — Establish honest baselines
 
-```bash
-!python -m training.check_rollout_gate \
-  --rollouts /content/jirarl-sft-neutral-v2-rollouts/rollouts.jsonl
-```
+Run identical OOD episodes for:
 
-The command exits with code `2` if the policy is still collapsed. If it fails,
-stop. Inspect the action/effect counts instead of running GRPO.
+1. The deterministic rule expert
+2. Base Qwen3-0.6B
+3. Neutral-v2 SFT
+4. GRPO-v2 canary
 
-## 5. Only if SFT passes: run the GRPO-v2 canary
+Report:
 
-```bash
-!python -u -m training.grpo --config training/grpo_v2_canary_config.json
-```
+- completion rate and confidence interval
+- mean episode return
+- invalid-action rate
+- productive-transition rate
+- action distribution and repetition
+- performance by variation type and difficulty
 
-Read the final `quality_gate`. It must say `"passed": true`. Otherwise stop.
+If neutral-v2 SFT remains near perfect, make the benchmark harder rather than
+training again.
 
-## 6. Evaluate the 20-step canary
+## Phase C — Collect failure and recovery data
 
-```bash
-!python -u -m training.evaluate_sft_rollouts \
-  --config training/grpo_v2_rollout_config.json
-```
+If SFT fails OOD episodes, store for every failure:
 
-Compare it directly with its SFT starting policy:
+- observation and episode state
+- generated action and raw response
+- environment effect and reward
+- correct expert recovery action
+- next recovered state
+- variation type that triggered the failure
 
-```bash
-!python -m training.check_improvement_gate \
-  --baseline-rollouts /content/jirarl-sft-neutral-v2-rollouts/rollouts.jsonl \
-  --candidate-rollouts /content/jirarl-grpo-v2-canary-rollouts/rollouts.jsonl
-```
+Create separate train/validation recovery splits. Never move OOD test failures
+into training; generate equivalent but seed-disjoint recovery scenarios.
 
-Only a zero exit code permits a longer GRPO run. Do not judge the canary by
-training loss.
+## Phase D — Train SFT-v3 conditionally
 
-## 7. Save an auditable comparison
+Mix original neutral examples with recovery examples so the model does not
+forget the basic workflow. Compare SFT-v3 with neutral-v2 SFT on both the old
+neutral benchmark and untouched OOD tests.
 
-```bash
-!python -m training.analyze_rollouts \
-  --baseline-rollouts /content/jirarl-sft-neutral-v2-rollouts/rollouts.jsonl \
-  --candidate-rollouts /content/jirarl-grpo-v2-canary-rollouts/rollouts.jsonl \
-  --trainer-state /content/jirarl-qwen3-0.6b-grpo-v2-canary/trainer_state.json \
-  --output-dir /content/grpo-v2-audit
-```
+Promote SFT-v3 only if it improves OOD completion without regressing the current
+60-episode benchmark.
 
-Download or upload `/content/grpo-v2-audit/audit.json` and `audit.md` before the
-runtime disconnects.
+## Phase E — Retry GRPO only with headroom
 
-## If there is very little time
+Use states where SFT is uncertain or wrong. Before a long run, a short canary
+must show:
 
-Complete steps 1–4 only. A neutral SFT model that passes episode evaluation is
-more valuable and defensible than another unvalidated GRPO run.
+- meaningfully different candidate actions
+- non-zero reward variance on at least 30–50% of groups
+- regularly non-zero gradient norms
+- no action collapse
+- measurable validation improvement over its exact SFT starting policy
+
+Also add:
+
+- candidate action/reward logging per group
+- early stopping after consecutive zero-variance groups
+- a correct frozen SFT reference or merged-SFT base before enabling KL
+- several random seeds
+
+Only then increase optimizer steps. Duration alone cannot fix zero gradients.
+
+## Phase F — Finish the portfolio package
+
+1. Update README and model cards with OOD results.
+2. Add one concise results table covering base, SFT, GRPO v1, and GRPO v2.
+3. Record a two-minute demo of one complete episode and one rejected action.
+4. Tag a reproducible GitHub release.
+5. Keep the resume wording in `docs/INTERVIEW_PREP.md` honest and current.
+
+## Work that is not required yet
+
+- A paid LLM API
+- A longer GRPO run on the existing benchmark
+- A larger model before OOD failures are understood
+- Production deployment or live Jira credentials
+
+The next concrete engineering deliverable is the OOD evaluator, not another
+training job.

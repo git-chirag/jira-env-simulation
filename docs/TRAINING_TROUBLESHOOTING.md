@@ -9,6 +9,10 @@ For the complete final diagnosis and recovery design, see
 [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). For exact next commands, see
 [TOMORROW_CHECKLIST.md](TOMORROW_CHECKLIST.md).
 
+Current outcome: neutral-v2 SFT solves the existing held-out procedural
+benchmark. GRPO v1 regressed; GRPO v2 exactly matched SFT but had zero gradients.
+No longer-running training is currently justified.
+
 ## Current Training Flow
 
 1. Generate deterministic expert Jira trajectories from the environment.
@@ -21,7 +25,7 @@ For the complete final diagnosis and recovery design, see
 No paid LLM API is required. Colab supplies the GPU, Hugging Face stores the
 dataset and LoRA adapters, and `JiraTaskEnvironment` supplies executable rewards.
 
-## SFT Results and Their Meaning
+## Guided SFT v1 Results and Their Meaning
 
 The completed SFT run used 2,500 training examples, 500 validation examples,
 and reserved 500 test examples. Its final reported values included:
@@ -47,6 +51,31 @@ resume claim. The complete neutral rollout was the more meaningful benchmark:
 
 This shows that SFT learned the JSON/action schema but did not learn enough
 state-dependent workflow strategy. That gap is the motivation for GRPO.
+
+## Neutral-v2 SFT Result
+
+The recovery dataset removed `Recommended focus` and explicit next-action
+sentences. Generation validation and the SFT loader independently reject those
+markers. The new run used 2,500 train, 500 validation, and 500 reserved test
+examples and reported:
+
+| Metric | Value |
+| :--- | ---: |
+| Training loss | `0.074287` |
+| Validation loss | `0.000807` |
+| Mean token accuracy | `0.999704` |
+
+More importantly, complete neutral evaluation produced:
+
+- 60/60 completed episodes
+- mean return `3.773667`
+- 500/500 productive transitions
+- zero invalid actions
+- expected workflow lengths of 3, 8, and 14 steps by difficulty
+
+This fixes the explicit clue leakage and the v1 workflow failure. It remains an
+in-distribution result because the procedural splits share an observation
+grammar and workflow family.
 
 ## Failures Encountered and Fixes
 
@@ -193,10 +222,34 @@ GRPO v1 is preserved as an auditable negative result. It must not be used as the
 starting point for future training. The checked-in neutral-v2 workflow starts
 again from base Qwen and a fresh hint-free SFT adapter.
 
+## Final GRPO-v2 Canary Result
+
+The 20-step canary started from neutral-v2 SFT and used balanced progress reward
+without the constant schema component. Its held-out rollouts were identical to
+SFT: 60/60 completions, 500/500 productive transitions, and the same return,
+action distribution, and step count.
+
+This exact match was not an improvement. Trainer logs showed:
+
+- 20/20 groups with zero reward standard deviation
+- 20/20 steps with zero gradient norm
+- entropy approximately `0.002359`
+
+The SFT policy was already highly deterministic and saturated the benchmark, so
+GRPO could not rank one sampled candidate above another. The promotion gate
+correctly classifies this as `matched_baseline`, keeps the simpler SFT adapter,
+and blocks a longer run.
+
+The first v2 audit displayed `mean_environment_reward: 0.0` because the analyzer
+looked only for the v1 function name. The updated analyzer discovers both
+`jira_environment_reward` and `balanced_progress_reward`. The zero-variance and
+zero-gradient findings were valid regardless of that display bug.
+
 ## Reproducing and Resuming the Archived v1 Experiment
 
 The commands in this section are historical and must not be used as the next
-recovery run. Use [TOMORROW_CHECKLIST.md](TOMORROW_CHECKLIST.md) for neutral-v2.
+run. Use [TOMORROW_CHECKLIST.md](TOMORROW_CHECKLIST.md) for the OOD continuation
+plan.
 
 The completed 100-step v1 configuration was run with:
 
@@ -223,44 +276,19 @@ python -u -m training.grpo --config training/grpo_config.json --resume-from-hub
 
 ## Prioritized Follow-up Work
 
-### Required after the first full run
+1. Build an evaluation-only OOD suite with paraphrases, shuffled queues, new
+   ticket counts and dependency graphs, partial states, and recovery cases.
+2. Compare the rule expert, base model, SFT, and GRPO-v2 on identical OOD
+   episodes and several seeds.
+3. Collect seed-disjoint training analogues of SFT failure states and label
+   correct recovery actions.
+4. Train SFT-v3 only if the current adapter has measurable OOD failures.
+5. Retry GRPO only on states that produce different candidates, non-zero reward
+   variance, and non-zero gradients.
+6. Add early stopping for consecutive zero-variance groups and log every
+   candidate action/reward pair.
+7. Create a correct SFT reference before enabling KL regularization.
+8. Produce an exact Colab/container lock, a short GPU integration test, and a
+   reproducible tagged release.
 
-1. Evaluate the GRPO adapter on exactly the same untouched neutral seeds used
-   for the SFT rollout baseline.
-2. Report completion rate, mean episode return, invalid-action rate, mean steps,
-   and per-difficulty results for both policies side by side.
-3. Save raw prompts, all four sampled actions, component rewards, and resulting
-   transitions so the claimed improvement is auditable.
-4. Plot environment reward, schema reward, reward standard deviation, gradient
-   norm, completion length, and KL-related metrics across optimizer steps.
-5. Verify that checkpoints and the final adapter can be loaded in a fresh
-   runtime and reproduce the reported evaluation.
-
-### Improve experiment quality
-
-1. Run at least three GRPO seeds and report mean and variation instead of one
-   lucky run.
-2. Add semantic train/test de-duplication and more varied wording, ticket IDs,
-   dependency graphs, and queue sizes to reduce template memorization.
-3. Add adversarial and out-of-distribution Jira scenarios that were never used
-   to generate SFT demonstrations.
-4. Add an automatic warning or early stop when every generation in repeated
-   groups receives the same reward.
-5. Compare GRPO against the SFT, rule-based, and random policies using identical
-   episode budgets.
-6. Tune temperature, number of generations, reward weights, learning rate, and
-   KL coefficient only on validation seeds; keep test seeds untouched.
-
-### Improve engineering quality
-
-1. Produce an exact Colab lock file or container image, including CUDA/PyTorch
-   versions, instead of relying only on version ranges.
-2. Replace private TRL compatibility flags when upgrading to a release that
-   fixes the optional callback imports.
-3. Add one GPU integration test that constructs `GRPOTrainer` and performs a
-   single optimizer step before starting a long experiment.
-4. Add checkpoint corruption/recovery tests and a short model-loading test from
-   the public Hugging Face repositories.
-5. Finish the architecture explanation and interview-preparation documents,
-   including honest discussion of the suspicious one-step SFT evaluation and
-   the neutral rollout that corrected it.
+See `TOMORROW_CHECKLIST.md` for the ordered continuation plan.

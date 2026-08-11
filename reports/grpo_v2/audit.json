@@ -1,0 +1,77 @@
+{
+  "experiment": "neutral-v2 SFT versus GRPO-v2 canary",
+  "outcome": "matched_baseline",
+  "decision": "Keep neutral-v2 SFT and do not scale GRPO on the saturated benchmark.",
+  "sources": {
+    "baseline_rollouts": "/content/jirarl-sft-neutral-v2-rollouts/rollouts.jsonl",
+    "candidate_rollouts": "/content/jirarl-grpo-v2-canary-rollouts/rollouts.jsonl",
+    "trainer_state": "/content/jirarl-qwen3-0.6b-grpo-v2-canary/trainer_state.json"
+  },
+  "baseline": {
+    "episodes": 60,
+    "steps": 500,
+    "completion_rate": 1.0,
+    "mean_episode_return": 3.773667,
+    "invalid_action_rate": 0.0,
+    "mean_steps": 8.333333,
+    "action_counts": {
+      "resolve_ticket": 220,
+      "assign_ticket": 140,
+      "start_work": 140
+    },
+    "effect_counts": {
+      "ticket_resolved": 220,
+      "ticket_assigned": 140,
+      "work_started": 140
+    },
+    "dominant_action": "resolve_ticket",
+    "dominant_action_rate": 0.44,
+    "productive_transition_rate": 1.0,
+    "same_action_repeat_rate": 0.181818,
+    "focus_ticket_selection_rate": 1.0
+  },
+  "candidate": {
+    "episodes": 60,
+    "steps": 500,
+    "completion_rate": 1.0,
+    "mean_episode_return": 3.773667,
+    "invalid_action_rate": 0.0,
+    "mean_steps": 8.333333,
+    "action_counts": {
+      "resolve_ticket": 220,
+      "assign_ticket": 140,
+      "start_work": 140
+    },
+    "effect_counts": {
+      "ticket_resolved": 220,
+      "ticket_assigned": 140,
+      "work_started": 140
+    },
+    "dominant_action": "resolve_ticket",
+    "dominant_action_rate": 0.44,
+    "productive_transition_rate": 1.0,
+    "same_action_repeat_rate": 0.181818,
+    "focus_ticket_selection_rate": 1.0
+  },
+  "candidate_minus_baseline": {
+    "completion_rate": 0.0,
+    "mean_episode_return": 0.0,
+    "invalid_action_rate": 0.0,
+    "mean_steps": 0.0,
+    "productive_transition_rate": 0.0,
+    "dominant_action_rate": 0.0,
+    "same_action_repeat_rate": 0.0
+  },
+  "training_signal": {
+    "logged_steps": 20,
+    "zero_reward_std_steps": 20,
+    "zero_reward_std_rate": 1.0,
+    "zero_grad_steps": 20,
+    "zero_grad_rate": 1.0,
+    "mean_entropy": 0.002359,
+    "first_window_mean_completion_length": 15.0,
+    "last_window_mean_completion_length": 15.0,
+    "balanced_reward_mean": null,
+    "note": "The original audit printed mean_environment_reward=0 because it searched for the v1 reward function name. The updated analyzer discovers balanced_progress_reward dynamically. Zero reward variance and zero gradients are unaffected."
+  }
+}

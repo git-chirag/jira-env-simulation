@@ -2,295 +2,252 @@
 
 ## Executive status
 
-The project successfully delivers a stateful Jira-style reinforcement-learning
-environment, expert data generation, QLoRA SFT, environment-backed GRPO,
-checkpointing, Hugging Face publishing, and held-out episode evaluation.
+JiraRL is a working, OpenEnv-compatible Jira workflow environment plus a
+reproducible LLM training and evaluation pipeline. It includes isolated
+episodes, procedural tasks, structured actions, executable rewards, neutral
+expert-data generation, 4-bit QLoRA SFT, environment-backed GRPO, Hugging Face
+publishing, and behavioral promotion gates.
 
-The current learned policy is **not yet successful**. SFT learned valid JSON but
-collapsed mostly to `assign_ticket`. GRPO v1 shifted that collapse to
-`resolve_ticket` and reduced held-out return. The infrastructure is useful and
-auditable; the policy-quality claim must remain negative until a recovery run
-passes the checked-in gates.
+The current recommended policy is the neutral-v2 SFT adapter. On the project's
+held-out, in-distribution procedural benchmark it completed 60/60 episodes,
+made 500/500 productive transitions, emitted no invalid actions, and followed
+the minimum expected workflow lengths. These are strong benchmark results, but
+they are not a claim of production Jira generalization because train and test
+still share the same observation grammar and workflow family.
 
-## System architecture
+GRPO has not demonstrated improvement:
+
+- GRPO v1 regressed and collapsed to `resolve_ticket`.
+- GRPO v2 exactly matched SFT because all 20 candidate groups had zero reward
+  variance and all 20 optimizer steps had zero gradient.
+
+The project is therefore successful as an environment, SFT system, evaluation
+framework, and auditable RL experiment. The ongoing research goal is an
+out-of-distribution benchmark and failure-state training that creates genuine
+headroom for reinforcement learning.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    Agent["LLM policy"] -->|"structured action"| Env["JiraTaskEnvironment"]
-    Env -->|"observation + reward"| Agent
-    Env --> Store["episode state"]
+    Agent["LLM or rule policy"] -->|"structured Jira action"| Env["JiraTaskEnvironment"]
+    Env -->|"observation, reward, done, metadata"| Agent
+    Env --> Store["isolated episode state"]
     Env --> Grader["transition grader"]
-    Expert["rule expert"] --> Data["Hugging Face trajectories"]
-    Data --> SFT["QLoRA SFT adapter"]
-    SFT --> GRPO["GRPO candidate sampling"]
+    Expert["neutral rule expert"] --> Data["validated HF trajectories"]
+    Data --> SFT["Qwen3-0.6B QLoRA SFT"]
+    SFT --> GRPO["four-candidate GRPO"]
     GRPO --> Env
-    SFT --> Eval["neutral held-out rollouts"]
+    SFT --> Eval["held-out neutral rollouts"]
     GRPO --> Eval
+    Eval --> Gates["collapse and promotion gates"]
 ```
 
 ### Runtime components
 
-- `server/jira_environment.py` owns ticket state, legal transitions, episode
-  termination, neutral/guided observations, and transition metadata.
-- `tasks/definitions.py` defines easy, medium, and hard workflow templates.
-- `tasks/scenarios.py` produces reproducible IDs, titles, priorities, ordering,
-  assignees, and dependency graphs from a seed.
-- `tasks/graders.py` converts transition facts into dense bounded rewards.
-- `server/episode_store.py` isolates concurrent API episodes.
-- `server/app.py` exposes OpenEnv-compatible and REST-style endpoints.
-- `models.py` defines the public action, request, observation, and state schemas.
+- `server/jira_environment.py` owns legal transitions, ticket state, rewards,
+  neutral/guided observations, and termination.
+- `server/episode_store.py` isolates concurrent agent episodes.
+- `server/app.py` provides OpenEnv and REST-style interaction routes.
+- `tasks/definitions.py` defines easy, medium, and hard workflows.
+- `tasks/scenarios.py` creates reproducible scenario variants from seeds.
+- `tasks/graders.py` scores the actual transition caused by an action.
+- `models.py` defines the structured API and action schemas.
 
-### Training components
+### Training and evaluation components
 
-- `prepare_training_data.py` collects deterministic expert trajectories.
-- `validate_training_data.py` verifies schemas, split isolation, duplicates,
-  visible ticket IDs, reward bounds, and now guided-hint leakage.
-- `training/sft.py` trains the QLoRA cold-start adapter.
-- `training/evaluate_sft.py` performs one-step generation diagnostics.
-- `training/evaluate_sft_rollouts.py` performs complete neutral episodes.
-- `training/grpo.py` samples candidate actions and scores them in the real state
-  machine.
-- `training/analyze_rollouts.py` audits behavioral collapse and GRPO signal.
-- `training/check_rollout_gate.py` and `training/check_improvement_gate.py`
-  prevent weak policies from being promoted to longer runs.
+- `prepare_training_data.py` generates expert trajectories; neutral mode is the
+  safe default.
+- `validate_training_data.py` checks schemas, split isolation, duplicates,
+  rewards, visible ticket IDs, and guided-hint leakage.
+- `training/sft.py` trains the QLoRA adapter and can require neutral prompts.
+- `training/evaluate_sft_rollouts.py` executes complete held-out episodes.
+- `training/grpo.py` samples candidates and scores them in the environment.
+- `training/analyze_rollouts.py` detects action collapse and missing GRPO signal.
+- `training/check_rollout_gate.py` rejects weak or repetitive SFT policies.
+- `training/check_improvement_gate.py` distinguishes improvement, an exact
+  baseline match, and regression before any longer RL run.
 
-## What was built, in order
+## Experiment chronology
 
-1. The original hackathon environment was cleaned into a typed action/state
-   contract and an authoritative state machine.
-2. Episode IDs and an episode store were added so concurrent agents do not
-   overwrite global state.
-3. Scenario generation was seeded and split into non-overlapping train,
-   validation, and test ranges.
-4. The action space was expanded from choosing only an action name to choosing
-   the action, ticket, and action-specific arguments.
-5. A deterministic expert generated 2,500 train, 500 validation, and 500 test
-   action examples.
-6. Qwen3-0.6B received a 4-bit QLoRA SFT adapter and was published to Hugging
-   Face.
-7. A one-step held-out evaluator, raw prediction artifacts, complete episode
-   evaluator, and neutral observation mode were added.
-8. A GRPO trainer sampled four actions per state and used the live environment
-   reward without a paid model API.
-9. Colab compatibility, checkpoint uploading, resume-from-Hub, and public model
-   artifacts were completed.
-10. The negative GRPO result was audited from raw trajectories and trainer logs,
-    and a neutral-v2 recovery workflow was prepared.
+| Stage | Purpose | Result |
+| :--- | :--- | :--- |
+| Guided SFT v1 | Establish QLoRA pipeline | Misleading one-step score; neutral rollout failed |
+| GRPO smoke test | Verify five optimizer steps execute | Infrastructure passed; not a quality test |
+| GRPO v1, 100 steps | First environment-backed RL run | Regressed and collapsed to resolution |
+| Neutral-v2 data | Remove next-action clues | 3,500 hint-free decisions, no split duplicates |
+| Neutral-v2 SFT | Learn workflow from visible state only | 60/60 neutral episodes completed |
+| GRPO-v2 canary, 20 steps | Decide whether a long run is justified | Exact SFT match, zero variance, zero gradients |
 
-## Verified artifacts
+## Published artifacts
 
-| Artifact | Repository |
-| :--- | :--- |
-| Guided v1 dataset | `chirag070901/jira-agent-trajectories` |
-| SFT v1 adapter | `chirag070901/jirarl-qwen3-0.6b-sft` |
-| GRPO v1 adapter | `chirag070901/jirarl-qwen3-0.6b-grpo` |
-| Neutral-v2 dataset (to create) | `chirag070901/jira-agent-trajectories-neutral-v2` |
-| Neutral-v2 SFT (to create) | `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2` |
-| GRPO-v2 canary (conditional) | `chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary` |
+| Artifact | Hugging Face repository | Status |
+| :--- | :--- | :--- |
+| Guided v1 data | `chirag070901/jira-agent-trajectories` | Historical/leaky representation |
+| SFT v1 | `chirag070901/jirarl-qwen3-0.6b-sft` | Historical weak neutral policy |
+| GRPO v1 | `chirag070901/jirarl-qwen3-0.6b-grpo` | Archived regression |
+| Neutral-v2 data | `chirag070901/jira-agent-trajectories-neutral-v2` | Current dataset |
+| Neutral-v2 SFT | `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2` | Recommended policy |
+| GRPO-v2 canary | `chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary` | Exact-match/no-op canary |
 
-The complete v1 behavioral audit is checked in at
-`reports/grpo_v1/audit.json` and `reports/grpo_v1/audit.md`.
+Local audits are stored under `reports/grpo_v1/` and `reports/grpo_v2/`.
 
-## Experiment results
+## Results
 
-### SFT training
+### Guided SFT v1 and the leakage diagnosis
 
-- Train examples: 2,500
-- Validation examples: 500
-- Reserved test examples: 500
-- Train loss: approximately `0.3469`
-- Validation loss: approximately `0.2516`
-- Mean token accuracy: approximately `0.9217`
+The original 500-row one-step test reported 100% normalized action matching.
+Train/test seeds and exact rows were disjoint, but every prompt contained a
+`Recommended focus` ticket and explicit next-move language. This was target
+leakage through representation rather than literal row duplication.
 
-Token accuracy is not task completion. It measures next-token agreement with an
-expert completion under teacher-forced evaluation.
-
-### One-step SFT evaluation
-
-SFT reported 100% normalized action match on 500 held-out rows. This was not
-literal train/test row leakage: seed ranges and exact content hashes were
-disjoint. It was nevertheless an invalid quality proxy because all 2,500 train
-prompts contained `Recommended focus` plus an explicit next-move sentence, and
-the test prompts used the same guided template. The model learned an easy,
-highly templated mapping.
-
-The base model's original 0% schema-valid result was also explained: it emitted
-strict JSON, but used string ticket IDs and frequently omitted required
-action-specific fields. Rescoring showed 28% semantic action accuracy and 99.4%
-semantic ticket visibility, not zero understanding.
-
-### Honest neutral rollout baseline
-
-| Metric | SFT v1 |
-| :--- | ---: |
-| Completion rate | `0.0` |
-| Mean episode return | `0.334333` |
-| Invalid-action rate | `0.0` |
-| Mean steps | `11.0` |
-
-Raw behavior:
-
-- `assign_ticket`: 477/660 actions
-- `resolve_ticket`: 183/660 actions
-- Productive transitions: 42/660 (`6.36%`)
-- Same-action repetition rate: `95.33%`
-- No `start_work` action was emitted during these rollouts
-
-SFT learned formatting and target selection better than workflow sequencing.
+When those hints were removed during neutral evaluation, SFT v1 completed 0/60
+episodes. It made only 42 productive transitions out of 660 and never emitted
+`start_work`.
 
 ### GRPO v1
 
-- Prompt states: 500
-- Candidate generations: 4 per group
-- Optimizer steps: 100
-- Runtime: 513 seconds
-- Train loss: `0.000441`
+GRPO v1 started from that weak policy. Its dense reward was stage-imbalanced,
+schema reward was constant, 78/100 groups had zero reward variance, and 78/100
+steps had zero gradients. The few effective updates favored the more frequent,
+higher-reward resolution stage.
 
-| Metric | SFT v1 | GRPO v1 | Change |
-| :--- | ---: | ---: | ---: |
-| Completion rate | `0.0` | `0.0` | `0.0` |
-| Mean episode return | `0.334333` | `0.154` | `-0.180333` |
-| Productive transition rate | `0.063636` | `0.004545` | `-0.059091` |
-| Dominant action rate | `0.722727` | `1.0` | `+0.277273` |
+| Metric | SFT v1 | GRPO v1 |
+| :--- | ---: | ---: |
+| Completion rate | `0.0` | `0.0` |
+| Mean return | `0.334333` | `0.154` |
+| Productive transition rate | `0.063636` | `0.004545` |
+| Dominant action rate | `0.722727` | `1.0` |
 
-GRPO emitted `resolve_ticket` on all 660 evaluation steps:
-
-- 594 failed because the ticket was unassigned
-- 56 failed because the ticket had not entered `in_progress`
-- 7 failed because a dependency blocked resolution
-- 3 actually resolved a ticket
-
-## Root-cause analysis
-
-### 1. SFT target leakage through guided observations
-
-Every v1 training row included a recommended ticket and a sentence describing
-the next workflow stage. The test set was seed-disjoint but template-identical.
-This explains the perfect one-step metric and the sharp failure when hints were
-removed.
-
-### 2. The SFT policy already had action collapse
-
-Neutral SFT rollouts repeatedly assigned or attempted to resolve tickets and
-never emitted `start_work`. GRPO therefore began from a schema-valid but
-strategically weak policy, not a capable workflow policy.
-
-### 3. GRPO received no learning signal on most steps
-
-Trainer logs show:
-
-- 78/100 steps had zero within-group reward standard deviation
-- the same 78/100 steps had zero gradient norm
-- schema reward was always valid and therefore constant
-- average completion length fell from 17.54 to 14 tokens
-
-GRPO can only rank candidates when the group contains behaviorally different
-outputs with different rewards. Most groups contained equivalent outputs.
-
-### 4. Reward magnitude and state frequency favored resolution
-
-Expert state distribution:
-
-- assignment states/actions: 28%, mean dense reward `0.29`
-- start-work states/actions: 28%, mean dense reward `0.26`
-- resolution states/actions: 44%, mean dense reward `0.68`
-
-When occasional diverse candidates appeared, high-reward resolution examples
-produced the strongest updates. Initial-state groups often contained four
-identical assignments and supplied no counter-gradient. The small model learned
-the global shortcut “always resolve.”
-
-### 5. GRPO trained only on expert-reconstructed states
-
-The 500 prompts are states along successful expert trajectories. Evaluation
-quickly enters model-created no-progress states that are absent from this
-training distribution. Repeating a failed action leaves the observation nearly
-unchanged, and the policy had no learned recovery behavior.
-
-### 6. There was no safe SFT anchor
-
-GRPO v1 used `beta=0`. Directly enabling KL in the current PEFT setup would use
-the adapter-disabled base Qwen model as TRL's reference, not the SFT policy.
-A correct KL-anchored design should merge SFT into the reference base or use a
-separate frozen SFT reference in a trainer version that supports it. This is a
-future engineering task, not something to enable blindly.
-
-### 7. The model and task are small but not trivial
-
-Qwen3-0.6B is inexpensive and suitable for demonstrating the pipeline, but
-conditional multi-step control is harder than producing JSON. A larger model
-may help only after data leakage, reward variance, and evaluation gates are
-fixed.
-
-## Recovery implementation now in the repository
-
-### Neutral-v2 data
-
-- Neutral observations are now the generation default.
-- The rule expert can parse neutral ticket fields and completes hard episodes.
-- Validation rejects guided next-action hints by default.
-- A full local generation test produced 3,500 unique, hint-free rows across 420
-  completed expert episodes with no cross-split duplicates.
+GRPO v1 selected `resolve_ticket` on all 660 evaluation steps and actually
+resolved only three tickets. It is an intentionally preserved negative result.
 
 ### Neutral-v2 SFT
 
-- `training/sft_neutral_config.json` points to new dataset/model repositories.
-- Learning rate is reduced from `2e-4` to `1e-4`.
-- SFT refuses guided rows when `require_neutral_observations` is enabled.
-- A complete neutral rollout and absolute go/no-go gate are required before RL.
+The v2 dataset removed recommended-ticket and next-action clues. Generation,
+validation, and SFT each independently reject guided hints.
+
+Training:
+
+| Metric | Value |
+| :--- | ---: |
+| Train examples | `2500` |
+| Validation examples | `500` |
+| Reserved test examples | `500` |
+| Epochs | `2` |
+| Train loss | `0.074287` |
+| Validation loss | `0.000807` |
+| Mean token accuracy | `0.999704` |
+
+Token accuracy is not task accuracy. The decisive result came from executing
+complete neutral episodes:
+
+| Metric | Neutral-v2 SFT |
+| :--- | ---: |
+| Episodes completed | `60/60` |
+| Completion rate | `1.0` |
+| Mean episode return | `3.773667` |
+| Invalid-action rate | `0.0` |
+| Productive transitions | `500/500` |
+| Mean steps | `8.333333` |
+
+Per difficulty, easy tasks used 3 steps, medium used 8, and hard used 14. The
+action distribution was 140 assignments, 140 starts, and 220 resolutions—the
+expected stage distribution rather than collapse.
 
 ### GRPO-v2 canary
 
-- It starts again from neutral-v2 SFT, never from GRPO v1.
-- It runs only 20 optimizer steps.
-- Assignment, start-work, and resolution progress receive equal reward.
-- Schema reward is removed because valid schema was already constant.
-- Temperature and repetition penalty encourage candidate diversity.
-- Learning rate is reduced to `1e-6`.
-- The run fails its signal gate if more than 50% of groups have identical
-  rewards.
-- A candidate-versus-baseline gate rejects return or collapse regression.
+The v2 canary started from neutral-v2 SFT, used balanced productive-transition
+rewards, removed constant schema reward, sampled four candidates, and ran for
+20 optimizer steps.
 
-The canary remains experimental. Do not scale it until both gates pass.
+It exactly matched SFT on all 60 evaluation episodes and all 500 transitions.
+This was not an RL improvement. Trainer logs showed:
 
-## What is resume/interview worthy today
+- zero reward standard deviation on 20/20 groups
+- zero gradient norm on 20/20 steps
+- entropy of approximately `0.002359`
+- identical SFT and GRPO rollout metrics
 
-Accurate claims:
+GRPO ranks candidates within a group. When all candidates receive the same
+reward, their relative advantages are zero and the optimizer has no direction.
+The canary therefore correctly prevented an unjustified long run.
 
-- Built a reproducible OpenEnv-compatible Jira workflow environment with
-  isolated episodes, seeded tasks, dependency constraints, and dense rewards.
-- Generated and validated 3,500 procedural expert decisions with disjoint seed
-  splits and published model/data artifacts on Hugging Face.
-- Implemented 4-bit QLoRA SFT and online grouped policy optimization against an
-  executable environment, including checkpoint recovery and held-out rollout
-  evaluation.
-- Created behavioral audits that detected action collapse and traced it to
-  guided-prompt leakage, zero-variance reward groups, and stage-imbalanced
-  reward shaping.
+## What worked and what did not
 
-Do not claim yet:
+### Worked
 
-- that GRPO improved the agent
-- that the agent completes Jira workflows autonomously
-- that the 100% one-step metric represents real-world accuracy
-- that the environment is a production Jira replacement
+- Stateful environment and typed API contract
+- Episode isolation and seeded reproducibility
+- Hint-free procedural data generation and leakage validation
+- Resource-efficient QLoRA training on Colab
+- Neutral-v2 SFT on the current procedural distribution
+- Environment-level evaluation and raw trajectory storage
+- GRPO execution, checkpointing, and behavioral diagnostics
+- Automated detection of action collapse and zero-gradient saturation
 
-The negative result is still valuable engineering evidence because the
-evaluation and audit prevented a false success claim.
+### Not established yet
 
-## Future work after the prepared canary
+- Generalization to paraphrased or structurally new workflows
+- Positive GRPO improvement over a capable SFT baseline
+- Production Jira integration, authorization, persistence, or human approvals
+- Robustness across several model/training seeds
 
-1. Add genuinely on-policy state collection or train on model-created recovery
-   states, not only expert states.
-2. Merge the SFT policy into the reference base before KL-regularized GRPO.
-3. Log action distributions for every candidate group during training.
-4. Add an early-stopping callback for consecutive zero-variance groups rather
-   than only a post-run gate.
-5. Evaluate three random seeds and report confidence intervals.
-6. Add adversarial queues, new workflow topologies, paraphrased observations,
-   and out-of-distribution ticket counts.
-7. Compare 0.6B against a 1.5B–3B model only after the pipeline gates pass.
-8. Add a merged deployable adapter or inference composition strategy for any
-   future KL-anchored two-adapter design.
+## How to explain the current state
 
-See `docs/TOMORROW_CHECKLIST.md` for the exact next commands.
+A concise, accurate explanation is:
+
+> I built a Jira workflow environment and trained a Qwen3-0.6B agent with QLoRA.
+> An early guided benchmark leaked the next action, so I replaced it with
+> hint-free observations and complete held-out episodes. The resulting SFT model
+> completed all 60 in-distribution test episodes with zero invalid actions. A
+> first GRPO run collapsed, while a redesigned canary exactly matched SFT but
+> produced zero gradients because the benchmark was already saturated. The
+> project is ongoing: I am building an out-of-distribution suite and collecting
+> model failure states to create meaningful RL headroom.
+
+## Resume suitability
+
+Yes, this is a strong resume project when described honestly. Its value comes
+from the complete agent-training system and the quality of the evaluation—not
+from pretending GRPO improved the model.
+
+Recommended title:
+
+**JiraRL — Environment-Backed Training and Evaluation for LLM Agents**
+
+Defensible bullets:
+
+- Built a seeded OpenEnv/FastAPI Jira simulator with isolated episodes,
+  structured actions, dependency constraints, and executable rewards.
+- Generated and validated 3,500 hint-free expert decisions with disjoint
+  splits, publishing reproducible datasets and QLoRA adapters to Hugging Face.
+- Fine-tuned Qwen3-0.6B with 4-bit QLoRA, achieving 60/60 completed held-out
+  in-distribution episodes, 500/500 productive transitions, and zero invalid
+  actions.
+- Implemented environment-backed GRPO, checkpoint recovery, behavioral audits,
+  and promotion gates; diagnosed action collapse and zero-gradient saturation
+  from raw trajectories and trainer statistics.
+- Ongoing: developing out-of-distribution workflows and model-generated
+  recovery data to measure and improve generalization.
+
+Do not claim that GRPO improved performance or that 100% on this procedural
+benchmark equals production accuracy.
+
+## Continuation roadmap
+
+1. Freeze the present test split and preserve all SFT/GRPO artifacts.
+2. Add an untouched OOD suite with paraphrased observations, shuffled ticket
+   order, new ticket counts, new dependency graphs, partial states, priority/SLA
+   conflicts, and failed-action recovery states.
+3. Evaluate the rule expert, base model, neutral-v2 SFT, and GRPO-v2 canary on
+   identical OOD episodes.
+4. Collect SFT failures and label the correct recovery action.
+5. Train SFT-v3 on a mixture of original expert and failure/recovery examples.
+6. Retry a short GRPO canary only where candidate actions and rewards vary.
+7. Permit a long GRPO run only when reward variance and gradients are regularly
+   non-zero and the canary improves an untouched validation benchmark.
+8. Run several seeds, report variation, and finish a short demo and model card.
+
+See `docs/TOMORROW_CHECKLIST.md` for a practical continuation checklist and
+`docs/INTERVIEW_PREP.md` for detailed questions and answers.

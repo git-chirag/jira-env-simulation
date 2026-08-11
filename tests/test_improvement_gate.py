@@ -24,6 +24,7 @@ class ImprovementGateTests(unittest.TestCase):
             _summary(0.15, 0.01, 1.0, 1.0),
         )
         self.assertFalse(result["passed"])
+        self.assertEqual(result["outcome"], "regressed_or_mixed")
 
     def test_accepts_candidate_that_improves_without_collapsing(self) -> None:
         result = evaluate_improvement(
@@ -31,6 +32,13 @@ class ImprovementGateTests(unittest.TestCase):
             _summary(0.50, 0.35, 0.60, 0.30),
         )
         self.assertTrue(result["passed"])
+        self.assertEqual(result["outcome"], "improved")
+
+    def test_exact_match_is_not_promoted_but_is_not_called_a_regression(self) -> None:
+        baseline = _summary(0.50, 1.0, 0.44, 0.18)
+        result = evaluate_improvement(baseline, dict(baseline))
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["outcome"], "matched_baseline")
 
 
 if __name__ == "__main__":

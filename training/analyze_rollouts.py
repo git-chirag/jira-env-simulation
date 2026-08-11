@@ -102,15 +102,41 @@ def summarize_trainer_state(state: dict[str, Any]) -> dict[str, Any]:
     window = min(20, len(logs))
     first = logs[:window]
     last = logs[-window:]
+    reward_mean_keys = sorted(
+        {
+            key
+            for row in logs
+            for key in row
+            if key.startswith("rewards/") and key.endswith("/mean")
+        }
+    )
+    reward_function_means = {
+        key.removeprefix("rewards/").removesuffix("/mean"): round(
+            mean(float(row[key]) for row in logs if key in row), 6
+        )
+        for key in reward_mean_keys
+    }
+    environment_reward_name = next(
+        (
+            name
+            for name in ("balanced_progress_reward", "jira_environment_reward")
+            if name in reward_function_means
+        ),
+        None,
+    )
     return {
         "logged_steps": len(logs),
         "zero_reward_std_steps": zero_reward,
         "zero_reward_std_rate": round(zero_reward / len(logs), 6),
         "zero_grad_steps": zero_grad,
         "zero_grad_rate": round(zero_grad / len(logs), 6),
-        "mean_environment_reward": round(
-            mean(float(row.get("rewards/jira_environment_reward/mean", 0.0)) for row in logs), 6
+        "environment_reward_name": environment_reward_name,
+        "mean_environment_reward": (
+            reward_function_means[environment_reward_name]
+            if environment_reward_name is not None
+            else None
         ),
+        "reward_function_means": reward_function_means,
         "mean_entropy": round(mean(float(row.get("entropy", 0.0)) for row in logs), 6),
         "first_window_mean_completion_length": round(
             mean(float(row.get("completions/mean_length", 0.0)) for row in first), 6
@@ -146,13 +172,11 @@ def compare(baseline: dict[str, Any], candidate: dict[str, Any]) -> dict[str, fl
     }
 
 
-def render_markdown(report: dict[str, Any]) -> str:
-    """Render a compact, human-auditable postmortem."""
+def classify_comparison(deltas: dict[str, float]) -> str:
+    """Distinguish genuine improvement, exact saturation, and regression."""
 
-    baseline = report["baseline"]
-    candidate = report["candidate"]
-    training = report.get("training_signal", {})
-    deltas = report.get("candidate_minus_baseline", compare(baseline, candidate))
+    if all(value == 0.0 for value in deltas.values()):
+        return "matched_baseline"
     safely_improved = (
         deltas["completion_rate"] >= 0.0
         and deltas["mean_episode_return"] > 0.0
@@ -160,11 +184,22 @@ def render_markdown(report: dict[str, Any]) -> str:
         and deltas["dominant_action_rate"] <= 0.0
         and deltas["same_action_repeat_rate"] <= 0.0
     )
-    decision = (
-        "The candidate passed the behavioral comparison gate. Preserve the audit and continue only with the next bounded experiment."
-        if safely_improved
-        else "The candidate failed to improve safely. Preserve it as an auditable negative result; do not scale or continue from it."
-    )
+    return "improved" if safely_improved else "regressed_or_mixed"
+
+
+def render_markdown(report: dict[str, Any]) -> str:
+    """Render a compact, human-auditable postmortem."""
+
+    baseline = report["baseline"]
+    candidate = report["candidate"]
+    training = report.get("training_signal", {})
+    deltas = report.get("candidate_minus_baseline", compare(baseline, candidate))
+    outcome = classify_comparison(deltas)
+    decision = {
+        "improved": "The candidate passed the behavioral comparison gate. Preserve the audit and continue only with the next bounded experiment.",
+        "matched_baseline": "The candidate exactly matched the baseline and added no measurable benefit. Keep the simpler baseline and do not scale training on this saturated benchmark.",
+        "regressed_or_mixed": "The candidate failed to improve safely. Preserve it as an auditable negative result; do not scale or continue from it.",
+    }[outcome]
     lines = [
         "# Policy Behavioral Audit",
         "",
@@ -197,7 +232,9 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Decision",
             "",
-        decision,
+            f"Outcome: `{outcome}`.",
+            "",
+            decision,
             "",
         ]
     )
