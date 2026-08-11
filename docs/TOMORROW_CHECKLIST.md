@@ -1,5 +1,8 @@
 # Continue JiraRL Later
 
+If you first need to reconstruct how the current system works, follow the
+reading and code-tracing order in [`START_HERE.md`](../START_HERE.md).
+
 The neutral-v2 recovery experiment is complete. Do not repeat the guided SFT,
 GRPO v1, or a longer GRPO-v2 run. The next phase is evaluation design and
 failure-state learning.

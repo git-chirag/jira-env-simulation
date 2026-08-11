@@ -23,18 +23,30 @@ def main() -> None:
     parser.add_argument("--policy", choices=("rule", "random"), default="rule")
     parser.add_argument("--split", choices=("train", "validation", "test"), default="test")
     parser.add_argument("--episodes-per-task", type=int, default=20)
+    parser.add_argument(
+        "--observation-mode",
+        choices=("neutral", "guided"),
+        default="neutral",
+        help="Use neutral for current evaluation; guided is legacy reproduction only.",
+    )
     parser.add_argument("--seed", type=int, default=42, help="Random-policy seed")
     args = parser.parse_args()
 
     policy = RuleBasedPolicy() if args.policy == "rule" else RandomPolicy(args.seed)
     rollouts = [
-        collect_episode(policy, task_id, scenario_seed)
+        collect_episode(
+            policy,
+            task_id,
+            scenario_seed,
+            observation_mode=args.observation_mode,
+        )
         for task_id in TASK_NAMES
         for scenario_seed in seeds_for_split(args.split, args.episodes_per_task)
     ]
     result = {
         "policy": policy.name,
         "split": args.split,
+        "observation_mode": args.observation_mode,
         "episodes": len(rollouts),
         "completion_rate": sum(item.completed for item in rollouts) / len(rollouts),
         "mean_episode_return": sum(item.total_reward for item in rollouts) / len(rollouts),

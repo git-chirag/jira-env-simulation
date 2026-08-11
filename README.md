@@ -14,6 +14,10 @@ tags:
 
 Jira Env Simulation is an OpenEnv-compatible environment for evaluating AI agents on a real operational workflow: triaging, assigning, and resolving Jira-style tickets under priority pressure, SLA expectations, and dependency constraints.
 
+New to the repository? Begin with **[START_HERE.md](START_HERE.md)** for the
+recommended document order, code-reading path, Colab command map, current versus
+legacy files, and continuation steps.
+
 ## Current Experiment Status
 
 The environment, data pipeline, QLoRA SFT, GRPO trainer, Hugging Face publishing,
@@ -370,6 +374,9 @@ Run a held-out baseline evaluation without an API server:
 python evaluate.py --policy rule --split test --episodes-per-task 20
 python evaluate.py --policy random --split test --episodes-per-task 20
 ```
+
+Neutral observations are the default; pass `--observation-mode guided` only to
+reproduce the historical hint-bearing baseline.
 
 The reported metrics are completion rate, mean episode return, invalid-action
 rate, and mean steps. The same rollout records can later feed SFT and GRPO.

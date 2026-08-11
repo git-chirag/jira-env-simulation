@@ -1,5 +1,8 @@
 # JiraRL Project Handoff
 
+For the recommended reading order and exact Colab-to-source mapping, begin with
+[`START_HERE.md`](../START_HERE.md).
+
 ## Executive status
 
 JiraRL is a working, OpenEnv-compatible Jira workflow environment plus a
