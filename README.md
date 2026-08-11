@@ -28,6 +28,8 @@ progress reward, collapse audits, and go/no-go gates. Read
 [the complete handoff](docs/PROJECT_HANDOFF.md),
 [tomorrow's recovery checklist](docs/TOMORROW_CHECKLIST.md), and
 [interview preparation](docs/INTERVIEW_PREP.md) before running another model.
+The complete recovery workflow is also available as an executable
+[Google Colab notebook](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/recovery_v2_colab.ipynb).
 
 ## Why This Environment Exists
 
