@@ -95,7 +95,7 @@ def aggregate_rollouts(rollouts: Iterable[EpisodeRollout]) -> dict[str, Any]:
 class QuantizedSFTPolicy:
     """Deterministic Qwen-plus-LoRA policy implementing the shared Policy API."""
 
-    def __init__(self, config: dict[str, Any], token: str) -> None:
+    def __init__(self, config: dict[str, Any], token: str | None) -> None:
         import torch
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -108,21 +108,34 @@ class QuantizedSFTPolicy:
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
 
-        quantization = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.float16,
-        )
+        # The adapters were trained on 4-bit weights and change their answers on
+        # full-precision ones, so every device must start from the same NF4 model.
+        device = config.get("device", "cuda")
+        dtype = torch.float16 if device == "cuda" else torch.float32
         base = AutoModelForCausalLM.from_pretrained(
             config["base_model"],
             token=token,
-            quantization_config=quantization,
-            device_map="auto",
-            dtype=torch.float16,
+            quantization_config=BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_compute_dtype=dtype,
+            ),
+            device_map="auto" if device == "cuda" else {"": "cpu"},
+            dtype=dtype,
         )
-        self._model = PeftModel.from_pretrained(base, config["adapter_repo"], token=token)
+        if device != "cuda":
+            # Unpack the rounded weights: same values as 4-bit, but ordinary
+            # layers that run faster on CPU and can move to Apple's GPU.
+            base = base.dequantize().to(device=device, dtype=dtype)
+        # A null adapter evaluates the untouched base model with the same loader.
+        self._model = (
+            PeftModel.from_pretrained(base, config["adapter_repo"], token=token)
+            if config["adapter_repo"]
+            else base
+        )
         self._model.eval()
+        self._last_decision: tuple[str, PolicyDecision] | None = None
 
     def decide(
         self, observation: str, history: Sequence[dict[str, Any]]
@@ -130,6 +143,13 @@ class QuantizedSFTPolicy:
         """Generate one unassisted action from the current environment state."""
 
         del history  # SFT examples contain current state rather than trajectory history.
+        # Rejected output leaves the state, and so the prompt, unchanged. Decoding
+        # is greedy, so generating again would only repeat the same answer.
+        if self._last_decision is None or self._last_decision[0] != observation:
+            self._last_decision = (observation, self._generate_decision(observation))
+        return self._last_decision[1]
+
+    def _generate_decision(self, observation: str) -> PolicyDecision:
         prompt = self._tokenizer.apply_chat_template(
             [
                 {"role": "system", "content": SYSTEM_PROMPT},

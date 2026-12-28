@@ -31,8 +31,11 @@ canary exactly matched neutral-v2 SFT, but all 20 candidate groups had zero
 reward variance and all 20 optimizer steps had zero gradients. The current
 benchmark is saturated, so a longer GRPO run is intentionally blocked.
 
-The project is ongoing through out-of-distribution evaluation and failure-state
-learning. Read
+The original test split repeats queue states seen in training, so these scores
+do not show generalization. An [out-of-distribution suite](reports/ood_v1/README.md)
+now exists. In a first sample, neutral-v2 SFT completed 20 of 70 of its episodes.
+
+The project is ongoing through failure-state learning. Read
 [the complete handoff](docs/PROJECT_HANDOFF.md),
 [the continuation roadmap](docs/TOMORROW_CHECKLIST.md), and
 [interview preparation](docs/INTERVIEW_PREP.md) before running another model.

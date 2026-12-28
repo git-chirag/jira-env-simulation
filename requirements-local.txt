@@ -1,0 +1,7 @@
+# Local model evaluation on an Apple Silicon Mac (macOS 14+) or CPU. Training still uses
+# requirements-training.txt on a CUDA GPU.
+-r requirements.txt
+torch
+transformers>=4.56.1,<5
+peft>=0.17.0,<1
+bitsandbytes>=0.51.0,<1

@@ -70,7 +70,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
 
         # Generate a private scenario copy so parallel episodes never share
         # mutable ticket or dependency state.
-        self._task_def, self._seed = build_task_scenario(self._task_id, seed)
+        self._task_def, self._seed = self._build_scenario(self._task_id, seed)
         self._step_idx = 0
         self._done = False
         self._rewards = []
@@ -178,6 +178,11 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             comments=list(ticket_data.get("comments", [])),
             created_step=ticket_data.get("created_step", 0),
         )
+
+    def _build_scenario(self, task_id: str, seed: Optional[int]) -> tuple[dict[str, Any], int]:
+        """Scenario source; evaluation suites override this without new rules."""
+
+        return build_task_scenario(task_id, seed)
 
     def _get_ticket(self, ticket_id: int) -> Optional[Ticket]:
         for ticket in self._tickets:
