@@ -4,7 +4,7 @@ Scripted baselines need no GPU or token:
 
     python -m training.evaluate_ood_rollouts --policies scripted
 
-Base and SFT models, on the same episodes (GPU runtime):
+Base and SFT models, on the same episodes (CUDA, Apple Silicon, or CPU):
 
     python -m training.evaluate_ood_rollouts --policies all
 
@@ -364,8 +364,13 @@ def run(config: dict[str, Any], output_dir: Path, which: str, device: str) -> di
 
         from training.evaluate_sft_rollouts import QuantizedSFTPolicy
 
-        if device == "cuda" and not torch.cuda.is_available():
-            raise SystemExit("No CUDA GPU found. Use a GPU runtime, or pass --device cpu (slow).")
+        if device == "auto":
+            device = (
+                "cuda" if torch.cuda.is_available()
+                else "mps" if torch.backends.mps.is_available()
+                else "cpu"
+            )
+        print(f"Running models on {device}", flush=True)
         for model in config["models"]:
             settings = {
                 **{key: config[key] for key in ("base_model", "max_input_length", "max_new_tokens")},
@@ -401,7 +406,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/ood"))
     parser.add_argument("--episodes-per-family", type=int, help="Override for a quick smoke run")
     parser.add_argument("--split", choices=("ood_dev", "ood_test"), help="Use ood_dev while debugging")
-    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    parser.add_argument("--device", choices=("auto", "cuda", "mps", "cpu"), default="auto")
     args = parser.parse_args()
     config = load_config(args.config)
     if args.split:
