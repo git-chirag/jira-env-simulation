@@ -52,6 +52,14 @@ REQUIRED_CONFIG_KEYS = {
     "warmup_steps",
     "seed",
 }
+FAILURE_STATE_CONFIG_KEYS = {
+    "states_path",
+    "min_reward_variation_rate",
+    "min_training_states",
+    "variation_check_groups",
+    "zero_variance_patience",
+}
+REWARD_MODES = {"dense_environment", "balanced_progress", "priority_progress"}
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -75,8 +83,17 @@ def load_config(path: Path) -> dict[str, Any]:
     config.setdefault("reward_mode", "dense_environment")
     config.setdefault("repetition_penalty", 1.0)
     config.setdefault("quality_gate_max_zero_reward_std_rate", 1.0)
-    if config["reward_mode"] not in {"dense_environment", "balanced_progress"}:
-        raise ValueError("reward_mode must be dense_environment or balanced_progress")
+    if config["reward_mode"] not in REWARD_MODES:
+        raise ValueError(f"reward_mode must be one of {', '.join(sorted(REWARD_MODES))}")
+    config.setdefault("state_source", "expert_path")
+    if config["state_source"] not in {"expert_path", "failure_states"}:
+        raise ValueError("state_source must be expert_path or failure_states")
+    if config["state_source"] == "failure_states":
+        missing = FAILURE_STATE_CONFIG_KEYS - set(config)
+        if missing:
+            raise ValueError(f"Failure-state config is missing: {', '.join(sorted(missing))}")
+        if not 0.3 <= float(config["min_reward_variation_rate"]) <= 1.0:
+            raise ValueError("min_reward_variation_rate must be between 0.3 and 1.0")
     return config
 
 
@@ -173,8 +190,13 @@ def reconstruct_environment(
     seed: int,
     state_step: int,
     observation_mode: str = "neutral",
+    prefix_actions: str | Sequence[dict[str, Any]] | None = None,
 ) -> JiraTaskEnvironment:
-    """Rebuild exactly the state associated with one GRPO prompt."""
+    """Rebuild exactly the state associated with one GRPO prompt.
+
+    States off the expert's path carry the actions that led to them (a JSON
+    string inside datasets). Without a prefix, the expert is replayed.
+    """
 
     env = JiraTaskEnvironment()
     observation = env.reset(
@@ -182,6 +204,16 @@ def reconstruct_environment(
         seed=int(seed),
         observation_mode=observation_mode,
     )
+    if prefix_actions is not None:
+        if isinstance(prefix_actions, str):
+            prefix_actions = json.loads(prefix_actions)
+        if len(prefix_actions) != int(state_step):
+            raise ValueError("state_step must equal the number of prefix actions")
+        for action in prefix_actions:
+            if env.state.done:
+                raise ValueError("prefix_actions extend beyond the episode")
+            env.step(JiraTaskAction(**action))
+        return env
     for _ in range(int(state_step)):
         if env.state.done:
             raise ValueError("state_step extends beyond the reconstructed episode")
@@ -194,20 +226,24 @@ def jira_environment_reward(
     task_id: Sequence[str],
     seed: Sequence[int],
     state_step: Sequence[int],
+    prefix_actions: Sequence[str] | None = None,
     **_: Any,
 ) -> list[float]:
     """Score each sampled action through the authoritative transition engine."""
 
     rewards: list[float] = []
-    for completion, task, scenario_seed, step in zip(
-        completions, task_id, seed, state_step, strict=True
+    prefixes = prefix_actions if prefix_actions is not None else [None] * len(completions)
+    for completion, task, scenario_seed, step, prefix in zip(
+        completions, task_id, seed, state_step, prefixes, strict=True
     ):
         action = normalize_action(_completion_text(completion))
         if action is None:
             rewards.append(0.01)
             continue
         try:
-            env = reconstruct_environment(task, int(scenario_seed), int(step))
+            env = reconstruct_environment(
+                task, int(scenario_seed), int(step), prefix_actions=prefix
+            )
             result = env.step(JiraTaskAction(**action))
             rewards.append(float(result.reward or 0.01))
         except (TypeError, ValueError):
@@ -229,6 +265,7 @@ def balanced_progress_reward(
     task_id: Sequence[str],
     seed: Sequence[int],
     state_step: Sequence[int],
+    prefix_actions: Sequence[str] | None = None,
     **_: Any,
 ) -> list[float]:
     """Reward state-dependent workflow progress without favoring one stage.
@@ -240,15 +277,18 @@ def balanced_progress_reward(
 
     productive_effects = {"ticket_assigned", "work_started", "ticket_resolved"}
     rewards: list[float] = []
-    for completion, task, scenario_seed, step in zip(
-        completions, task_id, seed, state_step, strict=True
+    prefixes = prefix_actions if prefix_actions is not None else [None] * len(completions)
+    for completion, task, scenario_seed, step, prefix in zip(
+        completions, task_id, seed, state_step, prefixes, strict=True
     ):
         action = normalize_action(_completion_text(completion))
         if action is None:
             rewards.append(0.0)
             continue
         try:
-            env = reconstruct_environment(task, int(scenario_seed), int(step))
+            env = reconstruct_environment(
+                task, int(scenario_seed), int(step), prefix_actions=prefix
+            )
             result = env.step(JiraTaskAction(**action))
         except (TypeError, ValueError):
             rewards.append(0.0)
@@ -261,6 +301,111 @@ def balanced_progress_reward(
         else:
             rewards.append(0.5)
     return rewards
+
+
+def score_priority_progress(env: JiraTaskEnvironment, action: dict[str, Any] | None) -> float:
+    """Score one action in ``env`` (which it advances) by visible workflow rules.
+
+    1.0: moves a ticket forward and no more urgent ready ticket was passed over.
+    0.5: moves a ticket forward, but out of priority order or while it is blocked.
+    0.0: anything else.
+
+    ``balanced_progress`` instead gives 0.5 whenever the target differs from the
+    environment's focus ticket, which is the lowest ID among equal priorities.
+    The prompt never states that tie-break, so on tied queues it creates reward
+    variation that does not reflect a mistake.
+    """
+
+    if action is None:
+        return 0.0
+    target = env._get_ticket(action["ticket_id"])
+    out_of_order = env._is_blocked(target) or env._has_higher_priority_ready_ticket(target)
+    try:
+        result = env.step(JiraTaskAction(**action))
+    except (TypeError, ValueError):
+        return 0.0
+    effect = (result.metadata or {}).get("action_effect")
+    if effect not in {"ticket_assigned", "work_started", "ticket_resolved"}:
+        return 0.0
+    return 0.5 if out_of_order else 1.0
+
+
+def priority_progress_reward(
+    completions: Sequence[Any],
+    task_id: Sequence[str],
+    seed: Sequence[int],
+    state_step: Sequence[int],
+    prefix_actions: Sequence[str] | None = None,
+    **_: Any,
+) -> list[float]:
+    """Apply ``score_priority_progress`` to each sampled completion."""
+
+    prefixes = prefix_actions if prefix_actions is not None else [None] * len(completions)
+    return [
+        score_priority_progress(
+            reconstruct_environment(task, int(scenario_seed), int(step), prefix_actions=prefix),
+            normalize_action(_completion_text(completion)),
+        )
+        for completion, task, scenario_seed, step, prefix in zip(
+            completions, task_id, seed, state_step, prefixes, strict=True
+        )
+    ]
+
+
+class GroupRecorder:
+    """Wrap a reward function to log every candidate group and its variation."""
+
+    def __init__(self, reward_func, num_generations: int, log_path: Path | None = None) -> None:
+        self.__name__ = reward_func.__name__
+        self._reward_func = reward_func
+        self._num_generations = num_generations
+        self._log_path = log_path
+        self.groups = 0
+        self.varied_groups = 0
+        self.consecutive_zero_variance = 0
+
+    def __call__(self, completions: Sequence[Any], **kwargs: Any) -> list[float]:
+        rewards = self._reward_func(completions, **kwargs)
+        lines = []
+        for start in range(0, len(rewards), self._num_generations):
+            stop = start + self._num_generations
+            group = rewards[start:stop]
+            varied = max(group) != min(group)
+            self.groups += 1
+            self.varied_groups += varied
+            self.consecutive_zero_variance = 0 if varied else self.consecutive_zero_variance + 1
+            lines.append(
+                json.dumps(
+                    {
+                        "group": self.groups,
+                        "task_id": kwargs["task_id"][start],
+                        "seed": int(kwargs["seed"][start]),
+                        "state_step": int(kwargs["state_step"][start]),
+                        "rewards": group,
+                        "completions": [_completion_text(c) for c in completions[start:stop]],
+                    }
+                )
+            )
+        if self._log_path is not None:
+            self._log_path.parent.mkdir(parents=True, exist_ok=True)
+            with self._log_path.open("a", encoding="utf-8") as output:
+                output.write("\n".join(lines) + "\n")
+        return rewards
+
+
+def _zero_variance_stop_callback(recorder: GroupRecorder, patience: int):
+    """Stop training once ``patience`` groups in a row had identical rewards."""
+
+    from transformers import TrainerCallback
+
+    class StopOnZeroVariance(TrainerCallback):
+        def on_step_end(self, args, state, control, **kwargs):
+            if recorder.consecutive_zero_variance >= patience:
+                print(f"Stopping: {recorder.consecutive_zero_variance} groups without variation")
+                control.should_training_stop = True
+            return control
+
+    return StopOnZeroVariance()
 
 
 def _trainable_parameter_dtypes(model, torch_module) -> dict[str, int]:
@@ -330,8 +475,14 @@ def run_training(
     *,
     push_to_hub: bool = True,
     resume_from_hub: bool = False,
+    allow_cpu: bool = False,
 ) -> dict[str, Any]:
-    """Train the existing SFT adapter with online grouped environment rewards."""
+    """Train the existing SFT adapter with online grouped environment rewards.
+
+    With ``state_source: failure_states`` the starting policy is first sampled
+    on the training states, and training is refused unless enough groups show
+    reward variation.
+    """
 
     import torch
     from datasets import Dataset
@@ -344,11 +495,13 @@ def run_training(
     from trl import GRPOConfig, GRPOTrainer
 
     token = os.getenv("HF_TOKEN")
-    if not token:
+    if not token and (push_to_hub or resume_from_hub):
         raise RuntimeError("HF_TOKEN is missing. Add it through Colab Secrets.")
-    if not torch.cuda.is_available():
+    use_cuda = torch.cuda.is_available()
+    if not use_cuda and not allow_cpu:
         raise RuntimeError("A CUDA GPU is required. Select a GPU Colab runtime.")
-    login(token=token, add_to_git_credential=False)
+    if token:
+        login(token=token, add_to_git_credential=False)
     if push_to_hub:
         HfApi(token=token).create_repo(
             repo_id=config["output_repo"],
@@ -357,11 +510,17 @@ def run_training(
             exist_ok=True,
         )
 
-    rows = build_prompt_rows(
-        config["train_split"],
-        int(config["train_episodes_per_task"]),
-        config["observation_mode"],
-    )
+    failure_states = config["state_source"] == "failure_states"
+    if failure_states:
+        from training.failure_states import load_training_states
+
+        rows = load_training_states(Path(config["states_path"]), config)
+    else:
+        rows = build_prompt_rows(
+            config["train_split"],
+            int(config["train_episodes_per_task"]),
+            config["observation_mode"],
+        )
     tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -373,7 +532,7 @@ def run_training(
         print(f"Filtered {len(rows) - len(filtered_rows)} overlong GRPO prompts")
     dataset = Dataset.from_list(filtered_rows)
 
-    quantization = BitsAndBytesConfig(
+    quantization = None if not use_cuda else BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
         bnb_4bit_use_double_quant=True,
@@ -383,11 +542,12 @@ def run_training(
         config["base_model"],
         token=token,
         quantization_config=quantization,
-        device_map="auto",
-        dtype=torch.float16,
+        device_map="auto" if use_cuda else None,
+        dtype=torch.float16 if use_cuda else torch.float32,
     )
     base.config.use_cache = False
-    base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True)
+    if use_cuda:
+        base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True)
     model = PeftModel.from_pretrained(
         base,
         config["sft_adapter_repo"],
@@ -396,6 +556,26 @@ def run_training(
     )
     _ensure_trl_model_compatibility(model)
     print(f"GRPO prompt states: {len(filtered_rows)}")
+
+    variation_check: dict[str, Any] | None = None
+    if failure_states:
+        from training.failure_states import TextSampler, check_reward_variation
+
+        variation_check = check_reward_variation(
+            filtered_rows, TextSampler(model, tokenizer, config), config
+        )
+        print(json.dumps({"reward_variation_check": variation_check}, indent=2))
+        output_dir = Path(config["output_dir"])
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "reward_variation_check.json").write_text(
+            json.dumps(variation_check, indent=2), encoding="utf-8"
+        )
+        if not variation_check["passed"]:
+            print("REWARD VARIATION CHECK FAILED: training was not started.")
+            return {
+                "variation_check": variation_check,
+                "quality_gate": {"passed": False, "stage": "reward_variation_check"},
+            }
 
     args = GRPOConfig(
         output_dir=config["output_dir"],
@@ -411,7 +591,7 @@ def run_training(
         beta=float(config["beta"]),
         reward_weights=(
             [1.0]
-            if config["reward_mode"] == "balanced_progress"
+            if config["reward_mode"] != "dense_environment"
             else [
                 float(config["environment_reward_weight"]),
                 float(config["schema_reward_weight"]),
@@ -419,9 +599,10 @@ def run_training(
         ),
         loss_type="dr_grpo",
         scale_rewards="none",
-        gradient_checkpointing=True,
+        gradient_checkpointing=use_cuda,
         gradient_checkpointing_kwargs={"use_reentrant": False},
-        optim="paged_adamw_8bit",
+        optim="paged_adamw_8bit" if use_cuda else "adamw_torch",
+        use_cpu=not use_cuda,
         # The base remains 4-bit/FP16, but disabling Trainer AMP avoids an
         # unsupported GradScaler path when PEFT produces BF16 adapter grads.
         fp16=False,
@@ -443,17 +624,30 @@ def run_training(
         hub_strategy="checkpoint",
         hub_always_push=True,
     )
-    reward_funcs = (
-        [balanced_progress_reward]
-        if config["reward_mode"] == "balanced_progress"
-        else [jira_environment_reward, schema_reward]
-    )
+    recorder: GroupRecorder | None = None
+    callbacks = []
+    if config["reward_mode"] == "dense_environment":
+        reward_funcs = [jira_environment_reward, schema_reward]
+    else:
+        recorder = GroupRecorder(
+            priority_progress_reward
+            if config["reward_mode"] == "priority_progress"
+            else balanced_progress_reward,
+            int(config["num_generations"]),
+            Path(config["output_dir"]) / "candidate_groups.jsonl",
+        )
+        reward_funcs = [recorder]
+        if failure_states:
+            callbacks.append(
+                _zero_variance_stop_callback(recorder, int(config["zero_variance_patience"]))
+            )
     trainer = GRPOTrainer(
         model=model,
         reward_funcs=reward_funcs,
         args=args,
         train_dataset=dataset,
         processing_class=tokenizer,
+        callbacks=callbacks,
     )
     # Trainer construction can alter trainable PEFT parameters, so enforce the
     # safe dtype afterwards, before the optimizer is created by train().
@@ -505,6 +699,13 @@ def run_training(
         },
         "train_metrics": train_metrics,
         "training_signal": training_signal,
+        "state_source": config["state_source"],
+        "variation_check": variation_check,
+        "group_variation_rate": (
+            round(recorder.varied_groups / recorder.groups, 6)
+            if recorder is not None and recorder.groups
+            else None
+        ),
         "quality_gate": quality_gate,
         "resumed_from": resume_checkpoint,
     }
@@ -532,11 +733,17 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("training/grpo_config.json"))
     parser.add_argument("--max-steps", type=int, help="Override steps for a smoke test")
     parser.add_argument("--output-dir", type=Path, help="Override local output directory")
+    parser.add_argument("--states-path", type=Path, help="Override collected states file")
     parser.add_argument("--no-push", action="store_true", help="Keep a smoke test local")
     parser.add_argument(
         "--resume-from-hub",
         action="store_true",
         help="Restore the Hub last-checkpoint after a Colab restart",
+    )
+    parser.add_argument(
+        "--allow-cpu",
+        action="store_true",
+        help="Run unquantized on CPU; slow, for small local checks",
     )
     args = parser.parse_args()
     config = load_config(args.config)
@@ -546,10 +753,13 @@ def main() -> None:
         config["max_steps"] = args.max_steps
     if args.output_dir is not None:
         config["output_dir"] = str(args.output_dir)
+    if args.states_path is not None:
+        config["states_path"] = str(args.states_path)
     summary = run_training(
         config,
         push_to_hub=not args.no_push,
         resume_from_hub=args.resume_from_hub,
+        allow_cpu=args.allow_cpu,
     )
     if not summary["quality_gate"]["passed"]:
         raise SystemExit(2)
