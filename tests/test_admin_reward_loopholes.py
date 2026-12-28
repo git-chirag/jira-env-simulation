@@ -1,4 +1,4 @@
-"""Regression tests: changing ticket priority must never raise episode return."""
+"""Regression tests: comments and priority changes must never raise episode return."""
 
 import unittest
 
@@ -56,6 +56,31 @@ def run_episode(task_id: str, seed: int, new_priority: str | None = None, before
         actions.append(action)
         total += observation.reward
     return total, actions, env._all_resolved()
+
+
+def run_with_comments(task_id: str, seed: int, only_before_last_step: bool):
+    """Run the expert, spending every spare step on low-value comments."""
+
+    env = JiraTaskEnvironment()
+    observation = env.reset(task_id=task_id, seed=seed, observation_mode="neutral")
+    expert = RuleBasedPolicy()
+    budget = len(TASKS[task_id]["steps"])
+    comments = 0
+    total = 0.0
+    while not env.state.done:
+        action = expert.decide(observation.text, []).action
+        work_left = remaining_work(env)
+        has_slack = budget - env.state.step > work_left
+        if has_slack and (work_left == 1 or not only_before_last_step):
+            action = {
+                "action": "add_comment",
+                "ticket_id": action["ticket_id"],
+                "comment": "Still working on this.",
+            }
+            comments += 1
+        observation = env.step(JiraTaskAction(**action))
+        total += observation.reward
+    return total, comments, env._all_resolved()
 
 
 def replay(task_id: str, seed: int, actions: list[dict]) -> float:
@@ -123,7 +148,31 @@ class PriorityRewardLoopholeTests(unittest.TestCase):
         )
 
         self.assertGreater(changed.reward, 0)
-        self.assertEqual(assigned.metadata["priority_change_clawback"], changed.reward)
+        self.assertEqual(assigned.metadata["admin_action_clawback"], changed.reward)
+
+    def test_comment_padding_does_not_beat_expert(self) -> None:
+        for only_before_last_step in (True, False):
+            for case in self.cases:
+                with self.subTest(case=case, only_before_last_step=only_before_last_step):
+                    expert_total, _, _ = run_episode(*case)
+                    total, comments, completed = run_with_comments(*case, only_before_last_step)
+                    self.assertGreater(comments, 0)
+                    self.assertTrue(completed)
+                    self.assertLessEqual(total, expert_total + 1e-9)
+
+    def test_comment_reward_is_clawed_back(self) -> None:
+        env = JiraTaskEnvironment()
+        env.reset(task_id="easy", seed=2000)
+        ticket = next(t for t in env._tickets if t.status == "open")
+        commented = env.step(
+            JiraTaskAction(action="add_comment", ticket_id=ticket.id, comment="Noted.")
+        )
+        assigned = env.step(
+            JiraTaskAction(action="assign_ticket", ticket_id=ticket.id, assignee="agent")
+        )
+
+        self.assertGreater(commented.reward, 0)
+        self.assertEqual(assigned.metadata["admin_action_clawback"], commented.reward)
 
 
 if __name__ == "__main__":

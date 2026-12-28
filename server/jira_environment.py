@@ -59,7 +59,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._action_history: List[str] = []
         self._commented_ticket_ids: set[int] = set()
         self._reprioritized_ticket_ids: set[int] = set()
-        self._priority_change_credit: float = 0.0
+        self._admin_credit: float = 0.0
         self._task_def: Any = None
         self._tickets: List[Ticket] = []
         self._dependencies: dict[int, list[int]] = {}
@@ -84,7 +84,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._action_history = []
         self._commented_ticket_ids = set()
         self._reprioritized_ticket_ids = set()
-        self._priority_change_credit = 0.0
+        self._admin_credit = 0.0
         self._dependencies = {ticket_id: deps[:] for ticket_id, deps in self._task_def.get("dependencies", {}).items()}
         self._tickets = [self._ticket_from_dict(ticket_data) for ticket_data in self._task_def.get("initial_tickets", [])]
         return JiraTaskObservation(
@@ -136,7 +136,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._finalize_transition_context(normalized_action, context)
         reward = grade_action(self._task_id, normalized_action, context)
         reward = max(0.01, min(reward, 0.99))
-        reward, priority_change_clawback = self._settle_priority_change_credit(normalized_action, reward)
+        reward, admin_action_clawback = self._settle_admin_credit(normalized_action, reward)
         self._rewards.append(reward)
         self._action_history.append(action_signature)
         self._done = self._all_resolved() or self._step_idx >= len(self._task_def["steps"])
@@ -154,7 +154,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "blocked": context["blocked"],
             "action_effect": self._describe_action_effect(normalized_action, context),
             "reward_reason": self._describe_reward_reason(normalized_action, context),
-            "priority_change_clawback": priority_change_clawback,
+            "admin_action_clawback": admin_action_clawback,
         }
 
         return JiraTaskObservation(
@@ -177,19 +177,19 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             done=self._done
         )
 
-    def _settle_priority_change_credit(self, action: str, reward: float) -> tuple[float, float]:
-        """Make priority changes return-neutral and report the amount clawed back.
+    def _settle_admin_credit(self, action: str, reward: float) -> tuple[float, float]:
+        """Make administrative actions return-neutral and report the clawback.
 
-        Every step must pay at least 0.01, so a priority change always earns
-        something. Later steps repay that credit; otherwise an agent could raise
-        its return just by inserting priority changes into a finished plan.
+        Every step must pay at least 0.01, so a comment or priority change always
+        earns something. Later steps repay that credit; otherwise an agent could
+        raise its return just by inserting such actions into a finished plan.
         """
 
-        if action == "change_priority":
-            self._priority_change_credit = round(self._priority_change_credit + reward, 3)
+        if action in {"change_priority", "add_comment"}:
+            self._admin_credit = round(self._admin_credit + reward, 3)
             return reward, 0.0
-        clawback = round(min(self._priority_change_credit, reward - 0.01), 3)
-        self._priority_change_credit = round(self._priority_change_credit - clawback, 3)
+        clawback = round(min(self._admin_credit, reward - 0.01), 3)
+        self._admin_credit = round(self._admin_credit - clawback, 3)
         return round(reward - clawback, 3), clawback
 
     @staticmethod
