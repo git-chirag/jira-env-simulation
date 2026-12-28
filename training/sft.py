@@ -68,7 +68,38 @@ def _to_prompt_completion(
     return {"prompt": messages[:2], "completion": messages[2:]}
 
 
-def run_training(config: dict[str, Any]) -> None:
+def dataset_files(config: dict[str, Any]) -> dict[str, str] | None:
+    """Local split files when the config names a folder, otherwise use the Hub."""
+
+    if not config.get("dataset_dir"):
+        return None
+    folder = Path(config["dataset_dir"])
+    files = {split: folder / f"{split}.jsonl" for split in ("train", "validation", "test")}
+    missing = [str(path) for path in files.values() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(f"Generate the dataset first; missing {', '.join(missing)}")
+    return {split: str(path) for split, path in files.items()}
+
+
+def _remote_resume_checkpoint(config: dict[str, Any], token: str) -> str | None:
+    """Download the newest full checkpoint, including optimizer state, if any."""
+
+    from huggingface_hub import HfApi, snapshot_download
+
+    files = HfApi(token=token).list_repo_files(config["output_repo"], repo_type="model")
+    if "last-checkpoint/trainer_state.json" not in files:
+        return None
+    snapshot_download(
+        repo_id=config["output_repo"],
+        repo_type="model",
+        allow_patterns=["last-checkpoint/*"],
+        local_dir=config["output_dir"],
+        token=token,
+    )
+    return str(Path(config["output_dir"]) / "last-checkpoint")
+
+
+def run_training(config: dict[str, Any], resume_from_hub: bool = False) -> None:
     """Load data/model, train LoRA parameters, evaluate, and push the adapter."""
     import torch
     from datasets import load_dataset
@@ -88,7 +119,12 @@ def run_training(config: dict[str, Any]) -> None:
         repo_id=config["output_repo"], repo_type="model", private=False, exist_ok=True
     )
 
-    dataset = load_dataset(config["dataset_repo"], token=token)
+    local_files = dataset_files(config)
+    dataset = (
+        load_dataset("json", data_files=local_files)
+        if local_files
+        else load_dataset(config["dataset_repo"], token=token)
+    )
     required_splits = {"train", "validation", "test"}
     if not required_splits.issubset(dataset):
         raise ValueError(f"Dataset is missing splits: {required_splits - set(dataset)}")
@@ -102,6 +138,11 @@ def run_training(config: dict[str, Any]) -> None:
         remove_columns=dataset["train"].column_names,
         desc="Converting trajectories to prompt/completion pairs",
     )
+    eval_dataset = prepared["validation"]
+    if config.get("max_eval_examples"):
+        # A fixed sample keeps frequent evaluation cheap on short sessions.
+        count = min(int(config["max_eval_examples"]), len(eval_dataset))
+        eval_dataset = eval_dataset.shuffle(seed=int(config["seed"])).select(range(count))
 
     # Use float16 consistently across Colab GPU types. Some Colab combinations
     # advertise BF16 support but fail when Accelerate asks PyTorch to unscale
@@ -176,7 +217,9 @@ def run_training(config: dict[str, Any]) -> None:
         dataset_num_proc=2,
         packing=False,
         hub_model_id=config["output_repo"],
-        hub_strategy="every_save",
+        # "checkpoint" also uploads optimizer state, which resuming needs.
+        hub_strategy=config.get("hub_strategy", "every_save"),
+        hub_always_push=bool(config.get("hub_always_push", False)),
         push_to_hub=True,
     )
 
@@ -184,7 +227,7 @@ def run_training(config: dict[str, Any]) -> None:
         model=model,
         args=training_args,
         train_dataset=prepared["train"],
-        eval_dataset=prepared["validation"],
+        eval_dataset=eval_dataset,
         processing_class=tokenizer,
         peft_config=peft_config,
     )
@@ -204,7 +247,9 @@ def run_training(config: dict[str, Any]) -> None:
         raise RuntimeError(f"Unexpected trainable parameter dtypes: {trainable_dtypes}")
     print(f"Trainable adapter dtypes: {trainable_dtypes}")
 
-    train_metrics = trainer.train().metrics
+    resume_checkpoint = _remote_resume_checkpoint(config, token) if resume_from_hub else None
+    print(f"Resuming from {resume_checkpoint}" if resume_checkpoint else "Starting from the base model")
+    train_metrics = trainer.train(resume_from_checkpoint=resume_checkpoint).metrics
     trainer.save_model(config["output_dir"])
     tokenizer.save_pretrained(config["output_dir"])
     trainer.log_metrics("train", train_metrics)
@@ -226,7 +271,7 @@ def run_training(config: dict[str, Any]) -> None:
         "dataset_repo": config["dataset_repo"],
         "output_repo": config["output_repo"],
         "train_examples": len(prepared["train"]),
-        "validation_examples": len(prepared["validation"]),
+        "validation_examples": len(eval_dataset),
         "test_examples_reserved": len(prepared["test"]),
         "require_neutral_observations": bool(
             config.get("require_neutral_observations", False)
@@ -251,8 +296,13 @@ def main() -> None:
     parser.add_argument(
         "--config", type=Path, default=Path("training/sft_config.json")
     )
+    parser.add_argument(
+        "--resume-from-hub",
+        action="store_true",
+        help="Continue from the Hub's last-checkpoint after a lost session; starts fresh if none",
+    )
     args = parser.parse_args()
-    run_training(load_config(args.config))
+    run_training(load_config(args.config), resume_from_hub=args.resume_from_hub)
 
 
 if __name__ == "__main__":

@@ -87,6 +87,9 @@ training again.
 
 ## Phase C — Collect failure and recovery data
 
+> Scripted recovery and varied journeys are built: see
+> [`reports/varied_v3/README.md`](../reports/varied_v3/README.md).
+
 If SFT fails OOD episodes, store for every failure:
 
 - observation and episode state
@@ -100,6 +103,8 @@ Create separate train/validation recovery splits. Never move OOD test failures
 into training; generate equivalent but seed-disjoint recovery scenarios.
 
 ## Phase D — Train SFT-v3 conditionally
+
+> Prepared in `training/sft_v3_config.json`, not run.
 
 Mix original neutral examples with recovery examples so the model does not
 forget the basic workflow. Compare SFT-v3 with neutral-v2 SFT on both the old

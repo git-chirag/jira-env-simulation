@@ -17,3 +17,4 @@ data/manifest.json
 data/statistics.json
 checkpoints/
 outputs/
+data/*/
