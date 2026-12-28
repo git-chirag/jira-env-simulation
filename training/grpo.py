@@ -488,7 +488,7 @@ def run_training(
     from datasets import Dataset
     from huggingface_hub import HfApi, login
     from peft import PeftModel, prepare_model_for_kbit_training
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from transformers import AutoTokenizer
     from transformers.trainer_utils import get_last_checkpoint
 
     _disable_unused_trl_integrations()
@@ -532,19 +532,9 @@ def run_training(
         print(f"Filtered {len(rows) - len(filtered_rows)} overlong GRPO prompts")
     dataset = Dataset.from_list(filtered_rows)
 
-    quantization = None if not use_cuda else BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_use_double_quant=True,
-        bnb_4bit_compute_dtype=torch.float16,
-    )
-    base = AutoModelForCausalLM.from_pretrained(
-        config["base_model"],
-        token=token,
-        quantization_config=quantization,
-        device_map="auto" if use_cuda else None,
-        dtype=torch.float16 if use_cuda else torch.float32,
-    )
+    from training.failure_states import load_base_model
+
+    base = load_base_model(config)
     base.config.use_cache = False
     if use_cuda:
         base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True)
@@ -743,7 +733,7 @@ def main() -> None:
     parser.add_argument(
         "--allow-cpu",
         action="store_true",
-        help="Run unquantized on CPU; slow, for small local checks",
+        help="Train on CPU; slow, for small local checks",
     )
     args = parser.parse_args()
     config = load_config(args.config)

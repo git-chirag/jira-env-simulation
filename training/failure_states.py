@@ -127,32 +127,61 @@ class TextSampler:
         )
 
 
+def load_base_model(config: dict[str, Any]):
+    """Load the base model with the 4-bit weights the SFT adapter was trained on.
+
+    Without CUDA the weights are rounded to 4-bit and expanded again. Loading
+    them unrounded changes the policy: it then disagrees with the published GPU
+    decisions on states it handled correctly.
+    """
+
+    import torch
+    from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+
+    token = os.getenv("HF_TOKEN") or None
+    use_cuda = torch.cuda.is_available()
+    dtype = torch.float16 if use_cuda else torch.bfloat16
+    quantized = AutoModelForCausalLM.from_pretrained(
+        config["base_model"],
+        token=token,
+        quantization_config=BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=dtype,
+        ),
+        device_map="auto" if use_cuda else {"": "cpu"},
+        dtype=dtype,
+    )
+    if use_cuda:
+        return quantized
+
+    from bitsandbytes.functional import dequantize_4bit
+
+    model = AutoModelForCausalLM.from_pretrained(config["base_model"], token=token, dtype=dtype)
+    replaced = 0
+    for name, module in quantized.named_modules():
+        if type(module).__name__ == "Linear4bit":
+            weight = dequantize_4bit(module.weight.data, module.weight.quant_state)
+            model.get_submodule(name).weight.data = weight.to(dtype)
+            replaced += 1
+    if not replaced:
+        raise RuntimeError("No 4-bit layers were found to convert")
+    return model
+
+
 def load_policy(config: dict[str, Any], adapter_repo: str) -> TextSampler:
-    """Load a LoRA policy for inference: 4-bit on CUDA, full precision on Mac or CPU."""
+    """Load a LoRA policy for inference on CUDA, Apple silicon, or CPU."""
 
     import torch
     from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from transformers import AutoTokenizer
 
     token = os.getenv("HF_TOKEN") or None
     tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    if torch.cuda.is_available():
-        options: dict[str, Any] = {
-            "quantization_config": BitsAndBytesConfig(
-                load_in_4bit=True,
-                bnb_4bit_quant_type="nf4",
-                bnb_4bit_use_double_quant=True,
-                bnb_4bit_compute_dtype=torch.float16,
-            ),
-            "device_map": "auto",
-            "dtype": torch.float16,
-        }
-    else:
-        options = {"dtype": torch.float32}
-    base = AutoModelForCausalLM.from_pretrained(config["base_model"], token=token, **options)
-    model = PeftModel.from_pretrained(base, adapter_repo, token=token)
+    model = PeftModel.from_pretrained(load_base_model(config), adapter_repo, token=token)
     if not torch.cuda.is_available() and torch.backends.mps.is_available():
         model.to("mps")
     model.eval()
