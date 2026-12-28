@@ -135,6 +135,7 @@ class QuantizedSFTPolicy:
             else base
         )
         self._model.eval()
+        self._last_decision: tuple[str, PolicyDecision] | None = None
 
     def decide(
         self, observation: str, history: Sequence[dict[str, Any]]
@@ -142,6 +143,13 @@ class QuantizedSFTPolicy:
         """Generate one unassisted action from the current environment state."""
 
         del history  # SFT examples contain current state rather than trajectory history.
+        # Rejected output leaves the state, and so the prompt, unchanged. Decoding
+        # is greedy, so generating again would only repeat the same answer.
+        if self._last_decision is None or self._last_decision[0] != observation:
+            self._last_decision = (observation, self._generate_decision(observation))
+        return self._last_decision[1]
+
+    def _generate_decision(self, observation: str) -> PolicyDecision:
         prompt = self._tokenizer.apply_chat_template(
             [
                 {"role": "system", "content": SYSTEM_PROMPT},

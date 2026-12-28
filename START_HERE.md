@@ -22,9 +22,8 @@ first understand what one environment action means and how state changes.
 
 ### I want to continue the research
 
-Read `docs/TOMORROW_CHECKLIST.md`. The next step is scoring
-the base and SFT models on the out-of-distribution suite described in
-`reports/ood_v1/README.md`, not a longer GRPO run.
+Read `docs/TOMORROW_CHECKLIST.md`. The next step is learning
+from the failures in `reports/ood_v1/README.md`, not a longer GRPO run.
 
 ## Architecture at a glance
 
@@ -300,9 +299,8 @@ Use this order when returning to the code after a break:
 
 ## What to work on next
 
-Do not start another long run. Run
-`notebooks/ood_evaluation_colab.ipynb` to evaluate base and neutral-v2 SFT
-without retraining, then
+Do not start another long run. Read
+the first results in `reports/ood_v1/README.md`, then
 collect seed-disjoint recovery examples only for real failure modes. A new GRPO
 canary is justified only if candidates receive different rewards and gradients
 are regularly non-zero.

@@ -62,8 +62,8 @@ Keep a permanent OOD test seed range that is never used for tuning.
 
 ## Phase B — Establish honest baselines
 
-> Scripted baselines are done. Base and neutral-v2 SFT still need a GPU run:
-> open `notebooks/ood_evaluation_colab.ipynb`. To add the GRPO-v2 canary, append
+> Scripted baselines are done, and base and neutral-v2 SFT are scored on 10 of 40
+> episodes per family. To add the GRPO-v2 canary, append
 > it to `models` in `training/ood_eval_config.json`.
 
 Run identical OOD episodes for:
@@ -143,5 +143,5 @@ Only then increase optimizer steps. Duration alone cannot fix zero gradients.
 - A larger model before OOD failures are understood
 - Production deployment or live Jira credentials
 
-The next concrete step is scoring the base and SFT models on the OOD suite, not
-another training job.
+The next concrete step is Phase C: new training scenarios for the failure types
+found by the OOD suite, generated from separate seeds.

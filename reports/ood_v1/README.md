@@ -5,9 +5,9 @@ wording, queue size, dependency shape, partial progress, competing urgent work,
 and recovery from a rejected action. The transition rules and rewards are the
 ordinary ones.
 
-**Base Qwen3-0.6B and neutral-v2 SFT have not been scored on it yet.** That run
-needs the model weights and, in practice, a GPU. There are no model numbers here
-until someone runs [`notebooks/ood_evaluation_colab.ipynb`](../../notebooks/ood_evaluation_colab.ipynb).
+**First result: neutral-v2 SFT completes 20 of 70 OOD episodes (95% interval 19%
+to 40%), against 10 of 10 familiar ones.** This is a sample of the first 10
+episodes per family, not the full 280.
 
 ## Why it was needed
 
@@ -64,7 +64,34 @@ Completed episodes with Wilson 95% intervals:
 - `random` picks valid actions at random.
 
 A perfect `rule_state` score means the suite is not hard for hand-written rules.
-Whether it is hard for the models is still unknown.
+It is hard for the models, as shown next.
+
+## Models, first 10 episodes per family
+
+| Group | Base Qwen3-0.6B | Neutral-v2 SFT | SFT 95% interval |
+| :--- | ---: | ---: | ---: |
+| in_distribution | 0/10 | 10/10 | 72% to 100% |
+| wording | 0/10 | 0/10 | 0% to 28% |
+| queue_size | 0/10 | 9/10 | 60% to 98% |
+| dependency_shape | 0/10 | 1/10 | 2% to 40% |
+| partial_state | 0/10 | 0/10 | 0% to 28% |
+| priority_conflict | 0/10 | 1/10 | 2% to 40% |
+| recovery | 0/10 | 9/10 | 60% to 98% |
+| combined | 0/10 | 0/10 | 0% to 28% |
+| **OOD overall** | **0/70** | **20/70** | **19% to 40%** |
+
+- SFT always writes valid actions. It fails by choosing moves the environment
+  rejects and repeating them: starting or resolving blocked or unowned tickets.
+- Every base output was rejected because it wrote the ticket ID as a string
+  (`"8815"`) instead of a number. Base therefore measures the output format here,
+  not whether it understands the queue.
+- With 10 episodes per family, individual family rates are rough.
+
+These ran on CPU with the 4-bit weights unpacked to float32. That setup
+reproduced 50 of 50 decisions from the published GPU run
+(`python -m training.check_model_loading --device cpu`). Loading the base model
+at full precision does not: the adapter then fails familiar episodes. Metrics are
+in [`models_10_per_family.json`](models_10_per_family.json).
 
 ## Before comparing returns
 
@@ -88,5 +115,5 @@ the evaluator refuses to mix saved episodes from different scoring code, and
 ```bash
 python -m training.ood_overlap --episodes-per-family 40
 python -m training.evaluate_ood_rollouts --policies scripted --output-dir outputs/ood
-python -m training.evaluate_ood_rollouts --policies all --output-dir outputs/ood-models  # GPU
+python -m training.evaluate_ood_rollouts --policies all --output-dir outputs/ood-models
 ```
