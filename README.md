@@ -467,6 +467,30 @@ The v2 result is classified as `matched_baseline`: it was safe but added no
 measurable benefit. Do not start a longer run until an OOD/failure-state canary
 shows regular reward variance, non-zero gradients, and validation improvement.
 
+### GRPO-v3: train on the SFT model's mistakes
+
+v2 trained only on the expert's own path, where SFT is always right. v3 collects
+states reached after a detour from that path, keeps the ones where sampled
+actions earn different rewards, and refuses to train below 30% of groups with
+variation. It has not been trained yet.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-training.txt
+
+# 1. Collect states. Runs on CUDA, Apple silicon, or CPU.
+python -m training.failure_states --episodes-per-task 50 --states-path outputs/grpo-v3-states/states.jsonl
+
+# 2. Check variation, then train. Needs a CUDA GPU; --allow-cpu works but is slow.
+python -m training.grpo --config training/grpo_v3_config.json --no-push \
+  --states-path outputs/grpo-v3-states/states.jsonl --output-dir outputs/grpo-v3
+
+# 3. Compare with SFT on validation seeds. Exits with code 2 unless it beats SFT.
+python -m training.evaluate_recovery --candidate outputs/grpo-v3 --output outputs/grpo-v3/validation.json
+```
+
+`notebooks/grpo_v3_colab.ipynb` runs the same steps at full size on a Colab GPU.
+
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2
 > canary is also complete; `docs/TOMORROW_CHECKLIST.md` describes the next OOD
