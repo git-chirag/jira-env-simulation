@@ -478,7 +478,7 @@ variation. It has not been trained yet.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-training.txt
 
-# 1. Collect states. Runs on CUDA, Apple silicon, or CPU.
+# 1. Collect states. Runs on CUDA or CPU; Apple silicon is supported but untested.
 python -m training.failure_states --episodes-per-task 50 --states-path outputs/grpo-v3-states/states.jsonl
 
 # 2. Check variation, then train. Needs a CUDA GPU; --allow-cpu works but is slow.
@@ -489,7 +489,18 @@ python -m training.grpo --config training/grpo_v3_config.json --no-push \
 python -m training.evaluate_recovery --candidate outputs/grpo-v3 --output outputs/grpo-v3/validation.json
 ```
 
-`notebooks/grpo_v3_colab.ipynb` runs the same steps at full size on a Colab GPU.
+To run at full size on a Colab GPU from a Mac or Linux terminal:
+
+```bash
+uv tool install google-colab-cli
+colab run --gpu T4 --keep --timeout 0 -s grpo-v3 training/colab_grpo_v3.py collect
+# colab exec takes no script arguments, so pass the stage on stdin
+(echo "import sys; sys.argv = ['colab_grpo_v3.py', 'train']"; cat training/colab_grpo_v3.py) | colab exec -s grpo-v3 --timeout 0
+colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip
+colab stop -s grpo-v3
+```
+
+`notebooks/grpo_v3_colab.ipynb` runs the same steps in the browser.
 
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2
