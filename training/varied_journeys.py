@@ -118,6 +118,7 @@ class VariedJiraEnvironment(JiraTaskEnvironment):
                 self._step_idx + 1,
                 len(scenario["steps"]),
                 scenario["description"],
+                scenario["layout"],
             )
         if self._show_results and self._last_result:
             text += f"\nLast command: {self._last_result}"
@@ -137,6 +138,36 @@ def _next_move(ticket: Ticket) -> str:
     if not ticket.assigned_to:
         return "assign_ticket"
     return "start_work" if ticket.status == "open" else "resolve_ticket"
+
+
+def situations(env: JiraTaskEnvironment) -> tuple[str, ...]:
+    """Name what makes the current decision hard, for coverage counts."""
+
+    focus = env._select_focus_ticket()
+    unresolved = [ticket for ticket in env._tickets if ticket.status != "resolved"]
+    blocked = [ticket for ticket in unresolved if env._is_blocked(ticket)]
+    rank = env.PRIORITY_RANK
+    urgent = [ticket for ticket in unresolved if ticket.priority == "high" and ticket not in blocked]
+    facts = {
+        "blocked_ticket_in_queue": bool(blocked),
+        "blocked_ticket_outranks_the_right_one": any(
+            rank[ticket.priority] < rank[focus.priority] for ticket in blocked
+        ),
+        "several_urgent_tickets_available": len(urgent) > 1,
+        "started_ticket_without_assignee_in_queue": any(
+            ticket.status == "in_progress" and not ticket.assigned_to for ticket in unresolved
+        ),
+        "right_move_is_to_assign_started_work": focus.status == "in_progress" and not focus.assigned_to,
+    }
+    return tuple(name for name, present in facts.items() if present)
+
+
+# Kept ahead of ordinary decisions, because plain sampling makes them scarce.
+SCARCE_SITUATIONS = {
+    "blocked_ticket_outranks_the_right_one",
+    "several_urgent_tickets_available",
+    "right_move_is_to_assign_started_work",
+}
 
 
 def propose_mistake(env: JiraTaskEnvironment, rng: random.Random) -> tuple[str, dict[str, Any]]:
@@ -189,6 +220,7 @@ class Decision:
     step: int
     reward: float = 0.0
     after_mistake: str | None = None
+    situations: tuple[str, ...] = ()
 
 
 @dataclass
@@ -244,6 +276,7 @@ def run_journey(
         decision = Decision(
             text, action, state_signature(env), env.state.step + 1,
             after_mistake=last_mistake[0] if last_mistake else None,
+            situations=situations(env),
         )
         observation = env.step(JiraTaskAction(**action))
         text, decision.reward = observation.text, float(observation.reward)
@@ -305,7 +338,7 @@ def reserved_suite_states() -> set[str]:
 def select_decisions(
     journey: Journey, excluded: set[str], limit: int
 ) -> tuple[list[Decision], int]:
-    """Drop excluded states, then keep a spread: the start, recoveries, the rest.
+    """Drop excluded states, then prefer the start, recoveries, and scarce cases.
 
     Consecutive decisions in a long queue are near copies, so a cap buys more
     distinct journeys for the same amount of training.
@@ -316,7 +349,11 @@ def select_decisions(
     rng = random.Random(f"select:{journey.seed}")
     order = sorted(
         allowed,
-        key=lambda item: (item is not journey.decisions[0], item.after_mistake is None, rng.random()),
+        key=lambda item: (
+            item is not journey.decisions[0],
+            item.after_mistake is None and not SCARCE_SITUATIONS & set(item.situations),
+            rng.random(),
+        ),
     )
     return sorted(order[:limit], key=lambda item: item.step), dropped
 
@@ -428,7 +465,7 @@ def generate(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-dir", type=Path, default=Path("data/varied-v3"))
-    parser.add_argument("--train-journeys", type=int, default=900)
+    parser.add_argument("--train-journeys", type=int, default=1200)
     parser.add_argument("--validation-journeys", type=int, default=120)
     parser.add_argument("--decisions-per-journey", type=int, default=6)
     args = parser.parse_args()

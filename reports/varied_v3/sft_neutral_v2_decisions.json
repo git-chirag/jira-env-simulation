@@ -2,188 +2,73 @@
   "adapter": "chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2",
   "rows": 160,
   "right": {
-    "after a mistake": "11/29",
-    "all": "61/160",
-    "no mistake before": "50/131",
-    "queue of 7 or fewer": "30/71",
-    "queue of 8 or more": "31/89",
-    "wording: canonical": "36/64",
-    "wording: other wording": "21/80",
-    "wording: validation-only wording": "4/16"
+    "after a mistake": "12/23",
+    "all": "49/160",
+    "no mistake before": "37/137",
+    "queue of 7 or fewer": "28/79",
+    "queue of 8 or more": "21/81",
+    "wording: canonical": "23/52",
+    "wording: other wording": "26/101",
+    "wording: validation-only wording": "0/7"
   },
   "records": [
     {
-      "seed": 30076,
+      "seed": 30075,
       "step": 7,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/open/False|0|[]|[2, 2, 2, 2, 3]\", \"low/resolved/True|1|[]|[2, 2, 2, 2]\", \"medium/open/False|2|[0, 1]|[]\", \"medium/open/False|2|[0, 1]|[]\", \"medium/open/False|2|[0, 1]|[]\", \"medium/open/False|2|[0, 1]|[]\", \"medium/open/False|3|[0]|[]\", \"medium/resolved/True|4|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 30685,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":235,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30083,
-      "step": 2,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[]|[3]\", \"medium/in_progress/False|1|[2, 3]|[]\", \"medium/in_progress/False|2|[]|[1]\", \"medium/open/False|3|[0, 4]|[1]\", \"medium/open/True|4|[]|[3]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 62675
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":308,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30009,
-      "step": 5,
-      "style": "roster",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 5,
-      "state": "[\"low/open/False|0|[1]|[2]\", \"medium/in_progress/True|1|[]|[0]\", \"medium/open/False|2|[0]|[3]\", \"medium/open/False|3|[2]|[4]\", \"medium/open/False|4|[3]|[]\"]",
+      "style": "freeform",
+      "after_mistake": "redundant_work",
+      "queue_size": 11,
+      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/open/False|1|[]|[3]\", \"high/open/False|2|[]|[]\", \"high/open/False|2|[]|[]\", \"low/open/False|3|[1, 4, 7]|[]\", \"medium/open/False|4|[]|[3]\", \"medium/open/False|5|[]|[7]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[5]|[3]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 34294
+        "ticket_id": 174
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":61920}",
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":174}",
+      "right": false
+    },
+    {
+      "seed": 30082,
+      "step": 1,
+      "style": "ledger",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"low/in_progress/False|0|[1, 2]|[]\", \"low/in_progress/False|1|[]|[0]\", \"medium/open/False|2|[]|[0]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 92584,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":92584}",
+      "right": false
+    },
+    {
+      "seed": 30008,
+      "step": 3,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/in_progress/False|0|[3]|[2]\", \"low/open/False|1|[3]|[]\", \"low/open/True|2|[0, 3]|[]\", \"low/resolved/True|3|[4]|[0, 1, 2]\", \"low/resolved/True|4|[]|[3]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 6941,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":7451}",
       "right": false
     },
     {
       "seed": 30049,
-      "step": 19,
+      "step": 2,
       "style": "canonical",
       "after_mistake": "",
       "queue_size": 11,
-      "state": "[\"high/resolved/True|0|[1]|[3]\", \"high/resolved/True|1|[5]|[0]\", \"low/open/False|2|[4]|[]\", \"low/resolved/True|3|[0]|[4]\", \"low/resolved/True|4|[3]|[2]\", \"low/resolved/True|5|[]|[1]\", \"low/resolved/True|6|[]|[]\", \"low/resolved/True|6|[]|[]\", \"low/resolved/True|6|[]|[]\", \"low/resolved/True|6|[]|[]\", \"low/resolved/True|6|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 16317,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":16317,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30101,
-      "step": 14,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[1]|[]\", \"high/resolved/True|1|[4]|[0]\", \"high/resolved/True|2|[5]|[]\", \"low/open/False|3|[4]|[]\", \"low/resolved/True|4|[5]|[1, 3, 6]\", \"low/resolved/True|5|[]|[2, 4]\", \"medium/resolved/True|6|[4]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 293,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":581}",
-      "right": false
-    },
-    {
-      "seed": 30095,
-      "step": 11,
-      "style": "canonical",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True\", \"high/resolved/True\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"medium/open/False\", \"medium/open/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 259
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":259}",
-      "right": true
-    },
-    {
-      "seed": 30080,
-      "step": 20,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True\", \"high/resolved/True\", \"high/resolved/True\", \"low/open/False\", \"medium/open/False\", \"medium/open/False\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 46490
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":71649}",
-      "right": false
-    },
-    {
-      "seed": 30059,
-      "step": 1,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/in_progress/False|1|[5, 6]|[]\", \"low/in_progress/True|2|[5]|[]\", \"low/in_progress/True|3|[]|[]\", \"low/open/False|4|[6]|[]\", \"medium/open/True|5|[]|[1, 2]\", \"medium/open/True|6|[]|[1, 4]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 558
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":558,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30093,
-      "step": 3,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[1, 6]|[]\", \"high/resolved/True|1|[3]|[0, 6]\", \"high/resolved/True|2|[3]|[4, 5]\", \"high/resolved/True|3|[]|[1, 2, 4]\", \"low/in_progress/True|4|[2, 3]|[]\", \"medium/resolved/True|5|[2, 6]|[]\", \"medium/resolved/True|6|[1]|[0, 5]\"]",
+      "state": "[\"high/in_progress/True|0|[1]|[6]\", \"high/open/False|1|[3]|[0]\", \"high/open/False|2|[8]|[]\", \"low/in_progress/True|3|[]|[1]\", \"low/in_progress/True|4|[]|[]\", \"low/in_progress/True|4|[]|[]\", \"low/open/False|5|[]|[]\", \"low/open/True|6|[0]|[8]\", \"low/open/True|7|[]|[]\", \"low/open/True|7|[]|[]\", \"medium/in_progress/True|8|[6]|[2]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 6829
+        "ticket_id": 551
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":6829}",
-      "right": true
-    },
-    {
-      "seed": 30071,
-      "step": 9,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/in_progress/False|0|[5]|[]\", \"high/resolved/True|1|[]|[]\", \"low/resolved/True|2|[6]|[3]\", \"medium/open/True|3|[2, 5]|[]\", \"medium/open/True|4|[]|[]\", \"medium/resolved/True|5|[]|[0, 3]\", \"medium/resolved/True|6|[]|[2]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 3598,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3598}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":573}",
       "right": false
-    },
-    {
-      "seed": 30114,
-      "step": 22,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"low/open/True|0|[2, 6]|[]\", \"low/resolved/True|1|[6]|[]\", \"low/resolved/True|1|[6]|[]\", \"low/resolved/True|2|[]|[0, 4]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/resolved/True|4|[2]|[]\", \"medium/resolved/True|5|[6]|[]\", \"medium/resolved/True|6|[]|[0, 1, 1, 5]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 7819
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":7819}",
-      "right": true
-    },
-    {
-      "seed": 30042,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[]|[1]\", \"low/open/False|1|[0, 5]|[2]\", \"low/open/False|2|[1, 4]|[3]\", \"medium/open/False|3|[2]|[]\", \"medium/open/False|4|[6]|[2]\", \"medium/open/False|5|[]|[1]\", \"medium/open/False|6|[]|[4]\", \"medium/open/False|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 44033,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":44033,\"assignee\":\"agent\"}",
-      "right": true
     },
     {
       "seed": 30099,
@@ -194,322 +79,204 @@
       "state": "[\"low/open/False|0|[1]|[]\", \"low/open/False|0|[1]|[]\", \"medium/open/False|1|[]|[0, 0]\"]",
       "expert": {
         "action": "assign_ticket",
-        "ticket_id": 793,
+        "ticket_id": 97767,
         "assignee": "agent"
       },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":793,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30027,
-      "step": 8,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/resolved/True|1|[2]|[3, 4]\", \"high/resolved/True|2|[]|[1, 6]\", \"low/open/False|3|[1]|[]\", \"low/open/True|4|[1]|[]\", \"low/open/True|5|[]|[]\", \"medium/open/True|6|[2]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 68898
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":68898}",
-      "right": true
-    },
-    {
-      "seed": 30053,
-      "step": 5,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"high/resolved/True\", \"medium/in_progress/True\", \"medium/open/True\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 124
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":54131}",
-      "right": true
-    },
-    {
-      "seed": 30027,
-      "step": 9,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[1]|[3, 4]\", \"high/resolved/True|1|[]|[0, 6]\", \"high/resolved/True|2|[]|[]\", \"low/open/False|3|[0]|[]\", \"low/open/True|4|[0]|[]\", \"low/open/True|5|[]|[]\", \"medium/open/True|6|[1]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 539
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":539,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":5702,\"assignee\":\"agent\"}",
       "right": false
     },
     {
-      "seed": 30020,
-      "step": 2,
-      "style": "tags",
-      "after_mistake": "unknown_ticket",
+      "seed": 30093,
+      "step": 6,
+      "style": "canonical",
+      "after_mistake": "",
       "queue_size": 7,
-      "state": "[\"high/open/False|0|[2]|[3]\", \"high/open/False|1|[4]|[5]\", \"high/open/False|2|[6]|[0]\", \"high/open/True|3|[0]|[4]\", \"high/open/True|4|[3]|[1]\", \"medium/open/True|5|[1]|[]\", \"medium/open/True|6|[]|[2]\"]",
+      "state": "[\"high/resolved/True|0|[1, 6]|[]\", \"high/resolved/True|1|[3]|[0, 6]\", \"high/resolved/True|2|[3]|[4, 5]\", \"high/resolved/True|3|[]|[1, 2, 4]\", \"low/open/True|4|[2, 3]|[]\", \"medium/resolved/True|5|[2, 6]|[]\", \"medium/resolved/True|6|[1]|[0, 5]\"]",
       "expert": {
         "action": "start_work",
-        "ticket_id": 385
+        "ticket_id": 98917
       },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":6666,\"assignee\":\"agent\"}",
-      "right": false
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":98917}",
+      "right": true
     },
     {
-      "seed": 30048,
+      "seed": 30079,
       "step": 6,
       "style": "ledger",
-      "after_mistake": "blocked_work",
-      "queue_size": 11,
-      "state": "[\"high/open/False|0|[5]|[]\", \"high/open/False|1|[]|[4]\", \"high/open/False|2|[]|[]\", \"high/resolved/True|3|[]|[]\", \"medium/open/False|4|[1, 5]|[]\", \"medium/open/False|5|[]|[0, 4]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 524,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":737,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30105,
-      "step": 3,
-      "style": "tags",
       "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/open/True|1|[3, 4]|[]\", \"medium/open/False|2|[3]|[]\", \"medium/open/False|3|[]|[1, 2]\", \"medium/open/False|4|[]|[1]\"]",
+      "queue_size": 11,
+      "state": "[\"high/in_progress/True|0|[1, 5, 8]|[]\", \"low/in_progress/True|1|[2]|[0]\", \"low/in_progress/True|2|[]|[1]\", \"low/in_progress/True|3|[]|[5]\", \"low/in_progress/True|3|[]|[5]\", \"low/in_progress/True|4|[]|[]\", \"low/open/True|5|[3, 3]|[0]\", \"low/open/True|6|[]|[]\", \"medium/in_progress/True|7|[]|[]\", \"medium/resolved/True|8|[]|[0]\", \"medium/resolved/True|9|[]|[]\"]",
       "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 848,
-        "assignee": "agent"
+        "action": "resolve_ticket",
+        "ticket_id": 45869
       },
-      "answer": "{\"action\":\"complete\",\"ticket_id\":179}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4806}",
       "right": false
     },
     {
-      "seed": 30028,
-      "step": 19,
+      "seed": 30058,
+      "step": 5,
       "style": "roster",
       "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/resolved/True|0|[1]|[3]\", \"low/resolved/True|1|[6]|[0]\", \"medium/in_progress/False|2|[4]|[]\", \"medium/resolved/True|3|[0]|[5]\", \"medium/resolved/True|4|[5]|[2]\", \"medium/resolved/True|5|[3]|[4]\", \"medium/resolved/True|6|[]|[1]\", \"medium/resolved/True|7|[]|[]\"]",
+      "queue_size": 3,
+      "state": "[\"high/in_progress/False|0|[2]|[]\", \"high/open/True|1|[2]|[]\", \"high/resolved/True|2|[]|[0, 1]\"]",
       "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 1004,
-        "assignee": "agent"
+        "action": "start_work",
+        "ticket_id": 8679
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":1004}",
-      "right": false
-    },
-    {
-      "seed": 30060,
-      "step": 4,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[2]|[3]\", \"low/in_progress/True|1|[3]|[]\", \"low/in_progress/True|2|[4]|[0]\", \"medium/in_progress/False|3|[0]|[1]\", \"medium/in_progress/True|4|[]|[2]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 2013
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":1378}",
-      "right": false
-    },
-    {
-      "seed": 30020,
-      "step": 17,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/open/False|0|[1]|[5]\", \"high/resolved/True|1|[2]|[0]\", \"high/resolved/True|2|[3]|[1]\", \"high/resolved/True|3|[4]|[2]\", \"high/resolved/True|4|[6]|[3]\", \"medium/open/True|5|[0]|[]\", \"medium/resolved/True|6|[]|[4]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 6666,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":6666,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":8679}",
       "right": true
-    },
-    {
-      "seed": 30016,
-      "step": 1,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/False|0|[]|[5]\", \"low/in_progress/True|1|[4, 8]|[]\", \"low/in_progress/True|2|[5]|[]\", \"low/in_progress/True|3|[]|[]\", \"low/in_progress/True|3|[]|[]\", \"low/open/False|4|[]|[1, 5]\", \"low/open/True|5|[0, 4]|[2]\", \"low/open/True|6|[]|[]\", \"medium/open/False|7|[]|[]\", \"medium/open/True|8|[]|[1]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 76374,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":76374,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30063,
-      "step": 15,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/open/False|0|[5]|[4]\", \"low/resolved/True|1|[]|[3]\", \"low/resolved/True|2|[]|[5]\", \"medium/in_progress/True|3|[1]|[5]\", \"medium/open/False|4|[0, 6]|[]\", \"medium/open/False|5|[2, 3]|[0]\", \"medium/resolved/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 868
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":721,\"assignee\":\"agent\"}",
-      "right": false
     },
     {
       "seed": 30092,
-      "step": 9,
-      "style": "canonical",
+      "step": 6,
+      "style": "fields",
       "after_mistake": "",
       "queue_size": 11,
-      "state": "[\"low/open/False|0|[5]|[]\", \"low/open/False|1|[]|[]\", \"low/open/False|1|[]|[]\", \"medium/in_progress/True|2|[5]|[3]\", \"medium/open/False|3|[2]|[]\", \"medium/open/False|4|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/resolved/True|5|[6]|[0, 2]\", \"medium/resolved/True|6|[]|[5]\"]",
+      "state": "[\"high/open/False|0|[2]|[5]\", \"low/open/False|1|[2]|[]\", \"low/open/False|2|[7]|[0, 1]\", \"low/open/False|3|[]|[]\", \"low/open/False|3|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/False|5|[0]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/resolved/True|7|[]|[2]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 700
+        "ticket_id": 980
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":700}",
-      "right": true
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":6573}",
+      "right": false
     },
     {
-      "seed": 30109,
-      "step": 16,
-      "style": "canonical",
-      "after_mistake": "skipped_step",
-      "queue_size": 7,
-      "state": "[\"low/open/True|0|[3, 5]|[]\", \"low/resolved/True|1|[4, 5]|[]\", \"low/resolved/True|2|[6]|[]\", \"low/resolved/True|3|[]|[0]\", \"low/resolved/True|4|[]|[1, 5, 6]\", \"medium/resolved/True|5|[4]|[0, 1]\", \"medium/resolved/True|6|[4]|[2]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 717
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":717}",
-      "right": true
-    },
-    {
-      "seed": 30021,
-      "step": 1,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/in_progress/False|0|[2]|[5]\", \"high/in_progress/False|1|[]|[2, 4]\", \"high/open/False|2|[1]|[0, 3]\", \"low/in_progress/False|3|[2]|[]\", \"low/open/False|4|[1]|[]\", \"medium/in_progress/False|5|[0]|[6]\", \"medium/in_progress/True|6|[5]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 58686,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":58686,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30070,
-      "step": 20,
-      "style": "brief",
+      "seed": 30069,
+      "step": 5,
+      "style": "freeform",
       "after_mistake": "",
       "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[1, 5]|[]\", \"high/resolved/True|1|[]|[0]\", \"high/resolved/True|2|[]|[]\", \"low/in_progress/True|3|[6]|[]\", \"low/in_progress/True|4|[]|[]\", \"low/resolved/True|5|[7, 8]|[0]\", \"low/resolved/True|6|[8]|[3]\", \"low/resolved/True|7|[]|[5]\", \"medium/resolved/True|8|[]|[5, 6]\", \"medium/resolved/True|9|[]|[]\"]",
+      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/open/True|1|[]|[]\", \"high/resolved/True|2|[]|[]\", \"low/open/True|3|[]|[5]\", \"low/open/True|4|[]|[]\", \"low/open/True|4|[]|[]\", \"low/open/True|4|[]|[]\", \"medium/open/False|5|[3, 7]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[]|[5]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 648
+        "ticket_id": 75884
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":484}",
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":75884}",
       "right": false
     },
     {
-      "seed": 30085,
-      "step": 14,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[1, 3, 6]|[]\", \"high/resolved/True|1|[]|[0]\", \"high/resolved/True|2|[]|[6]\", \"low/open/False|3|[]|[0]\", \"low/open/False|4|[]|[]\", \"low/open/False|4|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/resolved/True|6|[2]|[0]\"]",
+      "seed": 30112,
+      "step": 8,
+      "style": "freeform",
+      "after_mistake": "redundant_work",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[]|[6]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/False|2|[]|[3]\", \"low/open/True|3|[2]|[]\", \"low/resolved/True|4|[]|[6]\", \"low/resolved/True|5|[]|[]\", \"medium/resolved/True|6|[0, 4]|[]\"]",
       "expert": {
         "action": "assign_ticket",
-        "ticket_id": 21615,
+        "ticket_id": 41391,
         "assignee": "agent"
       },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":691,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":117,\"assignee\":\"agent\"}",
       "right": false
     },
     {
-      "seed": 30061,
-      "step": 5,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[7]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[3, 7]|[]\", \"low/in_progress/True|3|[]|[2, 6]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[3]|[]\", \"medium/resolved/True|7|[]|[0, 2]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 338,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":338}",
-      "right": false
-    },
-    {
-      "seed": 30039,
-      "step": 1,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 428,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":70674,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30108,
+      "seed": 30041,
       "step": 4,
-      "style": "canonical",
+      "style": "brief",
       "after_mistake": "",
       "queue_size": 5,
-      "state": "[\"low/open/False|0|[]|[1]\", \"low/open/True|1|[0, 3]|[]\", \"low/open/True|2|[]|[]\", \"medium/open/True|3|[4]|[1]\", \"medium/resolved/True|4|[]|[3]\"]",
+      "state": "[\"low/open/False|0|[4]|[3]\", \"low/open/True|1|[4]|[]\", \"low/resolved/True|2|[]|[4]\", \"medium/in_progress/False|3|[0]|[]\", \"medium/in_progress/False|4|[2]|[0, 1]\"]",
       "expert": {
-        "action": "start_work",
-        "ticket_id": 225
+        "action": "assign_ticket",
+        "ticket_id": 26445,
+        "assignee": "agent"
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":225}",
-      "right": true
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":495}",
+      "right": false
     },
     {
-      "seed": 30117,
-      "step": 12,
-      "style": "brief",
+      "seed": 30097,
+      "step": 17,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[1, 2]|[]\", \"low/in_progress/True|1|[]|[0]\", \"low/open/True|2|[]|[0]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 5458
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":306}",
+      "right": false
+    },
+    {
+      "seed": 30026,
+      "step": 4,
+      "style": "freeform",
       "after_mistake": "",
       "queue_size": 7,
-      "state": "[\"high/open/True|0|[1]|[]\", \"high/open/True|1|[3, 4]|[0]\", \"high/resolved/True|2|[]|[]\", \"medium/resolved/True|3|[5]|[1]\", \"medium/resolved/True|4|[]|[1]\", \"medium/resolved/True|5|[]|[3]\", \"medium/resolved/True|6|[]|[]\"]",
+      "state": "[\"high/open/True|0|[1, 3]|[]\", \"high/open/True|1|[]|[0]\", \"high/open/True|2|[]|[]\", \"high/resolved/True|3|[]|[0]\", \"low/open/True|4|[5]|[]\", \"low/open/True|5|[]|[4]\", \"low/open/True|6|[]|[]\"]",
       "expert": {
         "action": "start_work",
-        "ticket_id": 124
+        "ticket_id": 14935
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":124}",
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":#3882}",
+      "right": false
+    },
+    {
+      "seed": 30053,
+      "step": 3,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/in_progress/True\", \"medium/open/True\", \"medium/open/True\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 2302
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2302}",
       "right": true
     },
     {
-      "seed": 30087,
-      "step": 1,
-      "style": "brief",
+      "seed": 30026,
+      "step": 5,
+      "style": "freeform",
       "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/open/False|0|[]|[]\", \"low/open/True|1|[2, 3]|[]\", \"low/open/True|2|[]|[1, 4, 5]\", \"low/open/True|3|[]|[1, 4, 7]\", \"medium/open/False|4|[2, 3]|[]\", \"medium/open/False|5|[2, 8]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[3]|[]\", \"medium/open/True|8|[]|[5]\", \"medium/open/True|9|[]|[]\", \"medium/open/True|9|[]|[]\"]",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/True|0|[]|[1]\", \"high/open/True|1|[0, 3]|[]\", \"high/open/True|2|[]|[]\", \"high/resolved/True|3|[]|[1]\", \"low/open/True|4|[5]|[]\", \"low/open/True|5|[]|[4]\", \"low/open/True|6|[]|[]\"]",
       "expert": {
-        "action": "start_work",
-        "ticket_id": 541
+        "action": "resolve_ticket",
+        "ticket_id": 14935
       },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":39094,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3882}",
+      "right": false
+    },
+    {
+      "seed": 30018,
+      "step": 4,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/in_progress/True|0|[1, 3]|[]\", \"low/resolved/True|1|[]|[0]\", \"low/resolved/True|2|[]|[]\", \"medium/resolved/True|3|[]|[0]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 77102
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":77102}",
+      "right": true
+    },
+    {
+      "seed": 30047,
+      "step": 10,
+      "style": "ledger",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/resolved/True|0|[]|[2, 3]\", \"high/resolved/True|1|[]|[3, 4]\", \"low/in_progress/False|2|[0]|[]\", \"low/open/False|3|[0, 1]|[]\", \"low/resolved/True|4|[1]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 1855,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":31667}",
       "right": false
     },
     {
       "seed": 30103,
-      "step": 3,
-      "style": "fields",
+      "step": 10,
+      "style": "canonical",
       "after_mistake": "",
       "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[1]|[]\", \"low/in_progress/True|1|[]|[0, 2]\", \"medium/in_progress/False|2|[1]|[]\", \"medium/in_progress/True|3|[]|[]\", \"medium/open/False|4|[]|[]\"]",
+      "state": "[\"low/in_progress/True|0|[1]|[]\", \"low/resolved/True|1|[]|[0, 2]\", \"medium/resolved/True|2|[1]|[]\", \"medium/resolved/True|3|[]|[]\", \"medium/resolved/True|3|[]|[]\"]",
       "expert": {
         "action": "resolve_ticket",
         "ticket_id": 2790
@@ -518,1546 +285,31 @@
       "right": true
     },
     {
-      "seed": 30050,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[3]|[]\", \"high/open/False|1|[5]|[6]\", \"high/open/False|2|[]|[]\", \"high/open/True|3|[7]|[0]\", \"high/open/True|4|[]|[]\", \"low/open/False|5|[]|[1]\", \"low/open/True|6|[1]|[7]\", \"medium/open/True|7|[6]|[3]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 244
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":244,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30014,
-      "step": 1,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/in_progress/False|0|[]|[]\", \"low/in_progress/False|0|[]|[]\", \"low/open/False|1|[5]|[4]\", \"low/open/False|2|[]|[]\", \"low/open/False|2|[]|[]\", \"low/open/False|2|[]|[]\", \"medium/in_progress/False|3|[6]|[5]\", \"medium/open/False|4|[1]|[]\", \"medium/open/False|5|[3]|[1]\", \"medium/open/False|6|[]|[3]\", \"medium/open/False|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 7954,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7954}",
-      "right": false
-    },
-    {
-      "seed": 30107,
-      "step": 15,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/resolved/True|0|[]|[2]\", \"low/resolved/True|1|[]|[3]\", \"medium/open/False|2|[0, 3, 4]|[]\", \"medium/resolved/True|3|[1]|[2]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 17040,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":17040,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30003,
-      "step": 9,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[]|[2, 2, 4, 6]\", \"high/resolved/True|1|[]|[]\", \"low/open/True|2|[0, 3]|[]\", \"low/open/True|2|[0, 3]|[]\", \"low/open/True|3|[]|[2, 2, 4, 5, 6]\", \"medium/open/False|4|[0, 3]|[]\", \"medium/open/False|5|[3]|[]\", \"medium/open/True|6|[0, 3]|[]\", \"medium/open/True|7|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 99583
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":480}",
-      "right": false
-    },
-    {
-      "seed": 30019,
-      "step": 14,
-      "style": "canonical",
-      "after_mistake": "skipped_step",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[]|[2, 4]\", \"low/in_progress/True|1|[]|[]\", \"medium/open/False|2|[0, 8]|[4]\", \"medium/open/False|3|[]|[]\", \"medium/open/True|4|[0, 2]|[]\", \"medium/open/True|5|[9]|[]\", \"medium/open/True|6|[]|[]\", \"medium/resolved/True|7|[9]|[]\", \"medium/resolved/True|8|[]|[2]\", \"medium/resolved/True|9|[]|[5, 7]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 3561,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2227}",
-      "right": false
-    },
-    {
-      "seed": 30079,
-      "step": 8,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/in_progress/True|0|[1, 6, 7]|[]\", \"low/in_progress/True|1|[]|[0]\", \"low/in_progress/True|2|[]|[6]\", \"low/in_progress/True|3|[]|[7]\", \"low/in_progress/True|3|[]|[7]\", \"low/in_progress/True|4|[]|[]\", \"low/resolved/True|5|[]|[]\", \"medium/in_progress/True|6|[2]|[0]\", \"medium/open/True|7|[3, 3]|[0]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 902
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":902}",
-      "right": true
-    },
-    {
-      "seed": 30000,
-      "step": 2,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/open/False\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"medium/open/False\", \"medium/open/False\", \"medium/open/False\", \"medium/open/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 198
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":7011}",
-      "right": false
-    },
-    {
-      "seed": 30097,
-      "step": 3,
-      "style": "fields",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 10,
-      "state": "[\"low/in_progress/True|0|[2, 5]|[]\", \"low/in_progress/True|1|[]|[]\", \"low/open/True|2|[]|[0]\", \"low/open/True|3|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/False|5|[]|[0]\", \"medium/open/False|6|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 117,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":241}",
-      "right": false
-    },
-    {
-      "seed": 30064,
-      "step": 5,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"high/resolved/True|0|[1]|[]\", \"high/resolved/True|0|[1]|[]\", \"high/resolved/True|1|[]|[0, 0]\", \"low/open/True|2|[3]|[]\", \"medium/resolved/True|3|[]|[2]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 228
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":228}",
-      "right": true
-    },
-    {
-      "seed": 30047,
-      "step": 3,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"high/in_progress/False|0|[]|[2, 3]\", \"high/in_progress/True|1|[]|[3, 4]\", \"low/in_progress/False|2|[0]|[]\", \"low/open/False|3|[0, 1]|[]\", \"low/open/False|4|[1]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 1855
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7243}",
-      "right": false
-    },
-    {
-      "seed": 30062,
-      "step": 9,
-      "style": "tags",
-      "after_mistake": "needless_admin",
-      "queue_size": 3,
-      "state": "[\"low/resolved/True|0|[1]|[]\", \"low/resolved/True|1|[]|[0, 2]\", \"medium/in_progress/True|2|[1]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 7399
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7399}",
-      "right": true
-    },
-    {
-      "seed": 30014,
-      "step": 9,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/in_progress/False|0|[]|[]\", \"low/in_progress/False|0|[]|[]\", \"low/open/False|1|[4]|[3]\", \"low/open/False|2|[]|[]\", \"low/open/False|2|[]|[]\", \"low/open/False|2|[]|[]\", \"medium/open/False|3|[1]|[]\", \"medium/open/False|4|[5]|[1]\", \"medium/resolved/True|5|[6]|[4]\", \"medium/resolved/True|6|[]|[5]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 49358,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7954}",
-      "right": false
-    },
-    {
-      "seed": 30036,
-      "step": 14,
-      "style": "tags",
-      "after_mistake": "wrong_order",
-      "queue_size": 10,
-      "state": "[\"high/open/True|0|[1, 5]|[]\", \"high/resolved/True|1|[]|[0]\", \"high/resolved/True|2|[]|[5]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/True|4|[]|[]\", \"low/open/True|5|[2]|[0]\", \"medium/in_progress/True|6|[]|[]\", \"medium/open/False|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 3323,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":34319}",
-      "right": false
-    },
-    {
-      "seed": 30042,
-      "step": 16,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[]|[1]\", \"low/open/False|1|[0, 5]|[2]\", \"low/open/False|2|[1, 4]|[3]\", \"medium/open/False|3|[2]|[]\", \"medium/resolved/True|4|[6]|[2]\", \"medium/resolved/True|5|[]|[1]\", \"medium/resolved/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 79016,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":8841,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30045,
-      "step": 6,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[6]|[]\", \"high/resolved/True|1|[]|[3]\", \"high/resolved/True|2|[]|[4]\", \"low/in_progress/True|3|[1]|[]\", \"medium/in_progress/True|4|[2]|[5]\", \"medium/in_progress/True|5|[4]|[]\", \"medium/resolved/True|6|[]|[0]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 9782
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":122}",
-      "right": false
-    },
-    {
-      "seed": 30028,
-      "step": 1,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/open/True|0|[1]|[4]\", \"low/open/True|1|[3]|[0]\", \"medium/in_progress/False|2|[5]|[]\", \"medium/in_progress/False|3|[]|[1]\", \"medium/open/True|4|[0]|[6]\", \"medium/open/True|5|[6]|[2]\", \"medium/open/True|6|[4]|[5]\", \"medium/open/True|7|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 3392
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":3392,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30107,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/in_progress/False|0|[]|[2]\", \"low/open/False|1|[]|[3]\", \"medium/in_progress/False|2|[0]|[3]\", \"medium/open/False|3|[1, 2, 5]|[]\", \"medium/open/False|4|[]|[]\", \"medium/open/True|5|[]|[3]\", \"medium/open/True|6|[]|[]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 291
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":291,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30087,
-      "step": 26,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/in_progress/True|0|[]|[]\", \"low/resolved/True|1|[2, 3]|[]\", \"low/resolved/True|2|[]|[1, 4, 5]\", \"low/resolved/True|3|[]|[1, 4, 6]\", \"medium/resolved/True|4|[2, 3]|[]\", \"medium/resolved/True|5|[2, 7]|[]\", \"medium/resolved/True|6|[3]|[]\", \"medium/resolved/True|7|[]|[5]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 39094
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":39094}",
-      "right": false
-    },
-    {
-      "seed": 30019,
-      "step": 4,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[]|[2, 6]\", \"low/open/True|1|[]|[]\", \"medium/open/False|2|[0, 4]|[6]\", \"medium/open/False|3|[8]|[]\", \"medium/open/False|4|[]|[2]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[0, 2]|[]\", \"medium/open/True|7|[8]|[]\", \"medium/open/True|8|[]|[3, 7]\", \"medium/open/True|9|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 292
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":292,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30017,
-      "step": 4,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[2]|[]\", \"high/open/False|0|[2]|[]\", \"low/open/False|1|[2, 3]|[]\", \"medium/open/False|2|[]|[0, 0, 1]\", \"medium/open/False|3|[]|[1]\", \"medium/open/False|4|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 9825,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":67723}",
-      "right": false
-    },
-    {
-      "seed": 30061,
-      "step": 11,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[6]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[3, 6]|[]\", \"low/in_progress/True|3|[]|[2, 5]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/True|5|[3]|[]\", \"medium/resolved/True|6|[]|[0, 2]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 8397
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":66601}",
-      "right": false
-    },
-    {
-      "seed": 30101,
-      "step": 1,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/open/False|0|[4]|[1]\", \"high/open/True|1|[0]|[]\", \"high/open/True|2|[5]|[]\", \"low/open/False|3|[4]|[]\", \"low/open/False|4|[5]|[0, 3, 6]\", \"low/open/True|5|[]|[2, 4]\", \"medium/in_progress/True|6|[4]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 751
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":581,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30096,
-      "step": 3,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/False\", \"low/open/False\", \"low/open/False\", \"medium/open/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 804
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4235}",
-      "right": false
-    },
-    {
-      "seed": 30022,
-      "step": 12,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/open/False|0|[2]|[1]\", \"low/open/True|1|[0]|[]\", \"low/open/True|2|[3]|[0]\", \"low/open/True|3|[6]|[2]\", \"low/open/True|4|[7]|[6]\", \"low/resolved/True|5|[]|[]\", \"low/resolved/True|5|[]|[]\", \"low/resolved/True|5|[]|[]\", \"low/resolved/True|5|[]|[]\", \"medium/open/False|6|[4]|[3]\", \"medium/resolved/True|7|[]|[4]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 71924
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":268,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30058,
-      "step": 4,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"high/in_progress/False|0|[1]|[]\", \"high/resolved/True|1|[]|[0, 2]\", \"low/open/False|2|[1]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 8679,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":30493}",
-      "right": false
-    },
-    {
-      "seed": 30055,
-      "step": 9,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"high/resolved/True\", \"high/resolved/True\", \"low/in_progress/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 870
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":870}",
-      "right": true
-    },
-    {
-      "seed": 30025,
-      "step": 1,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"low/in_progress/True\", \"low/in_progress/True\", \"low/open/False\", \"low/open/True\", \"medium/in_progress/True\", \"medium/open/False\", \"medium/open/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 249
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":31360}",
-      "right": false
-    },
-    {
-      "seed": 30064,
-      "step": 4,
-      "style": "tags",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 5,
-      "state": "[\"high/resolved/True|0|[1]|[]\", \"high/resolved/True|0|[1]|[]\", \"high/resolved/True|1|[]|[0, 0]\", \"low/open/False|2|[3]|[]\", \"medium/resolved/True|3|[]|[2]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 228,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":228}",
-      "right": false
-    },
-    {
-      "seed": 30106,
-      "step": 7,
-      "style": "brief",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 10,
-      "state": "[\"high/in_progress/True\", \"high/resolved/True\", \"high/resolved/True\", \"low/in_progress/True\", \"low/open/False\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 57711
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":57711}",
-      "right": false
-    },
-    {
-      "seed": 30038,
-      "step": 17,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[4]|[3]\", \"high/resolved/True|1|[]|[4]\", \"low/open/False|2|[3]|[]\", \"medium/open/True|3|[0]|[2]\", \"medium/resolved/True|4|[1]|[0]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 22386
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":22386}",
-      "right": true
-    },
-    {
-      "seed": 30055,
-      "step": 2,
-      "style": "canonical",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 11,
-      "state": "[\"high/in_progress/True\", \"high/resolved/True\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 567
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":567}",
-      "right": true
-    },
-    {
-      "seed": 30087,
-      "step": 17,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/open/False|0|[]|[]\", \"low/open/True|1|[2, 3]|[]\", \"low/resolved/True|2|[]|[1, 4, 5]\", \"low/resolved/True|3|[]|[1, 4, 6]\", \"medium/open/False|4|[2, 3]|[]\", \"medium/open/True|5|[2, 7]|[]\", \"medium/resolved/True|6|[3]|[]\", \"medium/resolved/True|7|[]|[5]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 918
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":39094,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30109,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"low/in_progress/True|0|[]|[6]\", \"low/open/True|1|[3, 5]|[]\", \"low/open/True|2|[4]|[]\", \"low/open/True|3|[]|[1, 4, 5]\", \"medium/in_progress/False|4|[3]|[2]\", \"medium/in_progress/True|5|[3]|[1, 6]\", \"medium/open/False|6|[0, 5]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 68309
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":717,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30119,
-      "step": 16,
-      "style": "canonical",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[1]|[]\", \"high/resolved/True|1|[]|[0]\", \"high/resolved/True|2|[]|[]\", \"high/resolved/True|2|[]|[]\", \"high/resolved/True|2|[]|[]\", \"low/in_progress/True|3|[4, 6]|[]\", \"low/resolved/True|4|[]|[3, 6, 7]\", \"medium/in_progress/False|5|[]|[]\", \"medium/open/True|6|[4]|[3]\", \"medium/resolved/True|7|[4]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 5039,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":873}",
-      "right": false
-    },
-    {
-      "seed": 30061,
-      "step": 6,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/True|0|[7]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[3, 7]|[]\", \"low/in_progress/True|3|[]|[2, 6]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[3]|[]\", \"medium/resolved/True|7|[]|[0, 2]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 338
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":338}",
-      "right": false
-    },
-    {
-      "seed": 30046,
-      "step": 2,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/in_progress/True|0|[1, 1]|[]\", \"low/in_progress/True|1|[]|[0]\", \"low/in_progress/True|1|[]|[0]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 414
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":414}",
-      "right": true
-    },
-    {
-      "seed": 30055,
-      "step": 8,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"high/resolved/True\", \"high/resolved/True\", \"low/open/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 870
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":870}",
-      "right": true
-    },
-    {
-      "seed": 30035,
-      "step": 4,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/open/False|0|[]|[1]\", \"medium/open/False|1|[0, 2]|[]\", \"medium/resolved/True|2|[]|[1]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 743,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":743}",
-      "right": false
-    },
-    {
-      "seed": 30036,
+      "seed": 30027,
       "step": 10,
       "style": "tags",
-      "after_mistake": "redundant_work",
-      "queue_size": 10,
-      "state": "[\"high/open/False|0|[]|[5]\", \"high/open/True|1|[2, 5]|[]\", \"high/resolved/True|2|[]|[1]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/False|4|[]|[]\", \"low/open/True|5|[0]|[1]\", \"medium/in_progress/True|6|[]|[]\", \"medium/open/False|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 27185,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":27185,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30036,
-      "step": 1,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/in_progress/False|0|[]|[]\", \"high/open/False|1|[]|[4]\", \"high/open/False|2|[]|[7]\", \"high/open/False|3|[]|[]\", \"high/open/True|4|[1, 7]|[]\", \"high/resolved/True|5|[]|[]\", \"low/in_progress/False|6|[]|[]\", \"low/open/True|7|[2]|[4]\", \"medium/in_progress/True|8|[]|[]\", \"medium/open/False|9|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 194,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":27185,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30006,
-      "step": 8,
-      "style": "ledger",
       "after_mistake": "",
       "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/in_progress/False|1|[]|[]\", \"low/in_progress/True|2|[3, 6]|[]\", \"low/open/True|3|[4]|[2]\", \"low/resolved/True|4|[5]|[3]\", \"low/resolved/True|5|[]|[4]\", \"medium/resolved/True|6|[]|[2]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 1101
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":9661,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30112,
-      "step": 5,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[6]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/resolved/True|3|[4]|[]\", \"low/resolved/True|4|[]|[3]\", \"low/resolved/True|5|[]|[6]\", \"medium/open/True|6|[0, 5]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 20745
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2661}",
-      "right": false
-    },
-    {
-      "seed": 30093,
-      "step": 2,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[1, 6]|[]\", \"high/resolved/True|1|[3]|[0, 6]\", \"high/resolved/True|2|[3]|[4, 5]\", \"high/resolved/True|3|[]|[1, 2, 4]\", \"low/open/True|4|[2, 3]|[]\", \"medium/resolved/True|5|[2, 6]|[]\", \"medium/resolved/True|6|[1]|[0, 5]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 6829
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":6829}",
-      "right": true
-    },
-    {
-      "seed": 30015,
-      "step": 11,
-      "style": "canonical",
-      "after_mistake": "redundant_work",
-      "queue_size": 11,
-      "state": "[\"high/open/False|0|[]|[]\", \"low/open/False|1|[2, 6]|[]\", \"low/open/False|2|[]|[1]\", \"low/open/False|3|[]|[6]\", \"low/open/False|4|[]|[]\", \"medium/in_progress/True|5|[]|[]\", \"medium/open/False|6|[3]|[1]\", \"medium/open/False|7|[]|[]\", \"medium/open/False|7|[]|[]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 6993,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":6993,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30019,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/True|0|[]|[2, 6]\", \"low/open/True|1|[]|[]\", \"medium/open/False|2|[0, 4]|[6]\", \"medium/open/False|3|[8]|[]\", \"medium/open/False|4|[]|[2]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[0, 2]|[]\", \"medium/open/True|7|[8]|[]\", \"medium/open/True|8|[]|[3, 7]\", \"medium/open/True|9|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 5086
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":5086,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30026,
-      "step": 1,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/open/True|0|[]|[]\", \"low/open/False|1|[]|[6]\", \"low/open/True|2|[3]|[]\", \"low/open/True|3|[]|[2]\", \"low/open/True|4|[]|[6]\", \"low/open/True|5|[]|[]\", \"medium/open/True|6|[1, 4]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 20920
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":20920}",
-      "right": false
-    },
-    {
-      "seed": 30029,
-      "step": 7,
-      "style": "brief",
-      "after_mistake": "wrong_order",
-      "queue_size": 10,
-      "state": "[\"low/in_progress/True|0|[]|[]\", \"low/open/False|1|[]|[]\", \"low/open/True|2|[4]|[]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/in_progress/True|4|[]|[2, 5]\", \"medium/open/True|5|[4]|[6]\", \"medium/open/True|6|[5]|[]\", \"medium/resolved/True|7|[]|[]\", \"medium/resolved/True|7|[]|[]\"]",
+      "state": "[\"high/in_progress/True|0|[2]|[]\", \"high/open/False|1|[2]|[]\", \"high/resolved/True|2|[3]|[0, 1]\", \"high/resolved/True|3|[]|[2, 6]\", \"high/resolved/True|4|[]|[]\", \"low/open/True|5|[]|[]\", \"medium/open/True|6|[3]|[]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 4121
+        "ticket_id": 174
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":209}",
-      "right": false
-    },
-    {
-      "seed": 30009,
-      "step": 1,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/open/False|0|[1]|[2]\", \"low/open/False|1|[4]|[0]\", \"medium/open/False|2|[0]|[3]\", \"medium/open/False|3|[2]|[]\", \"medium/open/False|4|[]|[1]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 34294,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":61920,\"assignee\":\"Reporter\"}",
-      "right": false
-    },
-    {
-      "seed": 30108,
-      "step": 6,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/open/False|0|[]|[1]\", \"low/open/True|1|[0, 3]|[]\", \"low/open/True|2|[]|[]\", \"medium/resolved/True|3|[4]|[1]\", \"medium/resolved/True|4|[]|[3]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 852,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":852,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":174}",
       "right": true
     },
     {
-      "seed": 30078,
-      "step": 7,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/open/True\", \"medium/open/False\", \"medium/open/False\", \"medium/open/True\", \"medium/open/True\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 336
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":336}",
-      "right": true
-    },
-    {
-      "seed": 30052,
+      "seed": 30059,
       "step": 13,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/False|0|[7]|[]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[7]|[]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[5]|[]\", \"medium/open/False|5|[7]|[4]\", \"medium/open/False|6|[]|[]\", \"medium/resolved/True|7|[]|[0, 2, 5]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 9192,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":3629}",
-      "right": false
-    },
-    {
-      "seed": 30103,
-      "step": 4,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[1]|[]\", \"low/in_progress/True|1|[]|[0, 2]\", \"medium/in_progress/False|2|[1]|[]\", \"medium/open/False|3|[]|[]\", \"medium/resolved/True|4|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 70645,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2790}",
-      "right": false
-    },
-    {
-      "seed": 30045,
-      "step": 2,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/in_progress/True|0|[6]|[]\", \"high/in_progress/True|1|[]|[3]\", \"high/resolved/True|2|[]|[4]\", \"low/in_progress/True|3|[1]|[]\", \"medium/in_progress/True|4|[2]|[5]\", \"medium/in_progress/True|5|[4]|[]\", \"medium/in_progress/True|6|[]|[0]\", \"medium/in_progress/True|7|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 8521
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":8521}",
-      "right": true
-    },
-    {
-      "seed": 30041,
-      "step": 7,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/open/True|0|[4]|[3]\", \"low/open/True|1|[4]|[]\", \"low/resolved/True|2|[]|[4]\", \"medium/open/True|3|[0]|[]\", \"medium/resolved/True|4|[2]|[0, 1]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 495
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":495}",
-      "right": true
-    },
-    {
-      "seed": 30083,
-      "step": 1,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[]|[3]\", \"medium/in_progress/False|1|[2, 3]|[]\", \"medium/in_progress/False|2|[]|[1]\", \"medium/open/False|3|[0, 4]|[1]\", \"medium/open/False|4|[]|[3]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 62675,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":308,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30052,
-      "step": 8,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/False|0|[6]|[]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[6]|[]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[6]|[5]\", \"medium/open/False|5|[4]|[]\", \"medium/open/False|6|[]|[0, 2, 4]\", \"medium/open/False|7|[]|[]\", \"medium/open/True|8|[]|[]\", \"medium/resolved/True|9|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 939
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":58330}",
-      "right": false
-    },
-    {
-      "seed": 30088,
-      "step": 7,
-      "style": "fields",
-      "after_mistake": "redundant_work",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[2]|[]\", \"low/open/False|1|[3]|[2]\", \"low/open/True|2|[1]|[0]\", \"medium/open/True|3|[4]|[1]\", \"medium/resolved/True|4|[]|[3]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 9529
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2274}",
-      "right": false
-    },
-    {
-      "seed": 30096,
-      "step": 9,
-      "style": "fields",
-      "after_mistake": "needless_admin",
-      "queue_size": 5,
-      "state": "[\"low/open/False\", \"low/open/False\", \"low/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 43185,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":43185}",
-      "right": false
-    },
-    {
-      "seed": 30071,
-      "step": 5,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/in_progress/False|0|[4]|[]\", \"high/resolved/True|1|[]|[]\", \"low/resolved/True|2|[7]|[5]\", \"medium/in_progress/True|3|[]|[]\", \"medium/open/False|4|[]|[0, 5]\", \"medium/open/True|5|[2, 4]|[]\", \"medium/open/True|6|[]|[]\", \"medium/resolved/True|7|[]|[2]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 572
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3598}",
-      "right": false
-    },
-    {
-      "seed": 30017,
-      "step": 9,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/in_progress/True|0|[5]|[]\", \"high/open/False|1|[5]|[]\", \"low/open/False|2|[3, 5]|[]\", \"medium/open/False|3|[]|[2]\", \"medium/open/False|4|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/resolved/True|5|[]|[0, 1, 2]\", \"medium/resolved/True|6|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 67723
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":67723}",
-      "right": true
-    },
-    {
-      "seed": 30062,
-      "step": 6,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/in_progress/True|0|[2]|[]\", \"low/open/True|1|[2]|[]\", \"low/resolved/True|2|[]|[0, 1]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 5261
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5261}",
-      "right": true
-    },
-    {
-      "seed": 30023,
-      "step": 8,
-      "style": "canonical",
-      "after_mistake": "redundant_work",
+      "style": "freeform",
+      "after_mistake": "unknown_ticket",
       "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/resolved/True|1|[4]|[]\", \"low/resolved/True|2|[]|[]\", \"low/resolved/True|2|[]|[]\", \"medium/open/False|3|[4]|[]\", \"medium/resolved/True|4|[]|[1, 3]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 6252,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":6252,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30095,
-      "step": 12,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True\", \"high/resolved/True\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"medium/in_progress/True\", \"medium/open/False\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 259
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":259}",
-      "right": true
-    },
-    {
-      "seed": 30065,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"high/in_progress/False\", \"high/in_progress/True\", \"high/resolved/True\", \"low/resolved/True\", \"medium/open/False\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 673
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":673}",
-      "right": true
-    },
-    {
-      "seed": 30036,
-      "step": 11,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/True|0|[2, 5]|[]\", \"high/open/True|1|[]|[5]\", \"high/resolved/True|2|[]|[0]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/False|4|[]|[]\", \"low/open/True|5|[1]|[0]\", \"medium/in_progress/True|6|[]|[]\", \"medium/open/False|7|[]|[]\"]",
+      "state": "[\"high/resolved/True|0|[]|[]\", \"low/in_progress/True|1|[5]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/open/True|3|[6]|[]\", \"medium/resolved/True|4|[5, 6]|[]\", \"medium/resolved/True|5|[]|[1, 4]\", \"medium/resolved/True|6|[]|[3, 4]\"]",
       "expert": {
         "action": "start_work",
-        "ticket_id": 27185
+        "ticket_id": 558
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":27185}",
-      "right": true
-    },
-    {
-      "seed": 30047,
-      "step": 2,
-      "style": "brief",
-      "after_mistake": "blocked_work",
-      "queue_size": 5,
-      "state": "[\"high/in_progress/False|0|[]|[2, 3]\", \"high/in_progress/False|1|[]|[3, 4]\", \"low/in_progress/False|2|[0]|[]\", \"low/open/False|3|[0, 1]|[]\", \"low/open/False|4|[1]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 1855,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7243}",
-      "right": false
-    },
-    {
-      "seed": 30003,
-      "step": 15,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[]|[2, 2, 5, 6]\", \"high/resolved/True|1|[]|[]\", \"low/open/True|2|[0, 3]|[]\", \"low/open/True|2|[0, 3]|[]\", \"low/resolved/True|3|[]|[2, 2, 4, 5, 6]\", \"medium/in_progress/True|4|[3]|[]\", \"medium/open/False|5|[0, 3]|[]\", \"medium/open/True|6|[0, 3]|[]\", \"medium/resolved/True|7|[]|[]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 480
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":480}",
-      "right": false
-    },
-    {
-      "seed": 30051,
-      "step": 8,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"high/resolved/True|0|[2]|[]\", \"high/resolved/True|1|[3]|[]\", \"high/resolved/True|2|[]|[0, 4]\", \"high/resolved/True|3|[]|[1]\", \"low/in_progress/True|4|[2]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 88103
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":88103}",
-      "right": true
-    },
-    {
-      "seed": 30023,
-      "step": 9,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/resolved/True|1|[4]|[]\", \"low/resolved/True|2|[]|[]\", \"low/resolved/True|2|[]|[]\", \"medium/open/True|3|[4]|[]\", \"medium/resolved/True|4|[]|[1, 3]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 6252
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":6252}",
-      "right": true
-    },
-    {
-      "seed": 30042,
-      "step": 8,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[]|[1]\", \"low/open/False|1|[0, 5]|[2]\", \"low/open/False|2|[1, 4]|[3]\", \"medium/open/False|3|[2]|[]\", \"medium/open/False|4|[6]|[2]\", \"medium/open/False|5|[]|[1]\", \"medium/open/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 5592
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":5592}",
-      "right": true
-    },
-    {
-      "seed": 30073,
-      "step": 13,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"high/resolved/True|0|[4]|[]\", \"low/in_progress/True|1|[2]|[]\", \"low/resolved/True|2|[5]|[1]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/resolved/True|4|[5]|[0]\", \"medium/resolved/True|5|[7]|[2, 4]\", \"medium/resolved/True|6|[7]|[]\", \"medium/resolved/True|7|[]|[5, 6]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 8307
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":8307}",
-      "right": true
-    },
-    {
-      "seed": 30033,
-      "step": 4,
-      "style": "fields",
-      "after_mistake": "skipped_step",
-      "queue_size": 10,
-      "state": "[\"high/in_progress/True|0|[]|[]\", \"low/in_progress/True|1|[4]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/open/False|3|[4]|[6]\", \"low/open/False|4|[7]|[1, 3, 9]\", \"low/open/True|5|[]|[]\", \"medium/in_progress/True|6|[3]|[]\", \"medium/in_progress/True|7|[]|[4]\", \"medium/in_progress/True|8|[]|[]\", \"medium/open/False|9|[4]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 35688
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":35688}",
-      "right": true
-    },
-    {
-      "seed": 30107,
-      "step": 13,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"low/open/True|0|[]|[2]\", \"low/resolved/True|1|[]|[3]\", \"medium/open/False|2|[0, 3, 4]|[]\", \"medium/resolved/True|3|[1]|[2]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 51280
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":17040,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30084,
-      "step": 3,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"high/open/True|0|[3, 5]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"medium/in_progress/True|3|[]|[0]\", \"medium/in_progress/True|4|[]|[5]\", \"medium/open/False|5|[4, 7]|[0]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[]|[5]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 150
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":287,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30112,
-      "step": 4,
-      "style": "fields",
-      "after_mistake": "needless_admin",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[6]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[]|[6]\", \"low/in_progress/True|3|[]|[]\", \"low/resolved/True|4|[5]|[]\", \"low/resolved/True|5|[]|[4]\", \"medium/open/True|6|[0, 2]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 6113
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":2661}",
-      "right": false
-    },
-    {
-      "seed": 30114,
-      "step": 15,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"low/open/False|0|[1, 7]|[]\", \"low/open/True|1|[]|[0, 5]\", \"low/open/True|2|[]|[]\", \"low/resolved/True|3|[7]|[]\", \"low/resolved/True|3|[7]|[]\", \"low/resolved/True|4|[]|[]\", \"medium/open/True|5|[1]|[]\", \"medium/resolved/True|6|[7]|[]\", \"medium/resolved/True|7|[]|[0, 3, 3, 6]\", \"medium/resolved/True|8|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 4659
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":638}",
-      "right": false
-    },
-    {
-      "seed": 30103,
-      "step": 10,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/in_progress/True|0|[1]|[]\", \"low/resolved/True|1|[]|[0, 2]\", \"medium/resolved/True|2|[1]|[]\", \"medium/resolved/True|3|[]|[]\", \"medium/resolved/True|3|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 12071
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":2790}",
-      "right": false
-    },
-    {
-      "seed": 30015,
-      "step": 21,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/open/False|1|[2, 5]|[]\", \"low/open/False|2|[]|[1]\", \"low/open/False|3|[]|[]\", \"low/open/True|4|[]|[5]\", \"medium/open/False|5|[4]|[1]\", \"medium/open/True|6|[]|[]\", \"medium/resolved/True|7|[]|[]\", \"medium/resolved/True|7|[]|[]\", \"medium/resolved/True|7|[]|[]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 92826
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":283,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30084,
-      "step": 4,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"high/open/True|0|[4, 7]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"low/in_progress/True|2|[]|[]\", \"medium/in_progress/True|3|[]|[4]\", \"medium/open/False|4|[3, 6]|[0]\", \"medium/open/False|5|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[0]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 521,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":287,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30070,
-      "step": 1,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/open/False|1|[]|[4, 7]\", \"high/open/True|2|[3, 4]|[]\", \"high/open/True|3|[]|[2]\", \"low/in_progress/True|4|[1, 8]|[2]\", \"low/in_progress/True|5|[7]|[]\", \"low/in_progress/True|6|[]|[]\", \"low/open/False|7|[1]|[5]\", \"low/open/True|8|[]|[4]\", \"medium/in_progress/True|9|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 484
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":484}",
-      "right": false
-    },
-    {
-      "seed": 30022,
-      "step": 13,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/in_progress/True|0|[7]|[6]\", \"low/open/False|1|[3]|[2]\", \"low/open/True|2|[1]|[]\", \"low/open/True|3|[4]|[1]\", \"low/open/True|4|[6]|[3]\", \"low/resolved/True|5|[]|[]\", \"low/resolved/True|5|[]|[]\", \"low/resolved/True|5|[]|[]\", \"low/resolved/True|5|[]|[]\", \"medium/open/False|6|[0]|[4]\", \"medium/resolved/True|7|[]|[0]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 71924
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":268,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30004,
-      "step": 23,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[2, 4]|[]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[]|[0]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/resolved/True|4|[]|[0]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 65847,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":4856}",
-      "right": false
-    },
-    {
-      "seed": 30081,
-      "step": 2,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[5]|[]\", \"high/open/False|1|[6]|[]\", \"high/open/False|2|[]|[5]\", \"high/open/False|2|[]|[5]\", \"high/open/False|3|[]|[]\", \"high/open/True|4|[]|[]\", \"low/open/False|5|[2, 2]|[0]\", \"medium/open/False|6|[]|[1]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 6570
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":8696}",
-      "right": false
-    },
-    {
-      "seed": 30054,
-      "step": 5,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[3]|[2]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[0, 4, 4]|[]\", \"medium/resolved/True|3|[5]|[0]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|5|[]|[3]\", \"medium/resolved/True|6|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 5040
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5040}",
-      "right": true
-    },
-    {
-      "seed": 30106,
-      "step": 4,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/True\", \"high/resolved/True\", \"high/resolved/True\", \"low/in_progress/True\", \"low/open/False\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 57711
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":57711}",
-      "right": false
-    },
-    {
-      "seed": 30089,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[]|[]\", \"high/open/True|1|[5]|[4]\", \"low/open/False|2|[5]|[]\", \"low/open/False|3|[]|[]\", \"low/open/True|4|[1]|[]\", \"low/open/True|5|[7]|[1, 2]\", \"low/open/True|6|[7]|[]\", \"low/open/True|7|[]|[5, 6]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 294,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":294,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30091,
-      "step": 3,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"low/resolved/True|0|[1, 2]|[]\", \"low/resolved/True|1|[]|[0, 6]\", \"low/resolved/True|2|[]|[0]\", \"low/resolved/True|3|[]|[5]\", \"low/resolved/True|4|[]|[]\", \"medium/in_progress/True|5|[3]|[]\", \"medium/resolved/True|6|[1]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 279
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":279}",
-      "right": false
-    },
-    {
-      "seed": 30051,
-      "step": 3,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"high/in_progress/True|0|[3]|[]\", \"high/in_progress/True|1|[]|[2, 4]\", \"high/open/False|2|[1]|[]\", \"high/resolved/True|3|[]|[0]\", \"low/in_progress/True|4|[1]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 25308
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":4983,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30108,
-      "step": 1,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/open/False|0|[]|[1]\", \"low/open/True|1|[0, 3]|[]\", \"low/open/True|2|[]|[]\", \"medium/open/False|3|[4]|[1]\", \"medium/open/True|4|[]|[3]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 866
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":225,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30066,
-      "step": 4,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[2, 7]|[1, 5]\", \"high/resolved/True|1|[0, 7]|[6]\", \"high/resolved/True|2|[]|[0, 5, 7]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/True|4|[7]|[]\", \"low/resolved/True|5|[0, 2]|[]\", \"low/resolved/True|6|[1, 7]|[]\", \"low/resolved/True|7|[2]|[0, 1, 4, 6]\", \"low/resolved/True|8|[]|[]\", \"medium/resolved/True|9|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 31287
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":31287}",
-      "right": true
-    },
-    {
-      "seed": 30008,
-      "step": 2,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/open/True|0|[2]|[]\", \"low/resolved/True|1|[2, 3]|[]\", \"low/resolved/True|2|[4]|[0, 1, 3]\", \"low/resolved/True|3|[2]|[1]\", \"low/resolved/True|4|[]|[2]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 6941
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":6941}",
-      "right": true
-    },
-    {
-      "seed": 30003,
-      "step": 2,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/open/True|1|[]|[2, 2, 4, 7]\", \"low/open/True|2|[1, 3]|[]\", \"low/open/True|2|[1, 3]|[]\", \"low/open/True|3|[]|[2, 2, 4, 5, 7]\", \"medium/open/False|4|[1, 3]|[]\", \"medium/open/False|5|[3]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[1, 3]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 200
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":6199}",
-      "right": false
-    },
-    {
-      "seed": 30098,
-      "step": 4,
-      "style": "tags",
-      "after_mistake": "blocked_work",
-      "queue_size": 5,
-      "state": "[\"high/in_progress/True|0|[1]|[2]\", \"high/in_progress/True|1|[4]|[0]\", \"medium/in_progress/True|2|[0]|[3]\", \"medium/in_progress/True|3|[2]|[]\", \"medium/resolved/True|4|[]|[1]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 4928
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4928}",
-      "right": true
-    },
-    {
-      "seed": 30061,
-      "step": 7,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/in_progress/True|0|[7]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[3, 7]|[]\", \"low/in_progress/True|3|[]|[2, 6]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[3]|[]\", \"medium/resolved/True|7|[]|[0, 2]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 338
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":66601}",
-      "right": false
-    },
-    {
-      "seed": 30019,
-      "step": 18,
-      "style": "canonical",
-      "after_mistake": "blocked_work",
-      "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[]|[2, 3]\", \"low/in_progress/True|1|[]|[]\", \"medium/open/False|2|[0, 7]|[3]\", \"medium/open/True|3|[0, 2]|[]\", \"medium/open/True|4|[8]|[]\", \"medium/open/True|5|[]|[]\", \"medium/resolved/True|6|[8]|[]\", \"medium/resolved/True|7|[]|[2]\", \"medium/resolved/True|8|[]|[4, 6]\", \"medium/resolved/True|9|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 3646,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2227}",
-      "right": false
-    },
-    {
-      "seed": 30117,
-      "step": 13,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/in_progress/True|0|[3, 4]|[1]\", \"high/open/True|1|[0]|[]\", \"high/resolved/True|2|[]|[]\", \"medium/resolved/True|3|[5]|[0]\", \"medium/resolved/True|4|[]|[0]\", \"medium/resolved/True|5|[]|[3]\", \"medium/resolved/True|6|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 124
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":124}",
-      "right": true
-    },
-    {
-      "seed": 30082,
-      "step": 3,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/in_progress/False|0|[1, 2]|[]\", \"low/open/False|1|[]|[0]\", \"medium/in_progress/True|2|[]|[0]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 287
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":681}",
-      "right": false
-    },
-    {
-      "seed": 30109,
-      "step": 9,
-      "style": "canonical",
-      "after_mistake": "redundant_work",
-      "queue_size": 7,
-      "state": "[\"low/in_progress/True|0|[3, 5]|[]\", \"low/in_progress/True|1|[]|[4]\", \"low/open/True|2|[6]|[]\", \"low/resolved/True|3|[]|[0, 5, 6]\", \"medium/open/False|4|[1, 5]|[]\", \"medium/resolved/True|5|[3]|[0, 4]\", \"medium/resolved/True|6|[3]|[2]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 985
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":717,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30013,
-      "step": 15,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[]|[1, 3]\", \"low/open/False|1|[0]|[]\", \"low/open/False|2|[3]|[]\", \"medium/resolved/True|3|[0]|[2, 4]\", \"medium/resolved/True|4|[3]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 511,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":7054}",
-      "right": false
-    },
-    {
-      "seed": 30037,
-      "step": 8,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"high/resolved/True\", \"medium/open/False\", \"medium/open/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 926
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":87035}",
-      "right": false
-    },
-    {
-      "seed": 30010,
-      "step": 2,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/in_progress/True|0|[5]|[]\", \"high/resolved/True|1|[5]|[]\", \"low/open/True|2|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/resolved/True|5|[]|[0, 1]\", \"medium/resolved/True|6|[]|[]\", \"medium/resolved/True|6|[]|[]\", \"medium/resolved/True|6|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 75396
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":75396}",
-      "right": true
-    },
-    {
-      "seed": 30035,
-      "step": 6,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/in_progress/True|0|[]|[1]\", \"medium/open/False|1|[0, 2]|[]\", \"medium/resolved/True|2|[]|[1]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 743
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4150}",
-      "right": false
-    },
-    {
-      "seed": 30082,
-      "step": 4,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/in_progress/False|0|[1, 2]|[]\", \"low/open/False|1|[]|[0]\", \"medium/resolved/True|2|[]|[0]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 681,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":681}",
-      "right": false
-    },
-    {
-      "seed": 30013,
-      "step": 5,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[]|[1, 5]\", \"low/open/False|1|[0]|[]\", \"low/open/False|2|[5]|[]\", \"medium/in_progress/True|3|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/open/True|5|[0]|[2, 6]\", \"medium/open/True|6|[5]|[]\", \"medium/open/True|7|[]|[]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 683
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7054}",
-      "right": false
-    },
-    {
-      "seed": 30004,
-      "step": 1,
-      "style": "roster",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/open/False|0|[2, 4]|[]\", \"high/open/False|1|[]|[]\", \"low/open/False|2|[]|[0]\", \"low/open/False|3|[]|[]\", \"low/open/False|3|[]|[]\", \"low/open/False|3|[]|[]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[]|[0]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 3833,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":442,\"assignee\":\"Agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30094,
-      "step": 3,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"high/open/True|0|[1, 2]|[]\", \"high/resolved/True|1|[]|[0]\", \"low/open/True|2|[]|[0]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 23430
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":97510}",
-      "right": false
-    },
-    {
-      "seed": 30001,
-      "step": 22,
-      "style": "tags",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[2]|[]\", \"high/resolved/True|1|[]|[]\", \"high/resolved/True|1|[]|[]\", \"low/resolved/True|2|[]|[0, 3]\", \"medium/open/False|3|[2]|[]\", \"medium/resolved/True|4|[5]|[]\", \"medium/resolved/True|5|[]|[4]\", \"medium/resolved/True|6|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 2673,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2673}",
-      "right": false
-    },
-    {
-      "seed": 30020,
-      "step": 6,
-      "style": "tags",
-      "after_mistake": "redundant_work",
-      "queue_size": 7,
-      "state": "[\"high/open/False|0|[4]|[2]\", \"high/open/False|1|[3]|[5]\", \"high/open/True|2|[0]|[3]\", \"high/open/True|3|[2]|[1]\", \"high/open/True|4|[6]|[0]\", \"medium/open/True|5|[1]|[]\", \"medium/resolved/True|6|[]|[4]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 336
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":6666}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":50252}",
       "right": false
     },
     {
@@ -2076,234 +328,1983 @@
       "right": true
     },
     {
-      "seed": 30071,
-      "step": 11,
-      "style": "canonical",
+      "seed": 30014,
+      "step": 21,
+      "style": "freeform",
       "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[5]|[]\", \"high/resolved/True|1|[]|[]\", \"low/resolved/True|2|[6]|[3]\", \"medium/open/True|3|[2, 5]|[]\", \"medium/open/True|4|[]|[]\", \"medium/resolved/True|5|[]|[0, 3]\", \"medium/resolved/True|6|[]|[2]\", \"medium/resolved/True|7|[]|[]\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 26256
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":26256,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30095,
-      "step": 3,
-      "style": "canonical",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 7,
-      "state": "[\"high/open/False\", \"high/open/True\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"medium/open/False\", \"medium/open/False\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 735
-      },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":735}",
-      "right": true
-    },
-    {
-      "seed": 30045,
-      "step": 7,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 8,
-      "state": "[\"high/resolved/True|0|[6]|[]\", \"high/resolved/True|1|[]|[3]\", \"high/resolved/True|2|[]|[5]\", \"low/in_progress/True|3|[1]|[]\", \"medium/in_progress/True|4|[5]|[]\", \"medium/resolved/True|5|[2]|[4]\", \"medium/resolved/True|6|[]|[0]\", \"medium/resolved/True|7|[]|[]\"]",
+      "queue_size": 11,
+      "state": "[\"low/in_progress/True|0|[]|[]\", \"low/open/False|1|[5]|[4]\", \"low/open/False|2|[]|[]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/open/False|4|[1]|[]\", \"medium/resolved/True|5|[6]|[1]\", \"medium/resolved/True|6|[7]|[5]\", \"medium/resolved/True|7|[]|[6]\", \"medium/resolved/True|8|[]|[]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 122
+        "ticket_id": 8150
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":122}",
-      "right": true
-    },
-    {
-      "seed": 30021,
-      "step": 15,
-      "style": "tags",
-      "after_mistake": "unknown_ticket",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[3]|[1, 4]\", \"high/resolved/True|1|[0]|[5]\", \"high/resolved/True|2|[3]|[]\", \"high/resolved/True|3|[]|[0, 2]\", \"low/in_progress/False|4|[0]|[]\", \"medium/in_progress/False|5|[1]|[6]\", \"medium/in_progress/True|6|[5]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 34800,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":34800}",
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":8150}",
       "right": false
     },
     {
-      "seed": 30072,
+      "seed": 30063,
+      "step": 6,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/False|0|[3]|[4]\", \"low/open/False|1|[]|[3]\", \"low/open/False|2|[]|[5]\", \"medium/in_progress/False|3|[1, 5]|[0]\", \"medium/in_progress/False|4|[0, 6]|[]\", \"medium/open/False|5|[2]|[3]\", \"medium/resolved/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 714,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":55417}",
+      "right": false
+    },
+    {
+      "seed": 30091,
+      "step": 8,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/open/False|0|[3, 4]|[]\", \"high/open/False|1|[]|[5]\", \"high/open/True|2|[]|[]\", \"high/resolved/True|3|[]|[0, 6]\", \"high/resolved/True|4|[]|[0]\", \"medium/in_progress/True|5|[1]|[]\", \"medium/open/True|6|[3]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 1804
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":1283}",
+      "right": false
+    },
+    {
+      "seed": 30108,
+      "step": 4,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/open/False|0|[]|[1]\", \"low/open/True|1|[0, 3]|[]\", \"low/open/True|2|[]|[]\", \"medium/open/True|3|[4]|[1]\", \"medium/resolved/True|4|[]|[3]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 4190
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":4881}",
+      "right": false
+    },
+    {
+      "seed": 30019,
+      "step": 18,
+      "style": "canonical",
+      "after_mistake": "blocked_work",
+      "queue_size": 10,
+      "state": "[\"high/resolved/True|0|[]|[2, 3]\", \"low/in_progress/True|1|[]|[]\", \"medium/open/False|2|[0, 7]|[3]\", \"medium/open/True|3|[0, 2]|[]\", \"medium/open/True|4|[8]|[]\", \"medium/open/True|5|[]|[]\", \"medium/resolved/True|6|[8]|[]\", \"medium/resolved/True|7|[]|[2]\", \"medium/resolved/True|8|[]|[4, 6]\", \"medium/resolved/True|9|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 5086,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3561}",
+      "right": false
+    },
+    {
+      "seed": 30067,
+      "step": 2,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/resolved/True\", \"high/resolved/True\", \"low/open/True\", \"medium/in_progress/True\", \"medium/in_progress/True\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 981
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":981}",
+      "right": true
+    },
+    {
+      "seed": 30085,
+      "step": 4,
+      "style": "tags",
+      "after_mistake": "skipped_step",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2, 3, 5]|[]\", \"high/open/False|1|[]|[2]\", \"low/open/False|2|[1]|[0]\", \"low/open/False|3|[]|[0]\", \"low/open/False|4|[]|[]\", \"low/open/False|4|[]|[]\", \"medium/open/False|5|[]|[0]\", \"medium/open/False|6|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 1557,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":7224,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30060,
+      "step": 10,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/resolved/True|0|[2]|[1]\", \"high/resolved/True|1|[0]|[4]\", \"high/resolved/True|2|[]|[0]\", \"low/in_progress/True|3|[4]|[]\", \"medium/in_progress/False|4|[1]|[3]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 148,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":148}",
+      "right": false
+    },
+    {
+      "seed": 30039,
+      "step": 1,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/resolved/True\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 549,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":3417,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30107,
       "step": 8,
       "style": "canonical",
       "after_mistake": "",
       "queue_size": 8,
-      "state": "[\"high/open/True|0|[2]|[4]\", \"low/in_progress/False|1|[]|[2]\", \"low/in_progress/True|2|[1, 6]|[0]\", \"low/open/True|3|[]|[]\", \"medium/open/True|4|[0]|[]\", \"medium/resolved/True|5|[6]|[]\", \"medium/resolved/True|6|[]|[2, 5]\", \"medium/resolved/True|7|[]|[]\"]",
+      "state": "[\"low/in_progress/False|0|[]|[2]\", \"low/open/False|1|[]|[3]\", \"medium/in_progress/False|2|[0]|[3]\", \"medium/open/False|3|[1, 2, 4]|[]\", \"medium/resolved/True|4|[]|[3]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
       "expert": {
         "action": "assign_ticket",
-        "ticket_id": 474,
+        "ticket_id": 6297,
         "assignee": "agent"
       },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":739,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4219}",
       "right": false
     },
     {
-      "seed": 30079,
+      "seed": 30117,
+      "step": 11,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/open/True|0|[2]|[]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[3, 4]|[0]\", \"medium/resolved/True|3|[5]|[2]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|5|[]|[3]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 497,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":864}",
+      "right": false
+    },
+    {
+      "seed": 30086,
+      "step": 4,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/True|0|[6]|[3]\", \"low/open/False|1|[3]|[]\", \"low/open/False|2|[]|[]\", \"low/open/True|3|[0]|[1]\", \"low/resolved/True|4|[]|[5]\", \"medium/in_progress/True|5|[4]|[6]\", \"medium/in_progress/True|6|[5]|[0]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 3801
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":5455,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30101,
+      "step": 15,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[1]|[]\", \"high/resolved/True|1|[4]|[0]\", \"high/resolved/True|2|[5]|[]\", \"low/open/True|3|[4]|[]\", \"low/resolved/True|4|[5]|[1, 3, 6]\", \"low/resolved/True|5|[]|[2, 4]\", \"medium/resolved/True|6|[4]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 6388
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5765}",
+      "right": false
+    },
+    {
+      "seed": 30049,
       "step": 11,
       "style": "canonical",
       "after_mistake": "",
       "queue_size": 11,
-      "state": "[\"low/in_progress/True|0|[1, 5, 6]|[]\", \"low/in_progress/True|1|[]|[0]\", \"low/in_progress/True|2|[]|[5]\", \"low/in_progress/True|2|[]|[5]\", \"low/resolved/True|3|[]|[6]\", \"low/resolved/True|4|[]|[]\", \"low/resolved/True|4|[]|[]\", \"medium/open/True|5|[2, 2]|[0]\", \"medium/resolved/True|6|[3]|[0]\", \"medium/resolved/True|7|[]|[]\", \"medium/resolved/True|7|[]|[]\"]",
+      "state": "[\"high/open/False|0|[8]|[]\", \"high/resolved/True|1|[2]|[5]\", \"high/resolved/True|2|[6]|[1]\", \"low/in_progress/True|3|[]|[]\", \"low/in_progress/True|3|[]|[]\", \"low/open/False|4|[]|[]\", \"low/open/True|5|[1]|[8]\", \"low/resolved/True|6|[]|[2]\", \"low/resolved/True|7|[]|[]\", \"low/resolved/True|7|[]|[]\", \"medium/in_progress/True|8|[5]|[0]\"]",
       "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 7313
+        "action": "assign_ticket",
+        "ticket_id": 16317,
+        "assignee": "agent"
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7313}",
-      "right": true
-    },
-    {
-      "seed": 30006,
-      "step": 5,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/in_progress/False|1|[4]|[5]\", \"low/in_progress/False|2|[]|[]\", \"low/in_progress/True|3|[5, 6]|[]\", \"low/in_progress/True|4|[]|[1]\", \"low/open/True|5|[1]|[3]\", \"medium/resolved/True|6|[]|[3]\"]",
-      "expert": {
-        "action": "resolve_ticket",
-        "ticket_id": 481
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":1101,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":5545,\"assignee\":\"agent\"}",
       "right": false
     },
     {
-      "seed": 30066,
-      "step": 3,
-      "style": "canonical",
-      "after_mistake": "",
+      "seed": 30012,
+      "step": 12,
+      "style": "tags",
+      "after_mistake": "blocked_work",
       "queue_size": 10,
-      "state": "[\"high/resolved/True|0|[2, 7]|[1, 5]\", \"high/resolved/True|1|[0, 7]|[6]\", \"high/resolved/True|2|[]|[0, 5, 7]\", \"high/resolved/True|3|[]|[]\", \"low/open/True|4|[7]|[]\", \"low/resolved/True|5|[0, 2]|[]\", \"low/resolved/True|6|[1, 7]|[]\", \"low/resolved/True|7|[2]|[0, 1, 4, 6]\", \"low/resolved/True|8|[]|[]\", \"medium/resolved/True|9|[]|[]\"]",
+      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/resolved/True|1|[]|[5]\", \"high/resolved/True|2|[]|[]\", \"low/open/False|3|[5]|[6]\", \"low/open/False|4|[]|[]\", \"low/open/True|5|[1]|[3]\", \"low/open/True|6|[3]|[7]\", \"low/open/True|7|[6]|[]\", \"low/open/True|8|[]|[]\", \"medium/open/True|9|[]|[]\"]",
       "expert": {
-        "action": "start_work",
-        "ticket_id": 31287
+        "action": "resolve_ticket",
+        "ticket_id": 70720
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":31287}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":70720}",
       "right": true
     },
     {
-      "seed": 30092,
+      "seed": 30106,
+      "step": 7,
+      "style": "tags",
+      "after_mistake": "wrong_order",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/False\", \"high/in_progress/True\", \"high/resolved/True\", \"low/in_progress/False\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 7099
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7119,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30003,
+      "step": 2,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[]|[1, 4, 4, 8]\", \"high/open/False|1|[0, 6]|[]\", \"high/open/False|2|[6]|[]\", \"high/open/False|3|[]|[]\", \"high/open/True|4|[0, 6]|[]\", \"high/open/True|4|[0, 6]|[]\", \"high/open/True|5|[]|[]\", \"low/open/True|6|[]|[1, 2, 4, 4, 8]\", \"medium/open/False|7|[]|[]\", \"medium/open/True|8|[0, 6]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 656
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":200,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30018,
+      "step": 2,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/open/True|0|[1, 3]|[]\", \"low/in_progress/True|1|[]|[0]\", \"low/resolved/True|2|[]|[]\", \"medium/resolved/True|3|[]|[0]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 671
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":77102}",
+      "right": false
+    },
+    {
+      "seed": 30078,
+      "step": 8,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/True\", \"medium/in_progress/True\", \"medium/open/False\", \"medium/open/False\", \"medium/open/True\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 447
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":447}",
+      "right": true
+    },
+    {
+      "seed": 30000,
+      "step": 2,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/False\", \"low/open/False\", \"low/open/False\", \"low/open/False\", \"medium/open/False\", \"medium/open/False\", \"medium/open/False\", \"medium/open/True\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 7011
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":7011}",
+      "right": true
+    },
+    {
+      "seed": 30095,
+      "step": 19,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/True\", \"high/open/False\", \"high/resolved/True\", \"high/resolved/True\", \"high/resolved/True\", \"high/resolved/True\", \"low/open/False\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 3002
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3002}",
+      "right": true
+    },
+    {
+      "seed": 30063,
+      "step": 13,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/False|0|[4]|[3]\", \"low/open/True|1|[]|[4]\", \"low/resolved/True|2|[]|[5]\", \"medium/in_progress/False|3|[0, 6]|[]\", \"medium/in_progress/False|4|[1, 5]|[0]\", \"medium/resolved/True|5|[2]|[4]\", \"medium/resolved/True|6|[]|[3]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 6097
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":6097}",
+      "right": true
+    },
+    {
+      "seed": 30046,
+      "step": 1,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"low/in_progress/True|0|[1, 2]|[]\", \"low/in_progress/True|1|[]|[0]\", \"low/open/True|2|[]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 4850
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4850}",
+      "right": true
+    },
+    {
+      "seed": 30062,
+      "step": 4,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"low/in_progress/True|0|[]|[1, 1]\", \"low/open/True|1|[0]|[]\", \"low/open/True|1|[0]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 542
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":542}",
+      "right": true
+    },
+    {
+      "seed": 30013,
+      "step": 1,
+      "style": "ledger",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2]|[]\", \"low/open/False|1|[4]|[]\", \"low/open/True|2|[]|[0, 4]\", \"medium/open/False|3|[]|[]\", \"medium/open/False|3|[]|[]\", \"medium/open/True|4|[2]|[1, 5]\", \"medium/open/True|5|[4]|[]\", \"medium/open/True|6|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 2900
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":683,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30036,
+      "step": 2,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/False|0|[]|[]\", \"high/open/False|1|[]|[9]\", \"high/open/True|2|[7, 9]|[]\", \"high/open/True|3|[]|[]\", \"high/resolved/True|4|[]|[]\", \"low/in_progress/False|5|[]|[]\", \"medium/in_progress/True|6|[]|[]\", \"medium/open/False|7|[]|[2]\", \"medium/open/False|8|[]|[]\", \"medium/open/True|9|[1]|[2]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 194
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":27185,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30109,
+      "step": 14,
+      "style": "canonical",
+      "after_mistake": "needless_admin",
+      "queue_size": 7,
+      "state": "[\"low/open/False|0|[3, 5]|[]\", \"low/resolved/True|1|[4, 5]|[]\", \"low/resolved/True|2|[6]|[]\", \"low/resolved/True|3|[]|[0]\", \"low/resolved/True|4|[]|[1, 5, 6]\", \"medium/resolved/True|5|[4]|[0, 1]\", \"medium/resolved/True|6|[4]|[2]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 717,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":717,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30042,
+      "step": 1,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[5]|[]\", \"high/open/False|1|[6]|[5]\", \"high/open/False|2|[]|[4]\", \"high/open/False|2|[]|[4]\", \"high/open/False|3|[]|[]\", \"low/open/False|4|[2, 2]|[5]\", \"low/open/False|5|[1, 4]|[0]\", \"medium/open/False|6|[]|[1]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 757,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":95101,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30045,
+      "step": 2,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/True|0|[6]|[]\", \"high/in_progress/True|1|[7]|[]\", \"high/in_progress/True|2|[]|[6]\", \"high/in_progress/True|3|[]|[]\", \"high/resolved/True|4|[]|[5]\", \"low/in_progress/True|5|[4]|[]\", \"medium/in_progress/True|6|[2]|[0]\", \"medium/in_progress/True|7|[]|[1]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 2128
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":157}",
+      "right": false
+    },
+    {
+      "seed": 30026,
+      "step": 7,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/True|0|[2, 2]|[]\", \"high/open/True|1|[]|[]\", \"high/resolved/True|2|[]|[0]\", \"high/resolved/True|2|[]|[0]\", \"low/open/True|3|[4]|[]\", \"low/open/True|4|[]|[3]\", \"low/open/True|5|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 3882
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3882}",
+      "right": true
+    },
+    {
+      "seed": 30105,
+      "step": 8,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/resolved/True|0|[]|[]\", \"low/open/True|1|[3, 4]|[]\", \"medium/in_progress/True|2|[4]|[]\", \"medium/open/False|3|[]|[1]\", \"medium/resolved/True|4|[]|[1, 2]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 320
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":320}",
+      "right": true
+    },
+    {
+      "seed": 30087,
+      "step": 16,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"low/open/True|0|[1, 3]|[]\", \"low/open/True|1|[]|[0, 4, 5]\", \"low/open/True|2|[]|[]\", \"low/resolved/True|3|[]|[0, 4, 6]\", \"medium/open/False|4|[1, 3]|[]\", \"medium/open/True|5|[1]|[]\", \"medium/resolved/True|6|[3, 7]|[]\", \"medium/resolved/True|7|[]|[6]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 14677
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":721}",
+      "right": false
+    },
+    {
+      "seed": 30017,
+      "step": 13,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2]|[]\", \"high/open/False|0|[2]|[]\", \"low/open/False|1|[2, 3]|[]\", \"low/open/False|2|[]|[0, 0, 1]\", \"medium/resolved/True|3|[]|[1]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 86292,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":69606}",
+      "right": false
+    },
+    {
+      "seed": 30016,
       "step": 1,
       "style": "canonical",
       "after_mistake": "",
-      "queue_size": 11,
-      "state": "[\"low/open/False|0|[2]|[]\", \"low/open/False|1|[]|[]\", \"low/open/False|1|[]|[]\", \"medium/open/False|2|[5]|[0, 3]\", \"medium/open/False|3|[2]|[4]\", \"medium/open/False|4|[3]|[]\", \"medium/open/False|5|[]|[2]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/False|6|[]|[]\"]",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[1, 8]|[]\", \"high/open/False|1|[]|[0, 6]\", \"high/open/False|2|[]|[6]\", \"high/open/True|3|[]|[]\", \"low/in_progress/True|4|[6]|[]\", \"low/in_progress/True|5|[]|[]\", \"low/in_progress/True|5|[]|[]\", \"low/open/True|6|[1, 2]|[4]\", \"medium/open/False|7|[]|[]\", \"medium/open/True|8|[]|[0]\"]",
       "expert": {
         "action": "assign_ticket",
         "ticket_id": 240,
         "assignee": "agent"
       },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":240,\"assignee\":\"agent\"}",
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":560,\"assignee\":\"agent\"}",
       "right": true
     },
     {
-      "seed": 30052,
-      "step": 1,
-      "style": "ledger",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/False|0|[6]|[]\", \"high/open/False|1|[]|[]\", \"low/open/False|2|[6]|[]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[6]|[5]\", \"medium/open/False|5|[4]|[]\", \"medium/open/False|6|[]|[0, 2, 4]\", \"medium/open/False|7|[]|[]\", \"medium/open/False|7|[]|[]\", \"medium/open/False|7|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 58330,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":58330,\"assignee\":\"agent\"}",
-      "right": true
-    },
-    {
-      "seed": 30041,
-      "step": 1,
-      "style": "brief",
-      "after_mistake": "",
-      "queue_size": 5,
-      "state": "[\"low/open/False|0|[3]|[4]\", \"low/open/False|1|[]|[3]\", \"low/open/True|2|[3]|[]\", \"medium/open/True|3|[1]|[0, 2]\", \"medium/open/True|4|[0]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 338,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":495,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30115,
-      "step": 6,
-      "style": "canonical",
-      "after_mistake": "",
-      "queue_size": 7,
-      "state": "[\"high/resolved/True\", \"low/in_progress/True\", \"low/open/False\", \"low/open/True\", \"low/open/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
-      "expert": {
-        "action": "start_work",
-        "ticket_id": 419
-      },
-      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":419,\"assignee\":\"agent\"}",
-      "right": false
-    },
-    {
-      "seed": 30012,
-      "step": 1,
-      "style": "fields",
-      "after_mistake": "",
-      "queue_size": 10,
-      "state": "[\"high/open/False|0|[]|[]\", \"high/open/False|0|[]|[]\", \"high/open/True|1|[]|[4]\", \"low/open/False|2|[4]|[5]\", \"low/open/False|3|[]|[]\", \"low/open/True|4|[1]|[2]\", \"low/open/True|5|[2]|[6]\", \"low/open/True|6|[5]|[]\", \"low/open/True|7|[]|[]\", \"medium/open/True|8|[]|[]\"]",
-      "expert": {
-        "action": "assign_ticket",
-        "ticket_id": 671,
-        "assignee": "agent"
-      },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":671}",
-      "right": false
-    },
-    {
-      "seed": 30082,
+      "seed": 30061,
       "step": 5,
       "style": "roster",
       "after_mistake": "",
-      "queue_size": 3,
-      "state": "[\"low/in_progress/False|0|[1, 2]|[]\", \"low/open/True|1|[]|[0]\", \"medium/resolved/True|2|[]|[0]\"]",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[4]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[3, 4]|[]\", \"low/in_progress/True|3|[]|[2, 6]\", \"medium/in_progress/True|4|[]|[0, 2]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[3]|[]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 947,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":258,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30098,
+      "step": 5,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/in_progress/True|0|[4]|[3]\", \"high/resolved/True|1|[2]|[4]\", \"high/resolved/True|2|[]|[1]\", \"medium/in_progress/True|3|[0]|[]\", \"medium/in_progress/True|4|[1]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 94087
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":73437}",
+      "right": false
+    },
+    {
+      "seed": 30095,
+      "step": 4,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/True\", \"high/open/False\", \"high/open/False\", \"high/open/False\", \"high/open/False\", \"high/open/False\", \"low/open/False\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 366
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2022}",
+      "right": false
+    },
+    {
+      "seed": 30021,
+      "step": 6,
+      "style": "tags",
+      "after_mistake": "skipped_step",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/False|0|[5]|[6]\", \"high/open/False|1|[3]|[4, 5]\", \"high/open/True|2|[3]|[]\", \"high/resolved/True|3|[]|[1, 2]\", \"low/in_progress/False|4|[1]|[]\", \"medium/in_progress/False|5|[1]|[0]\", \"medium/in_progress/True|6|[0]|[]\"]",
       "expert": {
         "action": "start_work",
-        "ticket_id": 681
+        "ticket_id": 34028
       },
-      "answer": "{\"action\":\"start_work\",\"ticket_id\":681}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5676}",
+      "right": false
+    },
+    {
+      "seed": 30058,
+      "step": 3,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/in_progress/False|0|[1]|[]\", \"high/in_progress/True|1|[]|[0, 2]\", \"high/open/False|2|[1]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 5406
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5406}",
       "right": true
     },
     {
-      "seed": 30104,
-      "step": 8,
-      "style": "brief",
+      "seed": 30107,
+      "step": 1,
+      "style": "canonical",
       "after_mistake": "",
       "queue_size": 8,
-      "state": "[\"high/in_progress/True|0|[5]|[]\", \"high/resolved/True|1|[]|[]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/False|2|[]|[]\", \"low/open/True|3|[5]|[]\", \"low/resolved/True|4|[]|[6]\", \"medium/in_progress/False|5|[]|[0, 3]\", \"medium/resolved/True|6|[4]|[]\"]",
+      "state": "[\"low/in_progress/False|0|[]|[2]\", \"low/open/False|1|[]|[3]\", \"medium/in_progress/False|2|[0]|[3]\", \"medium/open/False|3|[1, 2, 5]|[]\", \"medium/open/False|4|[]|[]\", \"medium/open/True|5|[]|[3]\", \"medium/open/True|6|[]|[]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 291
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":291,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30055,
+      "step": 8,
+      "style": "canonical",
+      "after_mistake": "unknown_ticket",
+      "queue_size": 11,
+      "state": "[\"high/in_progress/True\", \"high/open/True\", \"high/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/in_progress/False\", \"medium/in_progress/True\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 567
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":567}",
+      "right": true
+    },
+    {
+      "seed": 30023,
+      "step": 17,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[]|[]\", \"low/in_progress/False|1|[]|[]\", \"low/resolved/True|2|[4]|[]\", \"low/resolved/True|2|[4]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/resolved/True|4|[]|[2, 2]\", \"medium/resolved/True|5|[]|[]\"]",
       "expert": {
         "action": "assign_ticket",
-        "ticket_id": 2098,
+        "ticket_id": 55086,
         "assignee": "agent"
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5877}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":55086}",
+      "right": false
+    },
+    {
+      "seed": 30106,
+      "step": 4,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/False\", \"high/in_progress/True\", \"high/in_progress/True\", \"low/in_progress/False\", \"low/in_progress/True\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 1404
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":1404}",
+      "right": true
+    },
+    {
+      "seed": 30063,
+      "step": 12,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/False|0|[3]|[4]\", \"low/open/False|1|[]|[3]\", \"low/resolved/True|2|[]|[5]\", \"medium/in_progress/False|3|[1, 5]|[0]\", \"medium/in_progress/False|4|[0, 6]|[]\", \"medium/resolved/True|5|[2]|[3]\", \"medium/resolved/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 6097,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":6097}",
+      "right": false
+    },
+    {
+      "seed": 30105,
+      "step": 3,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/resolved/True|0|[]|[]\", \"low/open/True|1|[3, 4]|[]\", \"medium/open/False|2|[3]|[]\", \"medium/open/False|3|[]|[1, 2]\", \"medium/open/False|4|[]|[1]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 711,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":179,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30038,
+      "step": 12,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[5]|[4]\", \"high/resolved/True|1|[]|[5]\", \"low/open/False|2|[4]|[]\", \"medium/in_progress/False|3|[]|[]\", \"medium/open/False|4|[0]|[2]\", \"medium/resolved/True|5|[1]|[0]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 48292,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":3306}",
+      "right": false
+    },
+    {
+      "seed": 30107,
+      "step": 10,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/False|0|[]|[3]\", \"low/resolved/True|1|[]|[2]\", \"medium/in_progress/False|2|[1]|[3]\", \"medium/open/False|3|[0, 2, 4]|[]\", \"medium/resolved/True|4|[]|[3]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 4219,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4219}",
+      "right": false
+    },
+    {
+      "seed": 30054,
+      "step": 6,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/False|0|[3]|[2]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/True|2|[0, 4, 4]|[]\", \"medium/resolved/True|3|[5]|[0]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|5|[]|[3]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 146,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":146}",
+      "right": false
+    },
+    {
+      "seed": 30086,
+      "step": 11,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/resolved/True|0|[6]|[3]\", \"low/open/False|1|[]|[]\", \"low/open/True|2|[3]|[]\", \"low/resolved/True|3|[0]|[2]\", \"low/resolved/True|4|[]|[5]\", \"medium/resolved/True|5|[4]|[6]\", \"medium/resolved/True|6|[5]|[0]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 524
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":524}",
+      "right": true
+    },
+    {
+      "seed": 30109,
+      "step": 3,
+      "style": "canonical",
+      "after_mistake": "blocked_work",
+      "queue_size": 7,
+      "state": "[\"low/in_progress/True|0|[]|[2, 4, 5]\", \"low/in_progress/True|1|[]|[6]\", \"low/open/True|2|[0, 5]|[]\", \"low/open/True|3|[4]|[]\", \"medium/in_progress/False|4|[0]|[3]\", \"medium/in_progress/True|5|[0]|[2, 6]\", \"medium/open/False|6|[1, 5]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 33362
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":717,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30119,
+      "step": 18,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[4, 5]|[]\", \"high/resolved/True|1|[2]|[]\", \"high/resolved/True|2|[]|[1]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"low/open/True|4|[5]|[0]\", \"low/open/True|5|[]|[0, 4, 6]\", \"medium/open/True|6|[5]|[]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 902
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":42314}",
+      "right": false
+    },
+    {
+      "seed": 30060,
+      "step": 11,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/resolved/True|0|[2]|[1]\", \"high/resolved/True|1|[0]|[4]\", \"high/resolved/True|2|[]|[0]\", \"low/in_progress/True|3|[4]|[]\", \"medium/in_progress/True|4|[1]|[3]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 148
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":148}",
+      "right": true
+    },
+    {
+      "seed": 30045,
+      "step": 6,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/True|0|[6]|[]\", \"high/resolved/True|1|[7]|[]\", \"high/resolved/True|2|[]|[5]\", \"high/resolved/True|3|[]|[6]\", \"high/resolved/True|4|[]|[]\", \"low/in_progress/True|5|[2]|[]\", \"medium/in_progress/True|6|[3]|[0]\", \"medium/resolved/True|7|[]|[1]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 205
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":73597}",
+      "right": false
+    },
+    {
+      "seed": 30055,
+      "step": 6,
+      "style": "canonical",
+      "after_mistake": "needless_admin",
+      "queue_size": 11,
+      "state": "[\"high/in_progress/True\", \"high/open/False\", \"high/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/in_progress/False\", \"medium/in_progress/True\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 567,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":567,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30034,
+      "step": 5,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2]|[4]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[]|[0]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[0, 5]|[]\", \"medium/open/False|5|[]|[4]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 219
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":636}",
+      "right": false
+    },
+    {
+      "seed": 30035,
+      "step": 9,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/in_progress/True|0|[1, 2]|[]\", \"high/resolved/True|1|[]|[0]\", \"medium/resolved/True|2|[]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 29052
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":29052}",
+      "right": false
+    },
+    {
+      "seed": 30034,
+      "step": 13,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2]|[4]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[]|[0]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[0, 5]|[]\", \"medium/resolved/True|5|[]|[4]\", \"medium/resolved/True|6|[]|[]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 636,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":6312,\"assignee\":\"agent\"}",
       "right": false
     },
     {
       "seed": 30006,
-      "step": 10,
-      "style": "ledger",
+      "step": 5,
+      "style": "freeform",
       "after_mistake": "",
       "queue_size": 7,
-      "state": "[\"high/resolved/True|0|[]|[]\", \"low/in_progress/False|1|[]|[]\", \"low/in_progress/True|2|[3, 6]|[]\", \"low/resolved/True|3|[4]|[2]\", \"low/resolved/True|4|[5]|[3]\", \"low/resolved/True|5|[]|[4]\", \"medium/resolved/True|6|[]|[2]\"]",
+      "state": "[\"high/in_progress/True|0|[2]|[1]\", \"high/open/False|1|[0]|[5]\", \"high/resolved/True|2|[]|[0]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/False|4|[]|[]\", \"low/in_progress/True|5|[1, 6]|[]\", \"medium/open/True|6|[]|[5]\"]",
       "expert": {
         "action": "resolve_ticket",
-        "ticket_id": 3774
+        "ticket_id": 32198
       },
-      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7882}",
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":9661}",
+      "right": false
+    },
+    {
+      "seed": 30112,
+      "step": 6,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[]|[6]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/False|2|[]|[4]\", \"low/in_progress/True|3|[]|[]\", \"low/open/True|4|[2]|[]\", \"low/resolved/True|5|[]|[6]\", \"medium/resolved/True|6|[0, 5]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 35714
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":117,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30092,
+      "step": 4,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"high/open/False|0|[2]|[4]\", \"low/open/False|1|[2]|[]\", \"low/open/False|2|[6]|[0, 1]\", \"low/open/False|3|[]|[]\", \"low/open/False|3|[]|[]\", \"medium/open/False|4|[0]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/False|5|[]|[]\", \"medium/resolved/True|6|[]|[2]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 980,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":6573}",
+      "right": false
+    },
+    {
+      "seed": 30014,
+      "step": 1,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"low/in_progress/False|0|[]|[]\", \"low/in_progress/False|0|[]|[]\", \"low/open/False|1|[5]|[4]\", \"low/open/False|2|[]|[]\", \"low/open/False|2|[]|[]\", \"low/open/False|2|[]|[]\", \"medium/in_progress/False|3|[6]|[5]\", \"medium/open/False|4|[1]|[]\", \"medium/open/False|5|[3]|[1]\", \"medium/open/False|6|[]|[3]\", \"medium/open/False|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 868,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":868,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30017,
+      "step": 9,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2]|[]\", \"high/open/False|0|[2]|[]\", \"low/open/False|1|[2, 5]|[]\", \"low/open/False|2|[]|[0, 0, 1]\", \"medium/in_progress/True|3|[]|[]\", \"medium/open/False|4|[]|[]\", \"medium/resolved/True|5|[]|[1]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 17110
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":86982,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30024,
+      "step": 8,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"high/resolved/True\", \"low/in_progress/True\", \"low/open/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 847
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":37579}",
+      "right": false
+    },
+    {
+      "seed": 30028,
+      "step": 3,
+      "style": "ledger",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/False|0|[7]|[]\", \"high/open/False|1|[2]|[6]\", \"high/open/False|2|[3]|[1]\", \"high/open/True|3|[5]|[2]\", \"high/resolved/True|4|[]|[]\", \"medium/in_progress/False|5|[]|[3]\", \"medium/open/True|6|[1]|[7]\", \"medium/open/True|7|[6]|[0]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 437,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":796,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30007,
+      "step": 4,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/in_progress/True|0|[1]|[]\", \"low/resolved/True|1|[]|[0, 2]\", \"medium/open/False|2|[1]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 638
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":638}",
+      "right": true
+    },
+    {
+      "seed": 30109,
+      "step": 1,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"low/in_progress/True|0|[]|[6]\", \"low/open/True|1|[3, 5]|[]\", \"low/open/True|2|[4]|[]\", \"low/open/True|3|[]|[1, 4, 5]\", \"medium/in_progress/False|4|[3]|[2]\", \"medium/in_progress/True|5|[3]|[1, 6]\", \"medium/open/False|6|[0, 5]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 33362
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":717,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30076,
+      "step": 3,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[4, 5]|[]\", \"medium/in_progress/True|1|[]|[]\", \"medium/open/False|2|[4, 5]|[]\", \"medium/open/False|2|[4, 5]|[]\", \"medium/open/False|2|[4, 5]|[]\", \"medium/open/False|3|[4]|[]\", \"medium/open/False|4|[]|[0, 2, 2, 2, 3]\", \"medium/open/False|5|[]|[0, 2, 2, 2]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 235
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":59132}",
+      "right": false
+    },
+    {
+      "seed": 30102,
+      "step": 6,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/open/False|1|[2, 4]|[5]\", \"high/open/False|2|[]|[1]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"low/open/False|4|[]|[1]\", \"medium/in_progress/True|5|[1]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 1018
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":261}",
+      "right": false
+    },
+    {
+      "seed": 30052,
+      "step": 1,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/open/False|0|[3]|[]\", \"high/open/False|1|[]|[]\", \"low/open/False|2|[3]|[]\", \"low/open/False|3|[]|[0, 2, 5]\", \"low/open/False|4|[]|[]\", \"medium/open/False|5|[3]|[6]\", \"medium/open/False|6|[5]|[]\", \"medium/open/False|7|[]|[]\", \"medium/open/False|7|[]|[]\", \"medium/open/False|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 674,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":674,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30102,
+      "step": 1,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/False|0|[]|[]\", \"high/in_progress/True|1|[]|[]\", \"high/open/False|2|[3, 5]|[6]\", \"high/open/False|3|[]|[2]\", \"high/open/False|4|[]|[]\", \"low/open/False|5|[]|[2]\", \"medium/in_progress/True|6|[2]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 157,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":261,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30044,
+      "step": 3,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"medium/in_progress/False\", \"medium/open/False\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 52887,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":96355}",
+      "right": false
+    },
+    {
+      "seed": 30040,
+      "step": 6,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/open/True|0|[1, 1]|[]\", \"medium/resolved/True|1|[]|[0]\", \"medium/resolved/True|1|[]|[0]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 1627
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":1627,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30081,
+      "step": 21,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[5]|[]\", \"high/resolved/True|1|[3, 3]|[2]\", \"high/resolved/True|2|[1]|[]\", \"high/resolved/True|3|[]|[1]\", \"high/resolved/True|3|[]|[1]\", \"high/resolved/True|4|[]|[]\", \"high/resolved/True|4|[]|[]\", \"medium/in_progress/True|5|[]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 52602
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":149}",
+      "right": false
+    },
+    {
+      "seed": 30051,
+      "step": 6,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/open/True|0|[2]|[]\", \"high/resolved/True|1|[3]|[]\", \"high/resolved/True|2|[]|[0]\", \"high/resolved/True|3|[]|[1, 4]\", \"low/in_progress/True|4|[3]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 92021
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":72406}",
+      "right": false
+    },
+    {
+      "seed": 30087,
+      "step": 19,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"low/in_progress/True|0|[]|[1, 4, 5]\", \"low/open/True|1|[0, 2]|[]\", \"low/resolved/True|2|[]|[1, 4, 6]\", \"low/resolved/True|3|[]|[]\", \"medium/open/False|4|[0, 2]|[]\", \"medium/open/True|5|[0]|[]\", \"medium/resolved/True|6|[2, 7]|[]\", \"medium/resolved/True|7|[]|[6]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\", \"medium/resolved/True|8|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 64618
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":721}",
+      "right": false
+    },
+    {
+      "seed": 30095,
+      "step": 13,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/open/False\", \"high/open/False\", \"high/open/False\", \"high/resolved/True\", \"high/resolved/True\", \"high/resolved/True\", \"low/open/False\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 2735,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":2735,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30069,
+      "step": 4,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/open/True|0|[]|[]\", \"high/open/True|0|[]|[]\", \"high/resolved/True|1|[]|[]\", \"low/open/True|2|[]|[4]\", \"low/open/True|3|[]|[]\", \"low/open/True|3|[]|[]\", \"low/open/True|3|[]|[]\", \"medium/open/False|4|[2, 6]|[]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[]|[4]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 75884
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":75884}",
+      "right": true
+    },
+    {
+      "seed": 30016,
+      "step": 7,
+      "style": "canonical",
+      "after_mistake": "unknown_ticket",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[1, 8]|[]\", \"high/open/True|1|[]|[0, 6]\", \"high/open/True|2|[]|[]\", \"high/resolved/True|3|[]|[6]\", \"low/in_progress/True|4|[6]|[]\", \"low/in_progress/True|5|[]|[]\", \"low/in_progress/True|5|[]|[]\", \"low/open/True|6|[1, 3]|[4]\", \"medium/open/False|7|[]|[]\", \"medium/open/True|8|[]|[0]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 560
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":950}",
+      "right": true
+    },
+    {
+      "seed": 30062,
+      "step": 3,
+      "style": "fields",
+      "after_mistake": "skipped_step",
+      "queue_size": 3,
+      "state": "[\"low/open/True|0|[1]|[]\", \"low/open/True|0|[1]|[]\", \"low/open/True|1|[]|[0, 0]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 542
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":542}",
+      "right": true
+    },
+    {
+      "seed": 30022,
+      "step": 13,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"high/open/True|0|[5]|[3]\", \"high/resolved/True|1|[2]|[8]\", \"high/resolved/True|2|[]|[1]\", \"low/open/False|3|[0]|[4]\", \"low/open/True|4|[3]|[]\", \"low/open/True|5|[8]|[0]\", \"low/open/True|6|[]|[]\", \"low/open/True|6|[]|[]\", \"low/resolved/True|7|[]|[]\", \"low/resolved/True|7|[]|[]\", \"medium/resolved/True|8|[1]|[5]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 753
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":71924}",
+      "right": true
+    },
+    {
+      "seed": 30094,
+      "step": 1,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/open/True|0|[1, 2]|[]\", \"high/open/True|1|[]|[0]\", \"low/open/True|2|[]|[0]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 59318
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":97510,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30064,
+      "step": 2,
+      "style": "freeform",
+      "after_mistake": "needless_admin",
+      "queue_size": 5,
+      "state": "[\"high/in_progress/False|0|[1]|[]\", \"high/in_progress/False|0|[1]|[]\", \"high/in_progress/False|1|[]|[0, 0]\", \"low/open/True|2|[3]|[]\", \"medium/resolved/True|3|[]|[2]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 77371,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":77371,\"assignee\":\"Email\"}",
+      "right": true
+    },
+    {
+      "seed": 30036,
+      "step": 1,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/False|0|[]|[]\", \"high/open/False|1|[]|[9]\", \"high/open/False|2|[]|[]\", \"high/open/True|3|[7, 9]|[]\", \"high/resolved/True|4|[]|[]\", \"low/in_progress/False|5|[]|[]\", \"medium/in_progress/True|6|[]|[]\", \"medium/open/False|7|[]|[3]\", \"medium/open/False|8|[]|[]\", \"medium/open/True|9|[1]|[3]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 194,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":27185,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30045,
+      "step": 7,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/True|0|[6]|[]\", \"high/resolved/True|1|[7]|[]\", \"high/resolved/True|2|[]|[5]\", \"high/resolved/True|3|[]|[6]\", \"high/resolved/True|4|[]|[]\", \"low/in_progress/True|5|[2]|[]\", \"medium/resolved/True|6|[3]|[0]\", \"medium/resolved/True|7|[]|[1]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 73597
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":73597}",
+      "right": true
+    },
+    {
+      "seed": 30003,
+      "step": 11,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/open/False|0|[3, 5]|[]\", \"high/open/False|1|[5]|[]\", \"high/open/True|2|[3, 5]|[]\", \"high/open/True|2|[3, 5]|[]\", \"high/resolved/True|3|[]|[0, 2, 2, 6]\", \"high/resolved/True|4|[]|[]\", \"high/resolved/True|4|[]|[]\", \"low/open/True|5|[]|[0, 1, 2, 2, 6]\", \"medium/open/True|6|[3, 5]|[]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 480
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":200,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30051,
+      "step": 2,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/in_progress/True|0|[]|[1, 4]\", \"high/open/False|1|[0]|[]\", \"high/open/True|2|[3]|[]\", \"high/resolved/True|3|[]|[2]\", \"low/in_progress/True|4|[0]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 88103
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":72406}",
+      "right": false
+    },
+    {
+      "seed": 30022,
+      "step": 14,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 11,
+      "state": "[\"high/open/True|0|[6]|[4]\", \"high/resolved/True|1|[2]|[9]\", \"high/resolved/True|2|[]|[1]\", \"low/in_progress/True|3|[]|[]\", \"low/open/False|4|[0]|[5]\", \"low/open/True|5|[4]|[]\", \"low/open/True|6|[9]|[0]\", \"low/open/True|7|[]|[]\", \"low/resolved/True|8|[]|[]\", \"low/resolved/True|8|[]|[]\", \"medium/resolved/True|9|[1]|[6]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 753
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":753}",
+      "right": false
+    },
+    {
+      "seed": 30041,
+      "step": 8,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/in_progress/True|0|[4]|[3]\", \"low/open/True|1|[4]|[]\", \"low/resolved/True|2|[]|[4]\", \"medium/in_progress/False|3|[0]|[]\", \"medium/resolved/True|4|[2]|[0, 1]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 495
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":495}",
+      "right": true
+    },
+    {
+      "seed": 30071,
+      "step": 9,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/False|0|[5]|[]\", \"high/resolved/True|1|[]|[]\", \"low/resolved/True|2|[6]|[3]\", \"medium/open/True|3|[2, 5]|[]\", \"medium/open/True|4|[]|[]\", \"medium/resolved/True|5|[]|[0, 3]\", \"medium/resolved/True|6|[]|[2]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 412,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":412}",
+      "right": false
+    },
+    {
+      "seed": 30032,
+      "step": 5,
+      "style": "canonical",
+      "after_mistake": "redundant_work",
+      "queue_size": 5,
+      "state": "[\"low/open/True|0|[2]|[3]\", \"low/open/True|1|[3]|[]\", \"medium/in_progress/True|2|[4]|[0]\", \"medium/open/True|3|[0]|[1]\", \"medium/resolved/True|4|[]|[2]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 45108
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":45108}",
+      "right": true
+    },
+    {
+      "seed": 30107,
+      "step": 9,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/in_progress/True|0|[]|[2]\", \"low/open/False|1|[]|[3]\", \"medium/in_progress/False|2|[0]|[3]\", \"medium/open/False|3|[1, 2, 4]|[]\", \"medium/resolved/True|4|[]|[3]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\", \"medium/resolved/True|5|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 6297
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":4219}",
+      "right": false
+    },
+    {
+      "seed": 30083,
+      "step": 6,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/in_progress/False|0|[1, 4]|[]\", \"high/open/False|1|[2, 3]|[0]\", \"high/resolved/True|2|[]|[1]\", \"medium/in_progress/True|3|[]|[1]\", \"medium/resolved/True|4|[]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 62675
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":3102}",
+      "right": false
+    },
+    {
+      "seed": 30112,
+      "step": 4,
+      "style": "freeform",
+      "after_mistake": "needless_admin",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[]|[6]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/False|2|[]|[4]\", \"low/in_progress/True|3|[]|[]\", \"low/open/True|4|[2]|[]\", \"low/resolved/True|5|[]|[6]\", \"medium/in_progress/False|6|[0, 5]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 919,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":117,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30114,
+      "step": 13,
+      "style": "ledger",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"low/in_progress/True|0|[8]|[]\", \"low/open/False|1|[2, 8]|[]\", \"low/open/True|2|[]|[1, 6]\", \"low/open/True|3|[]|[]\", \"low/resolved/True|4|[8]|[]\", \"low/resolved/True|5|[]|[]\", \"medium/in_progress/False|6|[2]|[]\", \"medium/resolved/True|7|[8]|[]\", \"medium/resolved/True|8|[]|[0, 1, 4, 7]\", \"medium/resolved/True|9|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 1568
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":857}",
+      "right": false
+    },
+    {
+      "seed": 30027,
+      "step": 9,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/open/False|0|[2]|[]\", \"high/open/True|1|[2]|[]\", \"high/resolved/True|2|[3]|[0, 1]\", \"high/resolved/True|3|[]|[2, 6]\", \"high/resolved/True|4|[]|[]\", \"low/open/True|5|[]|[]\", \"medium/open/True|6|[3]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 174
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":174}",
+      "right": true
+    },
+    {
+      "seed": 30041,
+      "step": 7,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/open/True|0|[4]|[3]\", \"low/open/True|1|[4]|[]\", \"low/resolved/True|2|[]|[4]\", \"medium/in_progress/False|3|[0]|[]\", \"medium/resolved/True|4|[2]|[0, 1]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 495
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":495}",
+      "right": false
+    },
+    {
+      "seed": 30009,
+      "step": 1,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/open/False|0|[1]|[2]\", \"low/open/False|1|[4]|[0]\", \"medium/open/False|2|[0]|[3]\", \"medium/open/False|3|[2]|[]\", \"medium/open/False|4|[]|[1]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 61920,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":331,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30115,
+      "step": 2,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/True\", \"high/open/False\", \"high/open/False\", \"high/open/False\", \"low/in_progress/True\", \"low/open/True\", \"medium/open/True\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 419
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":68450,\"assignee\":\"Reporter\"}",
+      "right": true
+    },
+    {
+      "seed": 30005,
+      "step": 11,
+      "style": "canonical",
+      "after_mistake": "skipped_step",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/False|0|[4, 5]|[]\", \"high/in_progress/False|1|[]|[]\", \"high/open/False|2|[4]|[6]\", \"high/open/False|3|[]|[]\", \"high/resolved/True|4|[5]|[0, 2]\", \"high/resolved/True|5|[]|[0, 4]\", \"medium/open/False|6|[2]|[]\", \"medium/open/True|7|[]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 192,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":192,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30097,
+      "step": 18,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[1, 2]|[]\", \"low/open/True|1|[]|[0]\", \"low/resolved/True|2|[]|[0]\", \"low/resolved/True|3|[]|[]\", \"low/resolved/True|3|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 49361
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":306}",
+      "right": false
+    },
+    {
+      "seed": 30061,
+      "step": 1,
+      "style": "roster",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[4]|[]\", \"high/open/False|1|[]|[]\", \"low/in_progress/True|2|[3, 4]|[]\", \"low/in_progress/True|3|[]|[2, 7]\", \"medium/in_progress/True|4|[]|[0, 2]\", \"medium/in_progress/True|5|[]|[]\", \"medium/open/False|6|[]|[]\", \"medium/open/True|7|[3]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 922,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":1578,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30018,
+      "step": 3,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/open/True|0|[1, 3]|[]\", \"low/resolved/True|1|[]|[0]\", \"low/resolved/True|2|[]|[]\", \"medium/resolved/True|3|[]|[0]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 77102
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":77102}",
+      "right": false
+    },
+    {
+      "seed": 30117,
+      "step": 12,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/open/True|0|[2]|[]\", \"high/resolved/True|1|[]|[]\", \"low/open/True|2|[3, 4]|[0]\", \"medium/resolved/True|3|[5]|[2]\", \"medium/resolved/True|4|[]|[2]\", \"medium/resolved/True|5|[]|[3]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 497
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":497}",
+      "right": true
+    },
+    {
+      "seed": 30081,
+      "step": 2,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[3, 3]|[1]\", \"high/open/False|1|[0]|[]\", \"high/open/False|2|[6]|[]\", \"high/open/False|3|[]|[0]\", \"high/open/False|3|[]|[0]\", \"high/open/False|4|[]|[]\", \"high/open/True|5|[]|[]\", \"medium/open/False|6|[]|[2]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 149
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":149}",
+      "right": false
+    },
+    {
+      "seed": 30106,
+      "step": 9,
+      "style": "tags",
+      "after_mistake": "skipped_step",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/False\", \"high/resolved/True\", \"high/resolved/True\", \"low/in_progress/False\", \"low/open/False\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"low/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 7119,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":7119}",
+      "right": false
+    },
+    {
+      "seed": 30012,
+      "step": 6,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[]|[5]\", \"high/open/False|1|[]|[]\", \"high/resolved/True|2|[]|[]\", \"low/open/False|3|[5]|[6]\", \"low/open/False|4|[]|[]\", \"low/open/True|5|[0]|[3]\", \"low/open/True|6|[3]|[7]\", \"low/open/True|7|[6]|[]\", \"low/open/True|8|[]|[]\", \"medium/open/True|9|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 36977
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":70720}",
+      "right": false
+    },
+    {
+      "seed": 30037,
+      "step": 5,
+      "style": "freeform",
+      "after_mistake": "needless_admin",
+      "queue_size": 3,
+      "state": "[\"medium/in_progress/False\", \"medium/in_progress/False\", \"medium/open/False\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 612,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":13378,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30097,
+      "step": 6,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[2, 3]|[]\", \"low/in_progress/True|1|[]|[]\", \"low/open/False|2|[]|[0]\", \"low/open/True|3|[]|[0]\", \"low/open/True|4|[]|[]\", \"medium/in_progress/True|5|[]|[]\", \"medium/in_progress/True|5|[]|[]\", \"medium/in_progress/True|5|[]|[]\", \"medium/in_progress/True|5|[]|[]\", \"medium/in_progress/True|5|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 241
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":306}",
+      "right": false
+    },
+    {
+      "seed": 30034,
+      "step": 6,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[2]|[5]\", \"high/resolved/True|1|[]|[]\", \"low/open/False|2|[]|[0]\", \"low/open/False|3|[]|[]\", \"medium/in_progress/True|4|[]|[]\", \"medium/open/False|5|[0, 6]|[]\", \"medium/open/False|6|[]|[5]\", \"medium/open/False|7|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 219
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":636}",
+      "right": false
+    },
+    {
+      "seed": 30081,
+      "step": 4,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[3, 3]|[1]\", \"high/open/False|1|[0]|[]\", \"high/open/False|2|[6]|[]\", \"high/open/False|3|[]|[0]\", \"high/open/False|3|[]|[0]\", \"high/open/False|4|[]|[]\", \"high/resolved/True|5|[]|[]\", \"medium/open/False|6|[]|[2]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 376,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":149}",
+      "right": false
+    },
+    {
+      "seed": 30012,
+      "step": 3,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[]|[]\", \"high/open/False|1|[]|[]\", \"high/open/True|2|[]|[5]\", \"low/open/False|3|[5]|[6]\", \"low/open/False|4|[]|[]\", \"low/open/True|5|[2]|[3]\", \"low/open/True|6|[3]|[7]\", \"low/open/True|7|[6]|[]\", \"low/open/True|8|[]|[]\", \"medium/open/True|9|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 671
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":70720}",
+      "right": false
+    },
+    {
+      "seed": 30003,
+      "step": 15,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/open/False|0|[4, 6]|[]\", \"high/open/False|1|[6]|[]\", \"high/open/True|2|[4, 6]|[]\", \"high/resolved/True|3|[4, 6]|[]\", \"high/resolved/True|4|[]|[0, 2, 3, 7]\", \"high/resolved/True|5|[]|[]\", \"high/resolved/True|5|[]|[]\", \"low/resolved/True|6|[]|[0, 1, 2, 3, 7]\", \"medium/open/True|7|[4, 6]|[]\", \"medium/resolved/True|8|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 831
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":515,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30096,
+      "step": 2,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/in_progress/False\", \"low/open/False\", \"low/open/False\", \"medium/open/False\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 79585,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":98910}",
+      "right": false
+    },
+    {
+      "seed": 30001,
+      "step": 20,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/open/False|0|[4]|[]\", \"high/open/True|1|[4]|[]\", \"high/resolved/True|2|[5]|[]\", \"high/resolved/True|3|[]|[]\", \"high/resolved/True|3|[]|[]\", \"low/resolved/True|4|[]|[0, 1]\", \"medium/resolved/True|5|[]|[2]\", \"medium/resolved/True|6|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 2673
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":2673}",
+      "right": false
+    },
+    {
+      "seed": 30019,
+      "step": 3,
+      "style": "canonical",
+      "after_mistake": "blocked_work",
+      "queue_size": 10,
+      "state": "[\"high/in_progress/True|0|[]|[2, 6]\", \"low/open/True|1|[]|[]\", \"medium/open/False|2|[0, 4]|[6]\", \"medium/open/False|3|[8]|[]\", \"medium/open/False|4|[]|[2]\", \"medium/open/False|5|[]|[]\", \"medium/open/True|6|[0, 2]|[]\", \"medium/open/True|7|[8]|[]\", \"medium/open/True|8|[]|[3, 7]\", \"medium/open/True|9|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 6874
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":6874}",
+      "right": true
+    },
+    {
+      "seed": 30093,
+      "step": 1,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/False|0|[1, 6]|[]\", \"high/resolved/True|1|[3]|[0, 6]\", \"high/resolved/True|2|[3]|[4, 5]\", \"high/resolved/True|3|[]|[1, 2, 4]\", \"low/open/False|4|[2, 3]|[]\", \"medium/in_progress/False|5|[2, 6]|[]\", \"medium/resolved/True|6|[1]|[0, 5]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 837,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":837}",
+      "right": false
+    },
+    {
+      "seed": 30018,
+      "step": 1,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/open/True|0|[1, 3]|[]\", \"low/open/True|1|[]|[0]\", \"low/resolved/True|2|[]|[]\", \"medium/resolved/True|3|[]|[0]\", \"medium/resolved/True|4|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 671
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":77102}",
+      "right": false
+    },
+    {
+      "seed": 30069,
+      "step": 16,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/resolved/True|0|[]|[]\", \"high/resolved/True|0|[]|[]\", \"high/resolved/True|0|[]|[]\", \"low/in_progress/True|1|[]|[]\", \"low/open/True|2|[]|[5]\", \"low/open/True|3|[]|[]\", \"low/resolved/True|4|[]|[]\", \"medium/open/False|5|[2, 6]|[]\", \"medium/resolved/True|6|[]|[5]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 700
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":700}",
+      "right": false
+    },
+    {
+      "seed": 30096,
+      "step": 10,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/in_progress/False\", \"low/open/False\", \"low/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 18616,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":98910}",
+      "right": false
+    },
+    {
+      "seed": 30045,
+      "step": 3,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/True|0|[6]|[]\", \"high/in_progress/True|1|[7]|[]\", \"high/in_progress/True|2|[]|[6]\", \"high/resolved/True|3|[]|[5]\", \"high/resolved/True|4|[]|[]\", \"low/in_progress/True|5|[3]|[]\", \"medium/in_progress/True|6|[2]|[0]\", \"medium/in_progress/True|7|[]|[1]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 95234
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":157}",
+      "right": false
+    },
+    {
+      "seed": 30020,
+      "step": 6,
+      "style": "freeform",
+      "after_mistake": "unknown_ticket",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/False|0|[1]|[3]\", \"high/in_progress/True|1|[6]|[0]\", \"high/open/False|2|[4]|[5]\", \"high/open/True|3|[0]|[4]\", \"high/open/True|4|[3]|[2]\", \"medium/in_progress/False|5|[2]|[]\", \"medium/resolved/True|6|[]|[1]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 32179
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":92601}",
+      "right": false
+    },
+    {
+      "seed": 30070,
+      "step": 12,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 10,
+      "state": "[\"high/resolved/True|0|[]|[7]\", \"high/resolved/True|1|[]|[]\", \"low/in_progress/False|2|[3]|[]\", \"low/in_progress/False|3|[8]|[2]\", \"low/in_progress/True|4|[6, 8]|[7]\", \"low/in_progress/True|5|[]|[]\", \"low/open/True|6|[]|[4]\", \"medium/open/True|7|[0, 4]|[]\", \"medium/resolved/True|8|[]|[3, 4]\", \"medium/resolved/True|9|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 3216
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":3216,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30078,
+      "step": 12,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"low/open/True\", \"medium/open/False\", \"medium/open/True\", \"medium/open/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\", \"medium/resolved/True\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 996,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":996,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30006,
+      "step": 1,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/False|0|[2]|[1]\", \"high/open/False|1|[0]|[5]\", \"high/open/False|2|[]|[0]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/False|4|[]|[]\", \"low/in_progress/True|5|[1, 6]|[]\", \"medium/open/True|6|[]|[5]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 9661,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":9661,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30090,
+      "step": 14,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/True|0|[5]|[]\", \"high/resolved/True|1|[4]|[5]\", \"high/resolved/True|2|[]|[]\", \"low/in_progress/True|3|[]|[]\", \"low/resolved/True|4|[6]|[1]\", \"medium/open/True|5|[1]|[0]\", \"medium/resolved/True|6|[]|[4]\", \"medium/resolved/True|7|[]|[]\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 95685
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":48394}",
+      "right": false
+    },
+    {
+      "seed": 30064,
+      "step": 10,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/in_progress/True|0|[2]|[]\", \"high/resolved/True|1|[2]|[]\", \"high/resolved/True|2|[]|[0, 1]\", \"low/open/True|3|[4]|[]\", \"medium/resolved/True|4|[]|[3]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 2779
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":77371}",
+      "right": false
+    },
+    {
+      "seed": 30093,
+      "step": 5,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[1, 6]|[]\", \"high/resolved/True|1|[3]|[0, 6]\", \"high/resolved/True|2|[3]|[4, 5]\", \"high/resolved/True|3|[]|[1, 2, 4]\", \"low/open/False|4|[2, 3]|[]\", \"medium/resolved/True|5|[2, 6]|[]\", \"medium/resolved/True|6|[1]|[0, 5]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 98917,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":98917,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30051,
+      "step": 3,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"high/open/False|0|[2]|[]\", \"high/open/True|1|[3]|[]\", \"high/resolved/True|2|[]|[0, 4]\", \"high/resolved/True|3|[]|[1]\", \"low/in_progress/True|4|[2]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 22869,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"start_work\",\"ticket_id\":72406}",
+      "right": false
+    },
+    {
+      "seed": 30040,
+      "step": 3,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"high/open/True|0|[1, 2]|[]\", \"medium/in_progress/True|1|[]|[0]\", \"medium/open/True|2|[]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 273
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":1627}",
+      "right": false
+    },
+    {
+      "seed": 30115,
+      "step": 4,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/open/False\", \"high/open/False\", \"high/open/True\", \"high/resolved/True\", \"low/in_progress/True\", \"low/open/True\", \"medium/open/True\"]",
+      "expert": {
+        "action": "start_work",
+        "ticket_id": 688
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":68450}",
+      "right": false
+    },
+    {
+      "seed": 30009,
+      "step": 13,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 5,
+      "state": "[\"low/in_progress/True|0|[3]|[2]\", \"low/open/False|1|[2]|[]\", \"medium/open/False|2|[0]|[1]\", \"medium/resolved/True|3|[4]|[0]\", \"medium/resolved/True|4|[]|[3]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 446
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":331,\"assignee\":\"agent\"}",
+      "right": false
+    },
+    {
+      "seed": 30081,
+      "step": 9,
+      "style": "brief",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/True|0|[]|[1]\", \"high/open/False|1|[0, 4]|[2]\", \"high/open/False|2|[1]|[]\", \"high/open/False|3|[6]|[]\", \"high/open/False|4|[]|[1]\", \"high/resolved/True|5|[]|[]\", \"high/resolved/True|5|[]|[]\", \"medium/open/False|6|[]|[3]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 1476
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":149}",
+      "right": false
+    },
+    {
+      "seed": 30104,
+      "step": 2,
+      "style": "canonical",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/False|0|[]|[2, 4]\", \"high/in_progress/False|1|[]|[]\", \"high/in_progress/False|1|[]|[]\", \"high/in_progress/True|2|[0]|[]\", \"high/open/False|3|[]|[]\", \"high/open/True|4|[0]|[]\", \"high/resolved/True|5|[6]|[]\", \"low/resolved/True|6|[]|[5]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 5304,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":5304,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30006,
+      "step": 12,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[2]|[1]\", \"high/resolved/True|1|[0]|[5]\", \"high/resolved/True|2|[]|[0]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/False|4|[]|[]\", \"low/resolved/True|5|[1, 6]|[]\", \"medium/resolved/True|6|[]|[5]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 59846,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":9661}",
+      "right": false
+    },
+    {
+      "seed": 30021,
+      "step": 13,
+      "style": "tags",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/in_progress/False|0|[6]|[5]\", \"high/resolved/True|1|[3]|[4, 6]\", \"high/resolved/True|2|[3]|[]\", \"high/resolved/True|3|[]|[1, 2]\", \"low/in_progress/False|4|[1]|[]\", \"medium/in_progress/True|5|[0]|[]\", \"medium/in_progress/True|6|[1]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 78154
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":5676}",
+      "right": false
+    },
+    {
+      "seed": 30006,
+      "step": 13,
+      "style": "freeform",
+      "after_mistake": "",
+      "queue_size": 7,
+      "state": "[\"high/resolved/True|0|[2]|[1]\", \"high/resolved/True|1|[0]|[5]\", \"high/resolved/True|2|[]|[0]\", \"high/resolved/True|3|[]|[]\", \"low/in_progress/True|4|[]|[]\", \"low/resolved/True|5|[1, 6]|[]\", \"medium/resolved/True|6|[]|[5]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 59846
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":9661}",
+      "right": false
+    },
+    {
+      "seed": 30062,
+      "step": 1,
+      "style": "fields",
+      "after_mistake": "",
+      "queue_size": 3,
+      "state": "[\"low/open/False|0|[]|[1, 1]\", \"low/open/True|1|[0]|[]\", \"low/open/True|1|[0]|[]\"]",
+      "expert": {
+        "action": "assign_ticket",
+        "ticket_id": 542,
+        "assignee": "agent"
+      },
+      "answer": "{\"action\":\"assign_ticket\",\"ticket_id\":542,\"assignee\":\"agent\"}",
+      "right": true
+    },
+    {
+      "seed": 30028,
+      "step": 4,
+      "style": "ledger",
+      "after_mistake": "",
+      "queue_size": 8,
+      "state": "[\"high/in_progress/False|0|[7]|[]\", \"high/open/False|1|[2]|[6]\", \"high/open/False|2|[3]|[1]\", \"high/open/True|3|[5]|[2]\", \"high/resolved/True|4|[]|[]\", \"medium/in_progress/True|5|[]|[3]\", \"medium/open/True|6|[1]|[7]\", \"medium/open/True|7|[6]|[0]\"]",
+      "expert": {
+        "action": "resolve_ticket",
+        "ticket_id": 437
+      },
+      "answer": "{\"action\":\"resolve_ticket\",\"ticket_id\":796}",
       "right": false
     }
   ]

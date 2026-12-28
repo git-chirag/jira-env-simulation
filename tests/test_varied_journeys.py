@@ -78,10 +78,13 @@ class VariedScenarioTests(unittest.TestCase):
                    "assigned_to": "yusuf", "blockers": []}
         for style in STYLES:
             for words in range(3):
-                base = render_varied(style, words, [first, second], 1, 9, "Goal.")
-                for name, value in changes.items():
-                    changed = render_varied(style, words, [{**first, name: value}, second], 1, 9, "Goal.")
-                    self.assertNotEqual(base, changed, (style, words, name))
+                # Only the freeform style uses the layout number.
+                for layout in range(20 if style == "freeform" else 1):
+                    base = render_varied(style, words, [first, second], 1, 9, "Goal.", layout)
+                    for name, value in changes.items():
+                        tickets = [{**first, name: value}, second]
+                        changed = render_varied(style, words, tickets, 1, 9, "Goal.", layout)
+                        self.assertNotEqual(base, changed, (style, words, layout, name))
 
 
 class VariedJourneyTests(unittest.TestCase):
@@ -118,6 +121,16 @@ class VariedJourneyTests(unittest.TestCase):
             self.assertEqual(refused, kind in journeys.REJECTED, (kind, effect))
             seen[kind] += 1
         self.assertEqual(set(seen), {*journeys.REJECTED, *journeys.ACCEPTED})
+
+    def test_scarce_situations_are_well_represented(self) -> None:
+        kept = [
+            decision
+            for seed in TRAIN
+            for decision in journeys.select_decisions(journeys.varied_journey(seed), set(), 6)[0]
+        ]
+        for name in journeys.SCARCE_SITUATIONS:
+            share = sum(name in decision.situations for decision in kept) / len(kept)
+            self.assertGreater(share, 0.1, name)
 
     def test_result_line_also_follows_ordinary_moves(self) -> None:
         after = Counter(

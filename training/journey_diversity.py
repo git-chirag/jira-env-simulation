@@ -153,6 +153,7 @@ def overlap_with_suite(data_dir: Path) -> dict[str, Any]:
         replayed: dict[int, dict[int, Any]] = {}
         states = same_text = shared_vocabulary = 0
         shared_phrases: set[tuple[str, ...]] = set()
+        coverage: Counter = Counter()
         for row in varied:
             if row["seed"] not in replayed:
                 replayed[row["seed"]] = {item.step: item for item in varied_journey(row["seed"]).decisions}
@@ -161,6 +162,15 @@ def overlap_with_suite(data_dir: Path) -> dict[str, Any]:
             if decision.observation != text or json.loads(row["messages"][2]["content"]) != decision.action:
                 raise ValueError(f"Row {row['seed']}/{row['step']} does not match a fresh replay")
             states += decision.state in suite_states
+            coverage.update(decision.situations)
+            coverage["new_text_format"] += row["style"] != "canonical"
+            coverage["right_after_a_mistake"] += bool(row["after_mistake"])
+            coverage["new_format_and_blocked_and_urgent_or_unowned"] += (
+                row["style"] != "canonical"
+                and "blocked_ticket_in_queue" in decision.situations
+                and bool({"several_urgent_tickets_available", "started_ticket_without_assignee_in_queue"}
+                         & set(decision.situations))
+            )
             same_text += text in suite_texts
             shared_vocabulary += any(phrase in text for phrase in suite_vocabulary)
             if row["style"] != "canonical":
@@ -175,6 +185,7 @@ def overlap_with_suite(data_dir: Path) -> dict[str, Any]:
         }
         if any(value for key, value in report[split].items() if key != "varied_rows"):
             raise ValueError(f"The {split} data overlaps the test suite: {report[split]}")
+        report[split]["coverage"] = dict(sorted(coverage.items()))
     return report
 
 

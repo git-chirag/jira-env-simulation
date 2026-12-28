@@ -29,6 +29,8 @@ DEPENDENCY_FAMILIES = ("none", "tree", "converging", "long_chain", "scattered", 
 # Validation also uses one format and one graph family that training never sees,
 # so choosing a checkpoint does not only reward memorizing the training formats.
 HELD_OUT_STYLE = "ledger"
+# Some journeys stress one situation that plain random draws rarely produce.
+EMPHASES = ("none", "none", "several_urgent", "unowned_work", "urgent_behind_minor")
 HELD_OUT_DEPENDENCIES = "layered"
 
 SUBJECTS = [
@@ -174,6 +176,27 @@ _STARTS = {
 }
 
 
+def _apply_emphasis(
+    emphasis: str, tickets: list[dict[str, Any]], edges: dict[int, list[int]], rng: random.Random
+) -> None:
+    if emphasis == "several_urgent":
+        for ticket in rng.sample(tickets, rng.randint(2, min(5, len(tickets)))):
+            ticket["priority"] = "high"
+            if ticket["status"] == "resolved":
+                ticket.update(status="open", assigned_to=None)
+    elif emphasis == "unowned_work":
+        for ticket in rng.sample(tickets, rng.randint(2, 3)):
+            ticket.update(status="in_progress", assigned_to=None)
+    elif emphasis == "urgent_behind_minor" and edges:
+        node = rng.choice(sorted(edges))
+        tickets[node]["priority"] = "high"
+        for index in (node, *edges[node]):
+            if index != node:
+                tickets[index]["priority"] = rng.choice(("medium", "low"))
+            if tickets[index]["status"] == "resolved":
+                tickets[index].update(status="open")
+
+
 def _ticket_ids(size: int, rng: random.Random) -> list[int]:
     """Draw three, four, or five digit IDs so length carries no meaning."""
 
@@ -212,6 +235,8 @@ def build_varied_scenario(seed: int) -> dict[str, Any]:
                 "assigned_to": rng.choice(OWNERS) if owned else None,
             }
         )
+    emphasis = rng.choice(EMPHASES)
+    _apply_emphasis(emphasis, tickets, edges, rng)
     # A closed ticket cannot depend on an open one. Started work can: the original
     # hard template has it too, and the policy must leave such tickets alone.
     for index in sorted(edges):
@@ -239,8 +264,10 @@ def build_varied_scenario(seed: int) -> dict[str, Any]:
         "description": rng.choice([TASKS[tier]["description"], *OBJECTIVES]),
         "scenario_seed": seed,
         # Many journeys keep the project's own format, which is what the API sends.
-        "style": "canonical" if rng.random() < 0.4 else rng.choice(styles),
+        "style": "canonical" if rng.random() < 0.35 else rng.choice([*styles, "freeform", "freeform"]),
         "words": rng.randrange(len(_WORDS)),
+        "layout": rng.randrange(1_000_000),
+        "emphasis": emphasis,
         "show_notes": rng.random() < 0.5,
         "start_profile": profile,
         "dependency_family": family,
@@ -358,19 +385,72 @@ def _render_ledger(view: dict[str, Any], words: dict[str, str]) -> str:
     ])
 
 
+# Labels a freeform layout can pick from. Fixed templates alone teach a handful
+# of formats; new label, separator, and order combinations teach reading.
+_LABELS = {
+    "title": ("title", "topic", "issue", "name", "subject line"),
+    "priority": ("priority", "importance", "weight", "rank"),
+    "status": ("status", "progress", "phase", "condition"),
+    "assignee": ("assignee", "handled by", "person", "taken by"),
+    "after": ("needs first", "comes after", "prerequisites", "requires"),
+    "remark": ("remark", "extra", "aside"),
+}
+
+
+def _render_freeform(view: dict[str, Any], words: dict[str, str]) -> str:
+    """A layout drawn once per journey: labels, order, separators, and framing."""
+
+    rng = random.Random(f"layout:{view['layout']}")
+    label = {name: rng.choice(options) for name, options in _LABELS.items()}
+    order = rng.sample(["title", "priority", "status", "assignee", "after"], 5)
+    pair = rng.choice((": ", "=", " -> ", " is "))
+    join = rng.choice((", ", " / ", " | ", " ;; ", "\n    "))
+    opening = rng.choice(("ticket {}", "#{}", "({})", "{}.", "ID {}"))
+    empty = rng.choice(("-", "n/a", "nothing"))
+    upper = rng.random() < 0.3
+    rows = []
+    for ticket in view["tickets"]:
+        value = {
+            "title": ticket["title"],
+            "priority": words[ticket["priority"]],
+            "status": words[ticket["status"]],
+            "assignee": ticket["assigned_to"] or words["nobody"],
+            "after": " & ".join(str(ticket_id) for ticket_id in ticket["blockers"]) or empty,
+            "remark": ticket["detail"],
+        }
+        names = [*order, "remark"] if ticket["detail"] else order
+        cells = [
+            f"{label[name].upper() if upper else label[name]}{pair}{value[name]}" for name in names
+        ]
+        rows.append(f"{opening.format(ticket['id'])}{join}{join.join(cells)}")
+    frame = [f"Turn {view['turn']}, limit {view['limit']}.", view["objective"],
+             f"{label['priority']} from most to least pressing: {_scale(words).replace(' > ', ', ')}."]
+    rng.shuffle(frame)
+    menu = f"{rng.choice(('Commands', 'Tools', 'Choices'))}: {_MENU}"
+    body = "\n".join(rows)
+    return "\n".join([menu, *frame, "", body] if rng.random() < 0.3 else [*frame, "", body, "", menu])
+
+
 STYLES: dict[str, Callable[[dict[str, Any], dict[str, str]], str]] = {
     "fields": _render_fields,
     "tags": _render_tags,
     "brief": _render_brief,
     "roster": _render_roster,
     "ledger": _render_ledger,
+    "freeform": _render_freeform,
 }
 
 
 def render_varied(
-    style: str, words: int, tickets: list[dict[str, Any]], turn: int, limit: int, objective: str
+    style: str,
+    words: int,
+    tickets: list[dict[str, Any]],
+    turn: int,
+    limit: int,
+    objective: str,
+    layout: int = 0,
 ) -> str:
     """Describe the live state in one of the training wordings."""
 
-    view = {"tickets": tickets, "turn": turn, "limit": limit, "objective": objective}
+    view = {"tickets": tickets, "turn": turn, "limit": limit, "objective": objective, "layout": layout}
     return STYLES[style](view, _WORDS[words])
