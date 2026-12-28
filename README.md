@@ -114,8 +114,17 @@ Observations are natural-language Jira summaries. Each observation includes:
 - priority and workflow state needed to infer the next action
 
 Neutral observations intentionally omit the recommended ticket and next-action
-instructions. A guided mode remains only for reproducing the original hackathon
-behavior and must not be used for current training or final evaluation.
+instructions. They are the default for the REST and WebSocket APIs. A guided mode
+remains only for reproducing the original hackathon behavior and must not be used
+for current training or final evaluation; request it explicitly at reset:
+
+```json
+{"task_id": "hard", "seed": 42, "observation_mode": "guided"}
+```
+
+In neutral mode, REST step responses also omit the `info` fields that name the
+recommended ticket (`focus_ticket_id`, `focus_priority`, and
+`selected_recommended_ticket`).
 
 The observation format is intentionally textual so that a general-purpose LLM agent must interpret workflow state rather than rely on a hand-engineered game board.
 
@@ -318,7 +327,7 @@ This keeps the benchmark realistic while still deterministic enough for reproduc
 
 `inference.py` provides an HTTP inference runner with four explicit policies:
 
-- `raw_llm`: the model acts without correction; use this for honest evaluation
+- `raw_llm`: the model acts without correction on neutral observations; use this for honest evaluation
 - `safe_llm`: the previous guarded demo behavior with a rule fallback
 - `rule`: the deterministic expert used to create demonstrations
 - `random`: a lower-bound baseline
@@ -538,6 +547,16 @@ The current deterministic safe policy achieves the following local scores over t
 
 These are trajectory means over fixed reference seeds (`101`, `202`, and `303`)
 and provide a stable local reference point for debugging and regression checks.
+
+These scores come from the rule policy, not from `raw_llm`, and are identical in
+neutral and guided mode.
+
+> **Earlier `raw_llm` and `safe_llm` runs are not comparable.** Until the API
+> defaulted to neutral, `inference.py` always received guided observations that
+> named the recommended ticket and next move. Any hosted-model score recorded
+> with it before that change was hint-assisted and should be rerun. No such score
+> is published in this README; the SFT and GRPO results above were collected
+> in-process with neutral observations and are unaffected.
 
 ## Failure Modes
 

@@ -8,8 +8,8 @@ author: Chirag
 observation_space:
   type: text
   description: >
-    Natural language Jira simulation report describing ticket urgency,
-    assignment status, workflow discipline, and the best next move.
+    Factual Jira queue state listing each ticket's priority, status, assignee,
+    and blockers. Recommended moves appear only in the legacy guided mode.
 
 action_space:
   type: structured

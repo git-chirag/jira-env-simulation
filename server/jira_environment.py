@@ -56,7 +56,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._task_def: Any = None
         self._tickets: List[Ticket] = []
         self._dependencies: dict[int, list[int]] = {}
-        self._observation_mode: str = "guided"
+        self._observation_mode: str = "neutral"
 
     def reset(self, seed: Optional[int] = None, episode_id: Optional[str] = None, **kwargs: Any) -> JiraTaskObservation:
         """Reset the environment to the start of a task."""
@@ -64,7 +64,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._task_id = kwargs.get("task_id") or kwargs.get("task") or TASK_NAMES[0]
         if self._task_id not in TASKS:
             self._task_id = TASK_NAMES[0]
-        self._observation_mode = str(kwargs.get("observation_mode", "guided"))
+        self._observation_mode = str(kwargs.get("observation_mode", "neutral"))
         if self._observation_mode not in {"guided", "neutral"}:
             raise ValueError("observation_mode must be 'guided' or 'neutral'")
 

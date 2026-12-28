@@ -74,7 +74,8 @@ def _post_env_json(path: str, payload: dict[str, Any]) -> EpisodePayload:
 
 
 def reset_env(task_name: str, seed: int | None = None) -> EpisodePayload:
-    payload: dict[str, Any] = {"task_id": task_name}
+    # Request neutral explicitly so scores never depend on the server default.
+    payload: dict[str, Any] = {"task_id": task_name, "observation_mode": "neutral"}
     if seed is not None:
         payload["seed"] = seed
     return _post_env_json("/episodes", payload)

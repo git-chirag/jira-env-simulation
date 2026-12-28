@@ -22,7 +22,7 @@ class EpisodeIsolationTests(unittest.TestCase):
             self.client.delete(f"/episodes/{episode_id}")
 
     def create_episode(self, task_id: str) -> tuple[str, dict]:
-        response = self.client.post("/episodes", json={"task_id": task_id})
+        response = self.client.post("/episodes", json={"task_id": task_id, "observation_mode": "guided"})
         self.assertEqual(response.status_code, 201)
         payload = response.json()
         self.episode_ids.append(payload["episode_id"])
@@ -93,7 +93,7 @@ class EpisodeIsolationTests(unittest.TestCase):
         self.assertFalse(hard_state["done"])
 
     def test_openenv_aliases_require_and_return_episode_id(self) -> None:
-        reset_response = self.client.post("/reset", json={"task_id": "easy", "seed": 77})
+        reset_response = self.client.post("/reset", json={"task_id": "easy", "seed": 77, "observation_mode": "guided"})
         self.assertEqual(reset_response.status_code, 200)
         self.assertEqual(reset_response.json()["seed"], 77)
         episode_id = reset_response.json()["episode_id"]
@@ -128,7 +128,7 @@ class EpisodeIsolationTests(unittest.TestCase):
 
         def create_and_assign(index: int) -> tuple[str, str, int]:
             task_id = "easy" if index % 2 == 0 else "hard"
-            episode_id, observation = store.create(task_id)
+            episode_id, observation = store.create(task_id, observation_mode="guided")
             match = re.search(r"Recommended focus: Ticket #(\d+)", observation.text)
             if match is None:
                 raise AssertionError("Missing focus ticket")
