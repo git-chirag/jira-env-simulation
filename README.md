@@ -494,10 +494,21 @@ To run at full size on a Colab GPU from a Mac or Linux terminal:
 ```bash
 uv tool install google-colab-cli
 colab run --gpu T4 --keep --timeout 0 -s grpo-v3 training/colab_grpo_v3.py collect
+colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip
+
 # colab exec takes no script arguments, so pass the stage on stdin
 (echo "import sys; sys.argv = ['colab_grpo_v3.py', 'train']"; cat training/colab_grpo_v3.py) | colab exec -s grpo-v3 --timeout 0
 colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip
 colab stop -s grpo-v3
+```
+
+A free T4 session can end early. While `train` runs, repeat the download from a
+second terminal; the file is refreshed every five steps. To resume in a new
+session, upload it first, then run the `train` line again:
+
+```bash
+colab new --gpu T4 -s grpo-v3
+colab upload -s grpo-v3 grpo-v3-results.zip /content/grpo-v3-results.zip
 ```
 
 `notebooks/grpo_v3_colab.ipynb` runs the same steps in the browser.

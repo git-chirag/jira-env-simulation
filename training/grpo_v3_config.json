@@ -35,7 +35,7 @@
   "schema_reward_weight": 0.0,
   "quality_gate_max_zero_reward_std_rate": 0.7,
   "logging_steps": 1,
-  "save_steps": 10,
+  "save_steps": 5,
   "warmup_steps": 2,
   "seed": 42
 }
