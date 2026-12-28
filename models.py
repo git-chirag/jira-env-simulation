@@ -41,10 +41,15 @@ class JiraEpisodeStepRequest(JiraStepRequest):
 
 
 class JiraResetRequest(BaseModel):
-    """Episode creation options; a seed makes a generated scenario reproducible."""
+    """Episode creation options; a seed makes a generated scenario reproducible.
+
+    Neutral observations carry ticket facts only. Guided mode adds recommended
+    next moves and exists solely to reproduce the original hint-bearing runs.
+    """
 
     task_id: Literal["easy", "medium", "hard"] = "easy"
     seed: int | None = None
+    observation_mode: Literal["neutral", "guided"] = "neutral"
 
 
 class JiraTaskObservation(Observation):
