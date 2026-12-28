@@ -50,6 +50,19 @@ See the checked-in [GRPO-v1 regression audit](reports/grpo_v1/audit.md) and
 [GRPO-v2 saturation audit](reports/grpo_v2/audit.md) for raw behavioral and
 training-signal interpretation.
 
+### Score validity after the priority-reward fix
+
+Rewards used to follow a ticket's current priority, so raising tickets to high
+just before working on them scored about `4.07` against the expert's `3.773667`
+on the same 60 held-out episodes. Rewards now follow intake priority. The
+expert was re-run after the fix and still scores `3.773667` (60/60, 8.33 steps).
+
+- **Still valid:** all four rows above. Their audited action counts contain no
+  `change_priority` actions, so the fix does not alter their rewards.
+- **Out of date:** any return from a run that used `change_priority`. None is
+  published in this repository. The random baseline is one example: it moves
+  from `0.5865` to `0.494667` (test split, 20 episodes per task, seed 42).
+
 ## Why This Environment Exists
 
 Many production agents look competent on one-shot benchmarks but fail on operational discipline. Real support and incident queues require the agent to:
@@ -217,7 +230,7 @@ The current grading logic is designed to reward realistic operational behavior r
 
 ### SLA Policy
 
-Each ticket carries an implicit SLA window based on priority:
+Each ticket carries an implicit SLA window based on its intake priority:
 
 - high priority: 3 steps
 - medium priority: 5 steps
@@ -245,6 +258,10 @@ This means the cleanest `easy` trajectory is now:
 ### Exact Grading Rules
 
 All rewards are clipped to the strict OpenEnv-safe range `0.01` to `0.99`.
+
+Rewards use the ticket's **intake priority**, the priority it had at reset.
+`change_priority` updates the visible queue and the recommended focus, but it
+does not change what a ticket pays, its SLA window, or the ordering penalties.
 
 Base reward maps:
 
@@ -279,6 +296,8 @@ Common action scoring:
 - `change_priority`:
   - useful first reprioritization: `0.12` before task-specific bonuses
   - unnecessary reprioritization: `0.02` before penalties
+  - whatever a priority change pays is deducted from the following steps
+    (reported as `priority_change_clawback`), so it cannot raise episode return
 - `add_comment`:
   - useful first documentation on blocked or SLA-risk work: `0.10`
   - low-value comment: `0.02` before penalties

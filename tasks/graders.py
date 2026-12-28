@@ -3,6 +3,8 @@
 Syntax validation happens in the Pydantic action model, state transitions happen
 in the environment, and this module scores the resulting transition facts. This
 separation keeps rewards auditable and prevents the grader from changing state.
+Priority-based rewards use the ticket's intake priority, not its current one, so
+an agent cannot raise its own pay with change_priority.
 All step rewards are clipped to the validator-compatible range 0.01..0.99.
 """
 
@@ -69,13 +71,13 @@ def grade_action(task_id: str, action: str, transition: dict) -> float:
 
 def grade_easy(action: str, transition: dict) -> float:
     bonus = 0.08
-    if action == "assign_ticket" and transition.get("assigned_now") and transition.get("priority_before") == "high":
+    if action == "assign_ticket" and transition.get("assigned_now") and transition.get("intake_priority") == "high":
         bonus += 0.04
     if (
         action == "start_work"
         and transition.get("work_started")
         and transition.get("assigned_before")
-        and transition.get("priority_before") == "high"
+        and transition.get("intake_priority") == "high"
     ):
         bonus += 0.22
     if action == "resolve_ticket" and transition.get("resolved_now") and transition.get("all_resolved_after"):
@@ -92,7 +94,7 @@ def grade_hard(action: str, transition: dict) -> float:
     bonus = 0.0
     if transition.get("dependency_cleared_now"):
         bonus += 0.06
-    if transition.get("priority_before") == "high" and action in {"assign_ticket", "resolve_ticket"} and transition.get("action_success"):
+    if transition.get("intake_priority") == "high" and action in {"assign_ticket", "resolve_ticket"} and transition.get("action_success"):
         bonus += 0.04
     if transition.get("higher_priority_ready_before"):
         bonus -= 0.08
@@ -114,7 +116,7 @@ def _grade_common(action: str, transition: dict, task_bonus: float) -> float:
     if transition.get("blocked", False) and action == "resolve_ticket":
         return 0.01
 
-    priority = transition.get("priority_before", "low")
+    priority = transition.get("intake_priority", "low")
 
     if action == "assign_ticket":
         reward = ASSIGNMENT_REWARD_BY_PRIORITY.get(priority, 0.20) if transition.get("assigned_now") else 0.04
