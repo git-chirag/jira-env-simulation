@@ -31,8 +31,13 @@ canary exactly matched neutral-v2 SFT, but all 20 candidate groups had zero
 reward variance and all 20 optimizer steps had zero gradients. The current
 benchmark is saturated, so a longer GRPO run is intentionally blocked.
 
-The project is ongoing through out-of-distribution evaluation and failure-state
-learning. Read
+The original test split repeats queue states seen in training, so these scores
+do not show generalization. An [out-of-distribution suite](reports/ood_v1/README.md)
+now exists; base and SFT models have not been scored on it yet. Run
+[its notebook](https://colab.research.google.com/github/git-chirag/jira-env-simulation/blob/main/notebooks/ood_evaluation_colab.ipynb)
+on a GPU to do so.
+
+The project is ongoing through that evaluation and failure-state learning. Read
 [the complete handoff](docs/PROJECT_HANDOFF.md),
 [the continuation roadmap](docs/TOMORROW_CHECKLIST.md), and
 [interview preparation](docs/INTERVIEW_PREP.md) before running another model.

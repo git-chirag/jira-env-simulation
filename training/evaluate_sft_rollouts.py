@@ -95,7 +95,7 @@ def aggregate_rollouts(rollouts: Iterable[EpisodeRollout]) -> dict[str, Any]:
 class QuantizedSFTPolicy:
     """Deterministic Qwen-plus-LoRA policy implementing the shared Policy API."""
 
-    def __init__(self, config: dict[str, Any], token: str) -> None:
+    def __init__(self, config: dict[str, Any], token: str | None) -> None:
         import torch
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -108,20 +108,31 @@ class QuantizedSFTPolicy:
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
 
-        quantization = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.float16,
+        if config.get("device") == "cpu":
+            # bitsandbytes needs CUDA, so CPU runs use full-precision weights.
+            base = AutoModelForCausalLM.from_pretrained(
+                config["base_model"], token=token, dtype=torch.float32
+            )
+        else:
+            quantization = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_compute_dtype=torch.float16,
+            )
+            base = AutoModelForCausalLM.from_pretrained(
+                config["base_model"],
+                token=token,
+                quantization_config=quantization,
+                device_map="auto",
+                dtype=torch.float16,
+            )
+        # A null adapter evaluates the untouched base model with the same loader.
+        self._model = (
+            PeftModel.from_pretrained(base, config["adapter_repo"], token=token)
+            if config["adapter_repo"]
+            else base
         )
-        base = AutoModelForCausalLM.from_pretrained(
-            config["base_model"],
-            token=token,
-            quantization_config=quantization,
-            device_map="auto",
-            dtype=torch.float16,
-        )
-        self._model = PeftModel.from_pretrained(base, config["adapter_repo"], token=token)
         self._model.eval()
 
     def decide(
