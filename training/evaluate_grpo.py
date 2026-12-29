@@ -1,9 +1,12 @@
-"""Compare a GRPO candidate with its SFT starting policy on validation seeds.
+"""Compare a GRPO candidate with its SFT starting policy.
 
-The standard episodes are saturated, so they can only reveal regressions. The
-recovery episodes start after a detour from the expert path, one per validation
-scenario. They are not filtered by what either policy gets wrong: choosing the
-SFT policy's failures would make any other policy look better.
+By default this uses validation seeds: varied journeys that neither training
+stage saw, plus standard episodes, which are saturated and can only reveal
+regressions. Journeys are not filtered by what either policy gets wrong:
+choosing the SFT policy's failures would make any other policy look better.
+
+``--original-test`` instead runs the original 60 test episodes. Use it, and the
+harder suite, only after the validation comparison has passed.
 """
 
 from __future__ import annotations
@@ -22,92 +25,78 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from experiment_splits import seeds_for_split
 from models import JiraTaskAction
-from policies import SYSTEM_PROMPT, normalize_action
+from policies import normalize_action
 from tasks.definitions import TASK_NAMES
-from training.failure_states import (
-    Sampler,
-    generate_candidate_states,
-    load_policy,
-    make_row,
-)
-from training.grpo import load_config, reconstruct_environment, score_priority_progress
+from tasks.varied_scenarios import build_varied_scenario, varied_seeds
+from training.failure_states import FIRST_VALIDATION_SEED, Sampler, load_policy, make_prompt
+from training.grpo import journey_environment, load_config, score_priority_progress
 
 
-def validation_starts(config: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """Build the fixed standard and recovery start states from validation seeds."""
+def standard_starts(split: str, episodes_per_task: int) -> list[tuple[str, int]]:
+    return [(task, seed) for task in TASK_NAMES for seed in seeds_for_split(split, episodes_per_task)]
 
-    episodes = int(config["validation_episodes_per_task"])
+
+def validation_starts(config: dict[str, Any]) -> dict[str, list[tuple[str, int]]]:
+    """List the fixed ``(task_id, seed)`` episodes, grouped."""
+
+    seeds = [seed for seed in varied_seeds("validation") if seed >= FIRST_VALIDATION_SEED]
     return {
-        "recovery": generate_candidate_states(
-            "validation",
-            episodes,
-            states_per_episode=1,
-            detour_probability=float(config["detour_probability"]),
-            seed=int(config["seed"]),
-        ),
-        "standard": [
-            make_row(task_id, seed, [], "standard")
-            for task_id in TASK_NAMES
-            for seed in seeds_for_split("validation", episodes)
+        "varied": [
+            (build_varied_scenario(seed)["task_id"], seed)
+            for seed in seeds[: int(config["validation_journeys"])]
         ],
+        "standard": standard_starts("validation", int(config["validation_standard_per_task"])),
     }
 
 
-def run_episodes(starts: Sequence[dict[str, Any]], sampler: Sampler) -> list[dict[str, Any]]:
+def run_episodes(starts: Sequence[tuple[str, int]], sampler: Sampler) -> list[dict[str, Any]]:
     """Finish every episode greedily, batching one decision per live episode."""
 
     episodes = []
-    for row in starts:
-        env = reconstruct_environment(
-            row["task_id"], row["seed"], row["state_step"], prefix_actions=row["prefix_actions"]
-        )
+    for task_id, seed in starts:
+        env = journey_environment(seed)
+        text = env.reset(task_id=task_id, seed=seed, observation_mode="neutral").text
         episodes.append(
             {
                 "env": env,
-                "text": row["prompt"][-1]["content"],
-                "left": env.state.max_steps - env.state.step,
-                "return": 0.0,
+                "text": text,
+                "left": env.state.max_steps,
                 "scores": [],
                 "actions": [],
+                "invalid": 0,
             }
         )
     while live := [e for e in episodes if e["left"] > 0 and not e["env"].state.done]:
-        answers = sampler.greedy(
-            [
-                [
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": episode["text"]},
-                ]
-                for episode in live
-            ]
-        )
+        answers = sampler.greedy([make_prompt(episode["text"]) for episode in live])
         for episode, answer in zip(live, answers, strict=True):
             env = episode["env"]
             action = normalize_action(answer)
             episode["left"] -= 1
-            episode["actions"].append(action["action"] if action else "invalid")
             if action is None:
+                episode["actions"].append("invalid")
                 episode["scores"].append(0.0)
-                episode["return"] += 0.01
+                episode["invalid"] += 1
+                env.add_idle_credit(0.01)
                 continue
+            episode["actions"].append(f"{action['action']}:{action['ticket_id']}")
             episode["scores"].append(score_priority_progress(env, action))
-            episode["return"] += env._rewards[-1]
             if not env.state.done:
                 episode["text"] = env._build_observation()
     return [
         {
-            "task_id": row["task_id"],
-            "seed": row["seed"],
+            "task_id": task_id,
+            "seed": seed,
             "completed": all(t.status == "resolved" for t in episode["env"]._tickets),
-            "return": round(episode["return"], 6),
+            "return": round(sum(episode["env"]._rewards) + 0.01 * episode["invalid"], 6),
             "action_score": sum(episode["scores"]) / len(episode["scores"]),
+            "stuck": len(episode["actions"]) >= 3 and len(set(episode["actions"][-3:])) == 1,
             "actions": episode["actions"],
         }
-        for row, episode in zip(starts, episodes, strict=True)
+        for (task_id, seed), episode in zip(starts, episodes, strict=True)
     ]
 
 
-METRICS = ("completed", "return", "action_score")
+METRICS = ("completed", "return", "action_score", "stuck")
 
 
 def compare_episodes(
@@ -142,30 +131,42 @@ def compare_episodes(
 
 
 def decide(comparisons: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Require a clear recovery gain and no loss anywhere else."""
+    """Require a clear gain on varied journeys and no loss anywhere else."""
 
-    recovery, standard = comparisons["recovery"], comparisons["standard"]
+    varied, standard = comparisons["varied"], comparisons["standard"]
     checks = {
-        "recovery_return_improved": recovery["return"]["difference_95"][0] > 0.0,
-        "recovery_completion_not_worse": recovery["completed"]["difference"] >= 0.0,
-        "recovery_action_score_not_worse": recovery["action_score"]["difference"] >= 0.0,
+        "varied_return_improved": varied["return"]["difference_95"][0] > 0.0,
+        "varied_completion_not_worse": varied["completed"]["difference"] >= 0.0,
+        "varied_action_score_not_worse": varied["action_score"]["difference"] >= 0.0,
+        "varied_stuck_rate_not_worse": varied["stuck"]["difference"] <= 0.0,
+        **no_regression(standard),
+    }
+    return {"passed": all(checks.values()), "checks": checks}
+
+
+def no_regression(standard: dict[str, Any]) -> dict[str, bool]:
+    return {
         "standard_completion_not_worse": standard["completed"]["difference"] >= 0.0,
         "standard_return_not_worse": standard["return"]["difference"] >= 0.0,
     }
-    return {"beats_sft": all(checks.values()), "checks": checks}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("training/grpo_v3_config.json"))
     parser.add_argument("--candidate", help="Adapter path or repo; default is output_dir")
-    parser.add_argument("--episodes-per-task", type=int, help="Override for a smaller run")
-    parser.add_argument("--output", type=Path, help="Default is output_dir/validation.json")
+    parser.add_argument("--journeys", type=int, help="Override for a smaller run")
+    parser.add_argument("--original-test", action="store_true", help="Run the original 60 episodes")
+    parser.add_argument("--output", type=Path, help="Default is a file in output_dir")
     args = parser.parse_args()
     config = load_config(args.config)
-    if args.episodes_per_task is not None:
-        config["validation_episodes_per_task"] = args.episodes_per_task
-    starts = validation_starts(config)
+    if args.journeys is not None:
+        config["validation_journeys"] = args.journeys
+    starts = (
+        {"standard": standard_starts("test", 20)}
+        if args.original_test
+        else validation_starts(config)
+    )
     episodes: dict[str, dict[str, Any]] = {}
     for name, adapter in (
         ("sft", config["sft_adapter_repo"]),
@@ -178,12 +179,18 @@ def main() -> None:
         group: compare_episodes(episodes["sft"][group], episodes["candidate"][group])
         for group in starts
     }
-    result = {**decide(comparisons), "comparisons": comparisons}
-    output = args.output or Path(config["output_dir"]) / "validation.json"
+    if args.original_test:
+        checks = no_regression(comparisons["standard"])
+        verdict = {"passed": all(checks.values()), "checks": checks}
+    else:
+        verdict = decide(comparisons)
+    result = {**verdict, "comparisons": comparisons}
+    name = "original_test.json" if args.original_test else "validation.json"
+    output = args.output or Path(config["output_dir"]) / name
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({**result, "episodes": episodes}, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
-    if not result["beats_sft"]:
+    if not result["passed"]:
         raise SystemExit(2)
 
 

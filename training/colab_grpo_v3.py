@@ -2,19 +2,25 @@
 
     colab run --gpu T4 --keep --timeout 0 -s grpo-v3 training/colab_grpo_v3.py collect
 
-Stages: ``collect`` finds states the SFT model gets wrong and does not train.
-``train`` checks reward variation, trains, and compares with SFT. Run them in
-the same session, because ``train`` needs the files ``collect`` wrote. Nothing
-is uploaded to Hugging Face.
+Stages, in order:
+- ``collect`` finds states the SFT model gets wrong. It does not train.
+- ``train`` checks reward variation, trains, and compares with SFT on validation.
+- ``evaluate`` runs the original 60 episodes and the harder suite.
+- ``all`` runs the three in order, for an unattended run. It skips ``collect`` if
+  its files are already there.
+Each stage exits with an error if its check fails, and ``all`` stops there.
+Run them in the same session, because each needs the previous one's files.
+Nothing is uploaded to Hugging Face, and no token is needed.
 
 A free session can end at any time. /content/grpo-v3-results.zip is rewritten
-after every checkpoint, so keep downloading it. To continue in a new session,
-upload that file to the same path and run ``train`` again: it restores the
-collected states and resumes from the last checkpoint.
+after every checkpoint and every five minutes, so keep downloading it. To
+continue in a new session, upload that file to the same path and run the same
+stage again: it restores the files and resumes. ``collect`` starts over.
 """
 
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -30,9 +36,22 @@ STAGES = {
     "collect": [["training.failure_states"]],
     "train": [
         ["training.grpo", "--config", "training/grpo_v3_config.json", "--no-push"],
-        ["training.evaluate_recovery"],
+        ["training.evaluate_grpo"],
+    ],
+    "evaluate": [
+        ["training.evaluate_grpo", "--original-test"],
+        [
+            "training.evaluate_ood_rollouts",
+            "--config",
+            "training/ood_eval_grpo_v3_config.json",
+            "--output-dir",
+            str(MODEL / "ood-eval"),
+        ],
     ],
 }
+
+
+STAGES["all"] = STAGES["collect"] + STAGES["train"] + STAGES["evaluate"]
 
 
 def newest_checkpoint():
@@ -65,11 +84,11 @@ def run(command, cwd=None):
     process = subprocess.Popen(
         command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
     )
-    saved = newest_checkpoint()
+    saved, saved_at = newest_checkpoint(), time.monotonic()
     for line in process.stdout:
         print(line, end="", flush=True)
-        if newest_checkpoint() != saved:
-            saved = save_results()
+        if newest_checkpoint() != saved or time.monotonic() - saved_at > 300:
+            saved, saved_at = save_results(), time.monotonic()
     return process.wait()
 
 
@@ -87,7 +106,10 @@ def main():
     install = [sys.executable, "-m", "pip", "install", "-q"]
     install += ["-r", "requirements-training.txt", "-r", "requirements.txt"]
     code = run(setup) or run(install, cwd=REPO)
-    for module in STAGES[sys.argv[1]]:
+    modules = STAGES[sys.argv[1]]
+    if sys.argv[1] == "all" and (STATES / "report.json").exists():
+        modules = [module for module in modules if module not in STAGES["collect"]]
+    for module in modules:
         if code:
             break
         code = run([sys.executable, "-u", "-m", *module], cwd=REPO)

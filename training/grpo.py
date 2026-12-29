@@ -11,7 +11,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
+from collections import Counter, deque
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -34,7 +36,6 @@ REQUIRED_CONFIG_KEYS = {
     "output_dir",
     "train_split",
     "observation_mode",
-    "train_episodes_per_task",
     "max_steps",
     "learning_rate",
     "per_device_train_batch_size",
@@ -58,6 +59,7 @@ FAILURE_STATE_CONFIG_KEYS = {
     "min_training_states",
     "variation_check_groups",
     "zero_variance_patience",
+    "collapse_window",
 }
 REWARD_MODES = {"dense_environment", "balanced_progress", "priority_progress"}
 
@@ -88,6 +90,8 @@ def load_config(path: Path) -> dict[str, Any]:
     config.setdefault("state_source", "expert_path")
     if config["state_source"] not in {"expert_path", "failure_states"}:
         raise ValueError("state_source must be expert_path or failure_states")
+    if config["state_source"] == "expert_path" and "train_episodes_per_task" not in config:
+        raise ValueError("GRPO config is missing: train_episodes_per_task")
     if config["state_source"] == "failure_states":
         missing = FAILURE_STATE_CONFIG_KEYS - set(config)
         if missing:
@@ -185,6 +189,22 @@ def filter_prompt_rows_by_length(
     return kept
 
 
+def journey_environment(seed: int) -> JiraTaskEnvironment:
+    """The environment a seed belongs to: original scenarios or varied journeys.
+
+    For a varied seed, the step allowance and whether results are shown depend on
+    the seed alone, so a state can be rebuilt from its seed and actions.
+    """
+
+    from tasks.varied_scenarios import VARIED_SEED_RANGES
+    from training.varied_journeys import VariedJiraEnvironment
+
+    if not any(seed in seeds for seeds in VARIED_SEED_RANGES.values()):
+        return JiraTaskEnvironment()
+    rng = random.Random(f"grpo:{seed}")
+    return VariedJiraEnvironment(rng.randint(4, 9), show_results=rng.random() < 0.5)
+
+
 def reconstruct_environment(
     task_id: str,
     seed: int,
@@ -198,7 +218,7 @@ def reconstruct_environment(
     string inside datasets). Without a prefix, the expert is replayed.
     """
 
-    env = JiraTaskEnvironment()
+    env = journey_environment(int(seed))
     observation = env.reset(
         task_id=task_id,
         seed=int(seed),
@@ -319,7 +339,16 @@ def score_priority_progress(env: JiraTaskEnvironment, action: dict[str, Any] | N
     if action is None:
         return 0.0
     target = env._get_ticket(action["ticket_id"])
-    out_of_order = env._is_blocked(target) or env._has_higher_priority_ready_ticket(target)
+    # Compare the priorities the prompt shows. The environment's own check uses
+    # the priority each ticket arrived with, which the policy cannot see.
+    out_of_order = target is not None and (
+        env._is_blocked(target)
+        or any(
+            env.PRIORITY_RANK[ticket.priority] < env.PRIORITY_RANK[target.priority]
+            for ticket in env._tickets
+            if ticket.status != "resolved" and not env._is_blocked(ticket)
+        )
+    )
     try:
         result = env.step(JiraTaskAction(**action))
     except (TypeError, ValueError):
@@ -353,9 +382,21 @@ def priority_progress_reward(
 
 
 class GroupRecorder:
-    """Wrap a reward function to log every candidate group and its variation."""
+    """Wrap a reward function to log every candidate group and spot a bad run.
 
-    def __init__(self, reward_func, num_generations: int, log_path: Path | None = None) -> None:
+    ``stop_reason`` is set when many groups in a row had identical rewards, or
+    when recent candidates nearly all use one action the expert uses far less.
+    """
+
+    def __init__(
+        self,
+        reward_func,
+        num_generations: int,
+        log_path: Path | None = None,
+        *,
+        patience: int | None = None,
+        collapse_window: int | None = None,
+    ) -> None:
         self.__name__ = reward_func.__name__
         self._reward_func = reward_func
         self._num_generations = num_generations
@@ -363,6 +404,20 @@ class GroupRecorder:
         self.groups = 0
         self.varied_groups = 0
         self.consecutive_zero_variance = 0
+        self.stop_reason: str | None = None
+        self._patience = patience
+        self._recent: deque[tuple[list[str], str]] = deque(maxlen=collapse_window or 1)
+        self._collapse_window = collapse_window
+
+    def _check(self) -> None:
+        if self._patience and self.consecutive_zero_variance >= self._patience:
+            self.stop_reason = f"{self.consecutive_zero_variance} groups without variation"
+        if self._collapse_window and len(self._recent) == self._collapse_window:
+            chosen = Counter(name for names, _ in self._recent for name in names)
+            name, count = chosen.most_common(1)[0]
+            expert_share = sum(expert == name for _, expert in self._recent) / len(self._recent)
+            if count / chosen.total() >= 0.9 and expert_share <= 0.6:
+                self.stop_reason = f"action collapse to {name}"
 
     def __call__(self, completions: Sequence[Any], **kwargs: Any) -> list[float]:
         rewards = self._reward_func(completions, **kwargs)
@@ -374,6 +429,21 @@ class GroupRecorder:
             self.groups += 1
             self.varied_groups += varied
             self.consecutive_zero_variance = 0 if varied else self.consecutive_zero_variance + 1
+            if self._collapse_window:
+                env = reconstruct_environment(
+                    kwargs["task_id"][start],
+                    int(kwargs["seed"][start]),
+                    int(kwargs["state_step"][start]),
+                    prefix_actions=kwargs["prefix_actions"][start],
+                )
+                actions = [normalize_action(_completion_text(c)) for c in completions[start:stop]]
+                self._recent.append(
+                    (
+                        [action["action"] if action else "invalid" for action in actions],
+                        expert_action_for_environment(env)["action"],
+                    )
+                )
+            self._check()
             lines.append(
                 json.dumps(
                     {
@@ -393,19 +463,19 @@ class GroupRecorder:
         return rewards
 
 
-def _zero_variance_stop_callback(recorder: GroupRecorder, patience: int):
-    """Stop training once ``patience`` groups in a row had identical rewards."""
+def _stop_callback(recorder: GroupRecorder):
+    """End training as soon as the recorder reports a problem."""
 
     from transformers import TrainerCallback
 
-    class StopOnZeroVariance(TrainerCallback):
+    class StopOnBadSignal(TrainerCallback):
         def on_step_end(self, args, state, control, **kwargs):
-            if recorder.consecutive_zero_variance >= patience:
-                print(f"Stopping: {recorder.consecutive_zero_variance} groups without variation")
+            if recorder.stop_reason:
+                print(f"Stopping: {recorder.stop_reason}")
                 control.should_training_stop = True
             return control
 
-    return StopOnZeroVariance()
+    return StopOnBadSignal()
 
 
 def _trainable_parameter_dtypes(model, torch_module) -> dict[str, int]:
@@ -625,12 +695,12 @@ def run_training(
             else balanced_progress_reward,
             int(config["num_generations"]),
             Path(config["output_dir"]) / "candidate_groups.jsonl",
+            patience=int(config["zero_variance_patience"]) if failure_states else None,
+            collapse_window=int(config["collapse_window"]) if failure_states else None,
         )
         reward_funcs = [recorder]
         if failure_states:
-            callbacks.append(
-                _zero_variance_stop_callback(recorder, int(config["zero_variance_patience"]))
-            )
+            callbacks.append(_stop_callback(recorder))
     trainer = GRPOTrainer(
         model=model,
         reward_funcs=reward_funcs,
@@ -672,7 +742,9 @@ def run_training(
     zero_std_limit = float(config["quality_gate_max_zero_reward_std_rate"])
     quality_gate = {
         "max_zero_reward_std_rate": zero_std_limit,
-        "passed": training_signal["zero_reward_std_rate"] <= zero_std_limit,
+        "stopped_early": recorder.stop_reason if recorder is not None else None,
+        "passed": training_signal["zero_reward_std_rate"] <= zero_std_limit
+        and (recorder is None or recorder.stop_reason is None),
     }
     summary = {
         "base_model": config["base_model"],
@@ -712,8 +784,8 @@ def run_training(
     print(json.dumps(summary, indent=2, default=float))
     if not quality_gate["passed"]:
         print(
-            "QUALITY GATE FAILED: too many prompt groups had identical rewards. "
-            "Do not scale this run until completion diversity is improved."
+            "QUALITY GATE FAILED: too many prompt groups had identical rewards, or the "
+            "run was stopped early. Do not scale this run."
         )
     return summary
 

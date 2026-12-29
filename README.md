@@ -500,51 +500,54 @@ The v2 result is classified as `matched_baseline`: it was safe but added no
 measurable benefit. Do not start a longer run until an OOD/failure-state canary
 shows regular reward variance, non-zero gradients, and validation improvement.
 
-### GRPO-v3: train on the SFT model's mistakes
+### GRPO-v3: train on SFT-v3's mistakes
 
-v2 trained only on the expert's own path, where SFT is always right. v3 collects
-states reached after a detour from that path, keeps the ones where sampled
-actions earn different rewards, and refuses to train below 30% of groups with
-variation. It has not been trained yet.
+v2 trained only on the expert's own path, where SFT is always right. v3 starts
+from SFT-v3, plays varied training journeys with it, and keeps states where its
+sampled actions earn different rewards, including states where it is stuck
+repeating a rejected action. It refuses to train below 30% of groups with
+variation, and stops early if variation disappears or one action takes over. It
+has not been trained yet.
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt -r requirements-training.txt
-
-# 1. Collect states. Runs on CUDA or CPU; Apple silicon is supported but untested.
-python -m training.failure_states --episodes-per-task 50 --states-path outputs/grpo-v3-states/states.jsonl
-
-# 2. Check variation, then train. Needs a CUDA GPU; --allow-cpu works but is slow.
-python -m training.grpo --config training/grpo_v3_config.json --no-push \
-  --states-path outputs/grpo-v3-states/states.jsonl --output-dir outputs/grpo-v3
-
-# 3. Compare with SFT on validation seeds. Exits with code 2 unless it beats SFT.
-python -m training.evaluate_recovery --candidate outputs/grpo-v3 --output outputs/grpo-v3/validation.json
-```
-
-To run at full size on a Colab GPU from a Mac or Linux terminal:
+Training needs a CUDA GPU. On a free Colab T4, from a Mac or Linux terminal:
 
 ```bash
 uv tool install google-colab-cli
-colab run --gpu T4 --keep --timeout 0 -s grpo-v3 training/colab_grpo_v3.py collect
-colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip
+stage() { (echo "import sys; sys.argv = ['colab_grpo_v3.py', '$1']"; cat training/colab_grpo_v3.py) | colab exec -s grpo-v3 --timeout 0; }
+save() { colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip; }
 
-# colab exec takes no script arguments, so pass the stage on stdin
-(echo "import sys; sys.argv = ['colab_grpo_v3.py', 'train']"; cat training/colab_grpo_v3.py) | colab exec -s grpo-v3 --timeout 0
-colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip
+colab new --gpu T4 -s grpo-v3
+stage collect && save    # find SFT-v3's mistakes; no training
+stage train; save        # check variation, 40 steps, compare on validation
+stage evaluate; save     # only if train passed: original 60 and harder suite
 colab stop -s grpo-v3
 ```
 
-A free T4 session can end early. While `train` runs, repeat the download from a
-second terminal; the file is refreshed every five steps. To resume in a new
-session, upload it first, then run the `train` line again:
+To leave it unattended on a Mac, define `stage` and `save` as above, create the
+session, and run everything in order. It stops at the first failed check:
+
+```bash
+(while sleep 300; do save; done) & saver=$!
+stage all; kill $saver; save
+colab stop -s grpo-v3
+```
+
+Run that under `caffeinate -i -w $$ &` so the Mac stays awake.
+
+A free session can end early. While a stage runs, repeat `save` from a second
+terminal. To resume, create a new session, upload the file, and rerun the stage:
 
 ```bash
 colab new --gpu T4 -s grpo-v3
 colab upload -s grpo-v3 grpo-v3-results.zip /content/grpo-v3-results.zip
 ```
 
-`notebooks/grpo_v3_colab.ipynb` runs the same steps in the browser.
+Collecting and evaluating also run without a GPU, slowly:
+
+```bash
+python -m training.failure_states --journeys 20 --states-path outputs/grpo-v3-states/states.jsonl
+python -m training.evaluate_grpo --candidate path/to/adapter --journeys 20 --output outputs/validation.json
+```
 
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2
