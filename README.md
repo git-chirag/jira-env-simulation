@@ -513,44 +513,49 @@ model. On 200 varied validation journeys, completion went from 0.705 to 0.660
 (95% interval of the difference -0.10 to +0.015). On 60 standard validation
 episodes both completed all 60, but mean return fell from 3.770 to 3.729.
 
-Training needs a CUDA GPU. On a free Colab T4, from a Mac or Linux terminal:
-
-```bash
-uv tool install google-colab-cli
-stage() { (echo "import sys; sys.argv = ['colab_grpo_v3.py', '$1']"; cat training/colab_grpo_v3.py) | colab exec -s grpo-v3 --timeout 0; }
-save() { colab download -s grpo-v3 /content/grpo-v3-results.zip grpo-v3-results.zip; }
-
-colab new --gpu T4 -s grpo-v3
-stage collect && save    # find SFT-v3's mistakes; no training
-stage train; save        # check variation, 40 steps, compare on validation
-stage evaluate; save     # only if train passed: original 60 and harder suite
-colab stop -s grpo-v3
-```
-
-To leave it unattended on a Mac, define `stage` and `save` as above, create the
-session, and run everything in order. It stops at the first failed check:
-
-```bash
-(while sleep 300; do save; done) & saver=$!
-stage all; kill $saver; save
-colab stop -s grpo-v3
-```
-
-Run that under `caffeinate -i -w $$ &` so the Mac stays awake.
-
-A free session can end early. While a stage runs, repeat `save` from a second
-terminal. To resume, create a new session, upload the file, and rerun the stage:
-
-```bash
-colab new --gpu T4 -s grpo-v3
-colab upload -s grpo-v3 grpo-v3-results.zip /content/grpo-v3-results.zip
-```
-
 Collecting and evaluating also run without a GPU, slowly:
 
 ```bash
 python -m training.failure_states --journeys 20 --states-path outputs/grpo-v3-states/states.jsonl
 python -m training.evaluate_grpo --candidate path/to/adapter --journeys 20 --output outputs/validation.json
+```
+
+### Longer RL run from SFT-v3
+
+GRPO-v3 learned from 80 groups of sampled actions, drawn once from the starting
+model, and that did not carry over to new journeys. `training/rl.py` runs 300
+updates of 32 groups with 8 actions each. Its journeys follow the model as it
+changes, so it practises on its current mistakes. The checkpoint that completes
+the most varied validation journeys is kept, provided the standard validation
+episodes stay as good as SFT-v3's. Settings are in `training/rl_config.json`.
+
+`training/evaluate_final.py` then compares that checkpoint with SFT-v3 on
+episodes nothing has used before: 1,000 varied journeys, which decide the result,
+and 280 from the harder suite. The original 60 test episodes are run unchanged
+beside them. With 1,000 paired journeys, a gain of about 4 points in completion
+is detected 80% of the time. Run it once.
+
+On a free Colab T4, from a Mac or Linux terminal:
+
+```bash
+uv tool install google-colab-cli
+stage() { (echo "import sys; sys.argv = ['colab_rl.py', '$1']"; cat training/colab_rl.py) | colab exec -s jira-rl --timeout 0; }
+save() { colab download -s jira-rl /content/rl-results.zip rl-results.zip; }
+
+colab new --gpu T4 -s jira-rl
+(while sleep 300; do save; done) & saver=$!
+stage train; save
+kill $saver
+colab stop -s jira-rl
+```
+
+Run `stage final` the same way if training says it kept a checkpoint. A free
+session can end early. To continue, create a new session, upload the last saved
+file, and run the same stage again:
+
+```bash
+colab new --gpu T4 -s jira-rl
+colab upload -s jira-rl rl-results.zip /content/rl-results.zip
 ```
 
 > **Historical v1 workflow:** the following commands reproduce the archived

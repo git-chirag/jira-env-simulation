@@ -49,18 +49,21 @@ def validation_starts(config: dict[str, Any]) -> dict[str, list[tuple[str, int]]
     }
 
 
-def run_episodes(starts: Sequence[tuple[str, int]], sampler: Sampler) -> list[dict[str, Any]]:
+def run_episodes(
+    starts: Sequence[tuple[str, int]], sampler: Sampler, make_env=journey_environment
+) -> list[dict[str, Any]]:
     """Finish every episode greedily, batching one decision per live episode."""
 
     episodes = []
     for task_id, seed in starts:
-        env = journey_environment(seed)
+        env = make_env(seed)
         text = env.reset(task_id=task_id, seed=seed, observation_mode="neutral").text
         episodes.append(
             {
                 "env": env,
                 "text": text,
-                "left": env.state.max_steps,
+                "left": env.state.max_steps - env.state.step,
+                "earlier": len(env._rewards),
                 "scores": [],
                 "actions": [],
                 "invalid": 0,
@@ -88,7 +91,7 @@ def run_episodes(starts: Sequence[tuple[str, int]], sampler: Sampler) -> list[di
             "task_id": task_id,
             "seed": seed,
             "completed": all(t.status == "resolved" for t in episode["env"]._tickets),
-            "return": round(sum(episode["env"]._rewards) + 0.01 * episode["invalid"], 6),
+            "return": round(sum(episode["env"]._rewards[episode["earlier"] :]) + 0.01 * episode["invalid"], 6),
             "action_score": sum(episode["scores"]) / len(episode["scores"]),
             "stuck": len(episode["actions"]) >= 3 and len(set(episode["actions"][-3:])) == 1,
             "actions": episode["actions"],

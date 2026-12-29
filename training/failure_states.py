@@ -73,7 +73,24 @@ class TextSampler:
         self._config = config
         self._batch_size = int(config.get("probe_batch_size", 8))
 
+    @property
+    def model(self):
+        return self._model
+
+    def decode(self, ids: Sequence[int]) -> str:
+        return self._tokenizer.decode(ids, skip_special_tokens=True).strip()
+
     def _generate(self, prompts, count: int, **options: Any) -> list[list[str]]:
+        return [
+            [self.decode(ids) for ids in group]
+            for _, group in self.generate_ids(prompts, count, **options)
+        ]
+
+    def generate_ids(
+        self, prompts, count: int, **options: Any
+    ) -> list[tuple[list[int], list[list[int]]]]:
+        """Return each prompt's tokens and its answers' tokens, end token included."""
+
         import torch
         from transformers import DynamicCache
 
@@ -87,7 +104,8 @@ class TextSampler:
         ]
         # Similar lengths together, so little of a batch is padding.
         order = sorted(range(len(texts)), key=lambda index: len(texts[index]))
-        answers: list[list[str]] = [[] for _ in texts]
+        end = self._tokenizer.eos_token_id
+        answers: list[Any] = [None for _ in texts]
         # Sampling holds ``count`` sequences per prompt, and 16 prompts of 8 ran out
         # of memory on a T4.
         size = max(1, self._batch_size // 4) if count > 1 else self._batch_size
@@ -122,12 +140,13 @@ class TextSampler:
                     use_cache=True,
                     **options,
                 )
-            decoded = self._tokenizer.batch_decode(
-                output[:, ids.shape[1] :], skip_special_tokens=True
-            )
+            generated = output[:, ids.shape[1] :].tolist()
             for position, index in enumerate(batch):
-                group = decoded[position * count : (position + 1) * count]
-                answers[index] = [text.strip() for text in group]
+                group = [
+                    tokens[: tokens.index(end) + 1] if end in tokens else tokens
+                    for tokens in generated[position * count : (position + 1) * count]
+                ]
+                answers[index] = (ids[position][mask[position].bool()].tolist(), group)
             # The Colab runner saves results only when a line is printed.
             if count > 1:
                 print(f"Sampled {start + len(batch)}/{len(order)} states", flush=True)
@@ -146,9 +165,10 @@ class TextSampler:
         import torch
 
         torch.manual_seed(seed)
-        return self._generate(
-            prompts,
-            count,
+        return self._generate(prompts, count, **self.sampling_options())
+
+    def sampling_options(self) -> dict[str, Any]:
+        return dict(
             do_sample=True,
             temperature=float(self._config["temperature"]),
             top_p=float(self._config["top_p"]),
@@ -157,12 +177,13 @@ class TextSampler:
         )
 
 
-def load_base_model(config: dict[str, Any]):
+def load_base_model(config: dict[str, Any], *, expand: bool = False):
     """Load the base model with the 4-bit weights the SFT adapter was trained on.
 
     Without CUDA the weights are rounded to 4-bit and expanded again. Loading
     them unrounded changes the policy: it then disagrees with the published GPU
-    decisions on states it handled correctly.
+    decisions on states it handled correctly. ``expand`` does the same on CUDA,
+    where ordinary layers run faster and this small model still fits.
     """
 
     import torch
@@ -183,10 +204,12 @@ def load_base_model(config: dict[str, Any]):
         device_map="auto" if use_cuda else {"": "cpu"},
         dtype=dtype,
     )
-    return quantized if use_cuda else quantized.dequantize().to(dtype)
+    return quantized if use_cuda and not expand else quantized.dequantize().to(dtype)
 
 
-def load_policy(config: dict[str, Any], adapter_repo: str) -> TextSampler:
+def load_policy(
+    config: dict[str, Any], adapter_repo: str, *, expand: bool = False, trainable: bool = False
+) -> TextSampler:
     """Load a LoRA policy for inference on CUDA, Apple silicon, or CPU."""
 
     import torch
@@ -197,7 +220,12 @@ def load_policy(config: dict[str, Any], adapter_repo: str) -> TextSampler:
     tokenizer = AutoTokenizer.from_pretrained(config["base_model"], token=token)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = PeftModel.from_pretrained(load_base_model(config), adapter_repo, token=token)
+    model = PeftModel.from_pretrained(
+        load_base_model(config, expand=expand),
+        adapter_repo,
+        token=token,
+        is_trainable=trainable,
+    )
     if not torch.cuda.is_available() and torch.backends.mps.is_available():
         model.to("mps")
     model.eval()
