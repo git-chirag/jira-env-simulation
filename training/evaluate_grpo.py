@@ -67,6 +67,7 @@ def run_episodes(starts: Sequence[tuple[str, int]], sampler: Sampler) -> list[di
             }
         )
     while live := [e for e in episodes if e["left"] > 0 and not e["env"].state.done]:
+        print(f"{len(live)}/{len(episodes)} episodes still running", flush=True)
         answers = sampler.greedy([make_prompt(episode["text"]) for episode in live])
         for episode, answer in zip(live, answers, strict=True):
             env = episode["env"]

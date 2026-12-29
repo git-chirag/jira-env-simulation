@@ -88,8 +88,11 @@ class TextSampler:
         # Similar lengths together, so little of a batch is padding.
         order = sorted(range(len(texts)), key=lambda index: len(texts[index]))
         answers: list[list[str]] = [[] for _ in texts]
-        for start in range(0, len(order), self._batch_size):
-            batch = order[start : start + self._batch_size]
+        # Sampling holds ``count`` sequences per prompt, and 16 prompts of 8 ran out
+        # of memory on a T4.
+        size = max(1, self._batch_size // 4) if count > 1 else self._batch_size
+        for start in range(0, len(order), size):
+            batch = order[start : start + size]
             encoded = self._tokenizer(
                 [texts[index] for index in batch],
                 return_tensors="pt",
@@ -125,6 +128,9 @@ class TextSampler:
             for position, index in enumerate(batch):
                 group = decoded[position * count : (position + 1) * count]
                 answers[index] = [text.strip() for text in group]
+            # The Colab runner saves results only when a line is printed.
+            if count > 1:
+                print(f"Sampled {start + len(batch)}/{len(order)} states", flush=True)
         self._model.train(was_training)
         return answers
 
@@ -227,6 +233,7 @@ def visit_states(
         )
     rows: list[dict[str, Any]] = []
     while live := [journey for journey in journeys if not journey["env"].state.done]:
+        print(f"Visited {len(rows)} states; {len(live)} journeys still running", flush=True)
         answers = sampler.greedy([make_prompt(journey["text"]) for journey in live])
         for journey, answer in zip(live, answers, strict=True):
             env = journey["env"]
