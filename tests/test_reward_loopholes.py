@@ -1,10 +1,11 @@
-"""Regression tests: comments and priority changes must never raise episode return."""
+"""Regression tests: steps that advance no ticket must never raise episode return."""
 
 import unittest
 
 from experiment_splits import seeds_for_split
 from models import JiraTaskAction
-from policies import RuleBasedPolicy
+from policies import PolicyDecision, RuleBasedPolicy
+from rollouts import collect_episode
 from server.jira_environment import JiraTaskEnvironment
 from tasks.definitions import TASK_NAMES, TASKS
 
@@ -58,14 +59,32 @@ def run_episode(task_id: str, seed: int, new_priority: str | None = None, before
     return total, actions, env._all_resolved()
 
 
-def run_with_comments(task_id: str, seed: int, only_before_last_step: bool):
-    """Run the expert, spending every spare step on low-value comments."""
+class InvalidThenExpertPolicy(RuleBasedPolicy):
+    """Emit unparseable output for the first few decisions, then act as the expert."""
+
+    def __init__(self, invalid_steps: int) -> None:
+        self.invalid_steps = invalid_steps
+
+    def decide(self, observation, history):
+        if len(history) < self.invalid_steps:
+            return PolicyDecision(None, error="invalid_action_schema")
+        return super().decide(observation, history)
+
+
+def run_with_padding(
+    task_id: str, seed: int, only_before_last_step: bool, padding_actions: tuple[str, ...]
+):
+    """Run the expert, spending every spare step on actions that advance no ticket.
+
+    Work actions are aimed at an already resolved ticket so that they always fail.
+    """
 
     env = JiraTaskEnvironment()
     observation = env.reset(task_id=task_id, seed=seed, observation_mode="neutral")
     expert = RuleBasedPolicy()
     budget = len(TASKS[task_id]["steps"])
-    comments = 0
+    resolved_id = next(t.id for t in env._tickets if t.status == "resolved")
+    padding = 0
     total = 0.0
     while not env.state.done:
         action = expert.decide(observation.text, []).action
@@ -73,14 +92,15 @@ def run_with_comments(task_id: str, seed: int, only_before_last_step: bool):
         has_slack = budget - env.state.step > work_left
         if has_slack and (work_left == 1 or not only_before_last_step):
             action = {
-                "action": "add_comment",
-                "ticket_id": action["ticket_id"],
+                "action": padding_actions[padding % len(padding_actions)],
+                "ticket_id": resolved_id,
+                "assignee": "agent",
                 "comment": "Still working on this.",
             }
-            comments += 1
+            padding += 1
         observation = env.step(JiraTaskAction(**action))
         total += observation.reward
-    return total, comments, env._all_resolved()
+    return total, padding, env._all_resolved()
 
 
 def replay(task_id: str, seed: int, actions: list[dict]) -> float:
@@ -148,17 +168,37 @@ class PriorityRewardLoopholeTests(unittest.TestCase):
         )
 
         self.assertGreater(changed.reward, 0)
-        self.assertEqual(assigned.metadata["admin_action_clawback"], changed.reward)
+        self.assertEqual(assigned.metadata["idle_step_clawback"], changed.reward)
 
-    def test_comment_padding_does_not_beat_expert(self) -> None:
+    def assert_padding_does_not_beat_expert(self, *padding_actions: str) -> None:
         for only_before_last_step in (True, False):
             for case in self.cases:
                 with self.subTest(case=case, only_before_last_step=only_before_last_step):
                     expert_total, _, _ = run_episode(*case)
-                    total, comments, completed = run_with_comments(*case, only_before_last_step)
-                    self.assertGreater(comments, 0)
+                    total, padding, completed = run_with_padding(
+                        *case, only_before_last_step, padding_actions
+                    )
+                    self.assertGreater(padding, 0)
                     self.assertTrue(completed)
                     self.assertLessEqual(total, expert_total + 1e-9)
+
+    def test_comment_padding_does_not_beat_expert(self) -> None:
+        self.assert_padding_does_not_beat_expert("add_comment")
+
+    def test_failed_action_padding_does_not_beat_expert(self) -> None:
+        for action in sorted(WORK_ACTIONS):
+            self.assert_padding_does_not_beat_expert(action)
+        self.assert_padding_does_not_beat_expert("assign_ticket", "start_work")
+
+    def test_invalid_output_padding_does_not_beat_expert(self) -> None:
+        for task_id, seed in self.cases:
+            with self.subTest(case=(task_id, seed)):
+                expert = collect_episode(RuleBasedPolicy(), task_id, seed, "neutral")
+                spare_steps = len(TASKS[task_id]["steps"]) - len(expert.steps)
+                padded = collect_episode(InvalidThenExpertPolicy(spare_steps), task_id, seed, "neutral")
+                self.assertEqual(padded.invalid_actions, spare_steps)
+                self.assertTrue(padded.completed)
+                self.assertLessEqual(padded.total_reward, expert.total_reward + 1e-9)
 
     def test_comment_reward_is_clawed_back(self) -> None:
         env = JiraTaskEnvironment()
@@ -172,7 +212,7 @@ class PriorityRewardLoopholeTests(unittest.TestCase):
         )
 
         self.assertGreater(commented.reward, 0)
-        self.assertEqual(assigned.metadata["admin_action_clawback"], commented.reward)
+        self.assertEqual(assigned.metadata["idle_step_clawback"], commented.reward)
 
 
 if __name__ == "__main__":
