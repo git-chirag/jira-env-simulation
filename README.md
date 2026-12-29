@@ -53,6 +53,22 @@ See the checked-in [GRPO-v1 regression audit](reports/grpo_v1/audit.md) and
 [GRPO-v2 saturation audit](reports/grpo_v2/audit.md) for raw behavioral and
 training-signal interpretation.
 
+### Score validity after the reward fixes
+
+Rewards used to follow a ticket's current priority, so raising tickets to high
+just before working on them scored about `4.07` against the expert's `3.773667`
+on the same 60 held-out episodes. Rewards now follow intake priority.
+Adding low-value comments before the last resolve scored `3.943667`; comment
+rewards are now deducted from later steps. The expert was re-run after both
+fixes and still scores `3.773667` (60/60, 8.33 steps).
+
+- **Still valid:** all four rows above. Their audited action counts contain no
+  `change_priority` or `add_comment` actions, so the fixes do not alter their
+  rewards.
+- **Out of date:** any return from a run that used either action. None is
+  published in this repository. The random baseline is one example: it moves
+  from `0.5865` to `0.472167` (test split, 20 episodes per task, seed 42).
+
 ## Why This Environment Exists
 
 Many production agents look competent on one-shot benchmarks but fail on operational discipline. Real support and incident queues require the agent to:
@@ -220,7 +236,7 @@ The current grading logic is designed to reward realistic operational behavior r
 
 ### SLA Policy
 
-Each ticket carries an implicit SLA window based on priority:
+Each ticket carries an implicit SLA window based on its intake priority:
 
 - high priority: 3 steps
 - medium priority: 5 steps
@@ -248,6 +264,10 @@ This means the cleanest `easy` trajectory is now:
 ### Exact Grading Rules
 
 All rewards are clipped to the strict OpenEnv-safe range `0.01` to `0.99`.
+
+Rewards use the ticket's **intake priority**, the priority it had at reset.
+`change_priority` updates the visible queue and the recommended focus, but it
+does not change what a ticket pays, its SLA window, or the ordering penalties.
 
 Base reward maps:
 
@@ -285,6 +305,10 @@ Common action scoring:
 - `add_comment`:
   - useful first documentation on blocked or SLA-risk work: `0.10`
   - low-value comment: `0.02` before penalties
+
+Whatever `change_priority` and `add_comment` pay is deducted from the following
+steps (reported as `admin_action_clawback`), so neither can raise the return of
+a completed episode.
 
 Global penalties applied after the action reward:
 
