@@ -14,6 +14,14 @@ states once, from the starting policy. Here they follow the policy as it changes
 so it keeps practising on the consequences of its own actions, including being
 stuck. That is what supervised training on expert decisions does not cover.
 
+``"objective": "all_actions"`` replaces steps 1 to 3. Sampling fails where the
+policy gives the right action almost no probability: it never appears in the
+group, so nothing pushes it up, and every other update makes the samples more
+alike. Instead, every move on every ticket is scored, and the policy is trained
+to raise the total probability of the moves that earn full reward. Where one
+move is right this equals supervised learning on it, in states the policy itself
+reached.
+
 The reward covers one action rather than the whole journey. In this environment
 an action's score already says whether it moved the queue forward in the right
 order, so a whole-journey reward would add noise and no new information.
@@ -41,10 +49,10 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from experiment_splits import seeds_for_split
 from models import JiraTaskAction
-from policies import normalize_action
+from policies import build_action_payload, normalize_action
 from tasks.definitions import TASK_NAMES
 from tasks.varied_scenarios import build_varied_scenario, varied_seeds
-from training.evaluate_grpo import run_episodes, validation_starts
+from training.evaluate_grpo import compare_episodes, run_episodes, validation_starts
 from training.failure_states import FIRST_TRAIN_SEED, TextSampler, load_policy, make_prompt
 from training.grpo import (
     expert_action_for_environment,
@@ -61,6 +69,8 @@ def load_config(path: Path) -> dict[str, Any]:
         raise ValueError("samples_per_state must be at least 2 to compare actions")
     if int(config["live_journeys"]) < int(config["states_per_update"]):
         raise ValueError("live_journeys must be at least states_per_update")
+    if config.get("objective", "sampled") not in ("sampled", "all_actions"):
+        raise ValueError("objective must be sampled or all_actions")
     if not 0.0 <= float(config["standard_share"]) < 1.0:
         raise ValueError("standard_share must be in [0, 1)")
     return config
@@ -175,6 +185,43 @@ def answer_weights(
         key = tuple(tokens)
         weights[key] = weights.get(key, 0.0) + (reward - average) / len(rewards)
     return weights
+
+
+MOVES = ("assign_ticket", "start_work", "resolve_ticket")
+# A state whose right moves already have this much probability needs no training.
+SOLVED = 0.995
+
+
+def all_moves(journey: LiveJourney) -> list[str]:
+    """Every move on every ticket, written the way the policy writes them."""
+
+    return [
+        json.dumps(build_action_payload(move, ticket.id), separators=(",", ":"))
+        for ticket in journey.env._tickets
+        for move in MOVES
+    ]
+
+
+def right_move_weights(
+    answers: Sequence[Sequence[int]], rewards: Sequence[float], probabilities: Sequence[float]
+) -> tuple[float, dict[tuple[int, ...], float]]:
+    """Return the probability of a full-reward move, and weights that raise its log.
+
+    Equally good moves share the weight as the policy already prefers them, so
+    choosing between them is not treated as a mistake.
+    """
+
+    right = [
+        (tuple(answer), probability)
+        for answer, reward, probability in zip(answers, rewards, probabilities, strict=True)
+        if reward == 1.0
+    ]
+    total = sum(probability for _, probability in right)
+    if not right:
+        return 0.0, {}
+    if total <= 0.0:
+        return 0.0, {answer: 1.0 / len(right) for answer, _ in right}
+    return total, {answer: p / total for answer, p in right if p / total > 0.02}
 
 
 def answer_log_probabilities(
@@ -303,6 +350,44 @@ def train_once(
     }
 
 
+def train_on_all_moves(
+    update: int, pool: JourneyPool, sampler: TextSampler, learner: Learner, config: dict[str, Any]
+) -> dict[str, Any]:
+    """Score every move, learn, and move the journeys on with the likeliest move."""
+
+    import torch
+
+    started = time.monotonic()
+    chosen = pool.draw(int(config["states_per_update"]))
+    groups, found, moves = [], [], []
+    for index in chosen:
+        prompt = sampler.encode_prompt(make_prompt(pool[index].text))
+        texts = all_moves(pool[index])
+        answers = [sampler.encode_answer(text) for text in texts]
+        rewards = [pool[index].score(text) for text in texts]
+        with torch.no_grad():
+            logs = answer_log_probabilities(sampler.model, prompt, answers, 1.0)
+        likeliest = int(logs.argmax())
+        moves.append((index, texts[likeliest], rewards[likeliest]))
+        right, weights = right_move_weights(answers, rewards, logs.exp().tolist())
+        found.append(right)
+        if weights and right < SOLVED and len(prompt) <= int(config["max_prompt_length"]):
+            groups.append((prompt, weights))
+    size = learner.step(update, groups) if groups else None
+    for move in moves:
+        pool.advance(*move)
+    return {
+        "update": update,
+        "mean_reward": round(sum(reward for *_, reward in moves) / len(moves), 4),
+        "right_probability": round(sum(found) / len(found), 4),
+        "groups": len(chosen),
+        "groups_used": len(groups),
+        "groups_all_wrong": sum(reward < 1.0 for *_, reward in moves),
+        "gradient_norm": None if size is None else round(size, 4),
+        "seconds": round(time.monotonic() - started, 1),
+    }
+
+
 def summarize_validation(episodes: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, float]]:
     return {
         group: {
@@ -313,17 +398,25 @@ def summarize_validation(episodes: dict[str, list[dict[str, Any]]]) -> dict[str,
     }
 
 
-def is_better(candidate: dict[str, Any], best: dict[str, Any], start: dict[str, Any]) -> bool:
-    """More varied journeys completed, with the standard episodes no worse than SFT.
+def standard_got_worse(start: list[dict[str, Any]], now: list[dict[str, Any]]) -> bool:
+    """Fewer standard episodes completed, or a return loss larger than chance.
 
-    Ties go to the higher return. The standard return may dip by 0.01, less than
-    the 0.04 lost by the first GRPO run, because it is exact to rounding only.
+    The paired difference in mean return over 60 episodes has a standard error
+    of about 0.02, so the fixed 0.01 margin used by the first long run was
+    tighter than the noise. A loss counts when its 95% interval is below zero,
+    which still rejects the first GRPO run (-0.084 to -0.012).
     """
 
-    keeps_standard = (
-        candidate["standard"]["completed"] >= start["standard"]["completed"]
-        and candidate["standard"]["return"] >= start["standard"]["return"] - 0.01
-    )
+    result = compare_episodes(start, now)
+    return result["completed"]["difference"] < 0.0 or result["return"]["difference_95"][1] < 0.0
+
+
+def is_better(candidate: dict[str, Any], best: dict[str, Any], keeps_standard: bool) -> bool:
+    """More varied journeys completed, without hurting the standard episodes.
+
+    Ties go to the higher return.
+    """
+
     key = lambda scores: (scores["varied"]["completed"], scores["varied"]["return"])  # noqa: E731
     return keeps_standard and key(candidate) > key(best)
 
@@ -364,10 +457,14 @@ def run(config: dict[str, Any]) -> dict[str, Any]:
     learner = Learner(sampler.model, config)
     starts = validation_starts(config)
 
-    def validate() -> dict[str, dict[str, float]]:
-        return summarize_validation(
-            {group: run_episodes(rows, sampler) for group, rows in starts.items()}
-        )
+    def validate(update: int) -> tuple[dict[str, dict[str, float]], list[dict[str, Any]]]:
+        """Play the validation journeys, and keep every episode and these weights."""
+
+        episodes = {group: run_episodes(rows, sampler) for group, rows in starts.items()}
+        _write_json(folder / f"validation_{update}.json", episodes)
+        if update:
+            learner.model.save_pretrained(folder / f"update_{update}")
+        return summarize_validation(episodes), episodes["standard"]
 
     if resuming:
         state = json.loads((last / "state.json").read_text(encoding="utf-8"))
@@ -378,7 +475,7 @@ def run(config: dict[str, Any]) -> dict[str, Any]:
         )
         print(f"Resuming after update {state['update']}", flush=True)
     else:
-        start = validate()
+        start, _ = validate(0)
         print(json.dumps({"update": 0, "validation": start}), flush=True)
         state = {
             "config": config, "update": 0, "best_update": 0,
@@ -387,24 +484,26 @@ def run(config: dict[str, Any]) -> dict[str, Any]:
         save_checkpoint(folder, learner, state)
         print("Saved checkpoint", flush=True)
     pool = JourneyPool(config, int(config["seed"]) + state["update"], reserved_suite_states())
+    train = train_on_all_moves if config.get("objective") == "all_actions" else train_once
+    start_standard = json.loads((folder / "validation_0.json").read_text(encoding="utf-8"))["standard"]
     total = int(config["updates"])
     while state["update"] < total and not state.get("stopped"):
         update = state["update"] + 1
-        row = train_once(update, pool, sampler, learner, config)
+        row = train(update, pool, sampler, learner, config)
         state["update"] = update
         print(json.dumps(row), flush=True)
         with (folder / "updates.jsonl").open("a", encoding="utf-8") as output:
             output.write(json.dumps(row) + "\n")
         validating = update % int(config["validate_every"]) == 0 or update == total
         if validating:
-            scores = validate()
+            scores, standard = validate(update)
             previous = next(
                 item for item in state["validations"] if item["update"] == state["best_update"]
             )
             start = state["validations"][0]
             state["validations"].append({"update": update, **scores})
             print(json.dumps({"update": update, "validation": scores}), flush=True)
-            if is_better(scores, previous, start):
+            if is_better(scores, previous, not standard_got_worse(start_standard, standard)):
                 state["best_update"] = update
                 shutil.rmtree(best, ignore_errors=True)
                 learner.model.save_pretrained(best)

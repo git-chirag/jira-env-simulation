@@ -19,13 +19,15 @@ from pathlib import Path
 
 
 REPO_URL = "https://github.com/git-chirag/jira-env-simulation.git"
-# Every session runs this exact version, whatever is pushed later.
-COMMIT = "faf14279cdd7ed414f1db4f56cf464dac88dd3fb"
+# prepare_kaggle.py fills in the next three. Every session runs this exact
+# version, whatever is pushed later.
+COMMIT = ""
+CONFIG = "training/rl_config.json"
+# The settings file names this folder. Linking it keeps the settings unchanged.
+RUN = Path("/content/jirarl-rl-v4")
 REPO = Path("/tmp/jira-env-simulation")
 INPUT = Path("/kaggle/input")
 OUTPUT = Path("/kaggle/working")
-# The settings file names this folder. Linking it keeps the settings unchanged.
-RUN = Path("/content/jirarl-rl-v4")
 SESSION_SECONDS = 11 * 3600
 # Exit code of both stages when RL did not beat SFT-v3.
 NOT_BETTER = 2
@@ -79,7 +81,7 @@ def run_stages(deadline):
     """Train, then test the kept checkpoint. Return what happened."""
 
     for name, module in (("training", "training.rl"), ("final test", "training.evaluate_final")):
-        code = run([sys.executable, "-u", "-m", module], deadline, REPO)
+        code = run([sys.executable, "-u", "-m", module, "--config", CONFIG], deadline, REPO)
         if code is None:
             return f"unfinished: time ran out during {name}; start the next session"
         if code == NOT_BETTER:

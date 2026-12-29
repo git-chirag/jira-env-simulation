@@ -563,15 +563,22 @@ There the same run and final test go unattended in a private notebook, so the
 computer that started them can sleep. Each session stops itself after 11 hours.
 
 ```bash
-python3 training/prepare_kaggle.py USERNAME --session 1    # writes outputs/kaggle/jira-rl-1
-kaggle kernels push -p outputs/kaggle/jira-rl-1 --accelerator NvidiaTeslaT4 -t 42600
-kaggle kernels status USERNAME/jira-rl-1
-kaggle kernels logs USERNAME/jira-rl-1 -f                  # live progress
-kaggle kernels output USERNAME/jira-rl-1 -p rl-results     # once it has ended
+python3 training/prepare_kaggle.py USERNAME --session 1    # push the commit first
+kaggle kernels push -p outputs/kaggle/jirarl-rl-v5-1 --accelerator NvidiaTeslaT4 -t 42600
+kaggle kernels status USERNAME/jirarl-rl-v5-1
+kaggle kernels logs USERNAME/jirarl-rl-v5-1 -f                  # live progress
+kaggle kernels output USERNAME/jirarl-rl-v5-1 -p rl-results     # once it has ended
 ```
 
 The log ends with an `OUTCOME` line. If it says unfinished, wait until the
 status is complete and repeat with `--session 2`, which continues from session 1.
+
+`training/rl_config.json` is the first long run, which learned from 8 sampled
+actions per state. Its signal faded within 30 updates: where SFT-v3 is wrong, it
+typically gives the right action about 1% probability, so samples rarely contain
+it, and each update makes the samples more alike. `training/rl_v5_config.json`,
+used by the commands above, scores every possible move instead and raises the
+probability of the right ones. It has not been run on a GPU.
 
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2

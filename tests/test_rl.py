@@ -77,19 +77,47 @@ class UpdateTests(unittest.TestCase):
         self.assertAlmostEqual(weights[(3,)], -0.125)
         self.assertAlmostEqual(sum(weights.values()), 0.0)
 
-    def test_checkpoint_choice_protects_the_standard_episodes(self) -> None:
-        def scores(varied, standard, value=3.77):
-            return {
-                "varied": {"completed": varied, "return": varied},
-                "standard": {"completed": standard, "return": value},
-            }
+    def test_right_moves_share_the_weight_and_wrong_ones_get_none(self) -> None:
+        answers = [[1], [2], [3], [4]]
+        total, weights = rl.right_move_weights(answers, [1.0, 0.5, 1.0, 0.0], [0.03, 0.9, 0.01, 0.0])
+        self.assertAlmostEqual(total, 0.04)
+        self.assertEqual(set(weights), {(1,), (3,)})
+        self.assertAlmostEqual(weights[(1,)], 0.75)
+        # Sampling would never find this one. It still gets a full push.
+        self.assertEqual(rl.right_move_weights(answers, [0, 0, 1.0, 0], [1.0, 0, 0.0, 0]), (0.0, {(3,): 1.0}))
 
-        start = scores(0.70, 1.0)
-        self.assertTrue(rl.is_better(scores(0.75, 1.0), start, start))
-        self.assertFalse(rl.is_better(scores(0.70, 1.0), start, start))
-        self.assertFalse(rl.is_better(scores(0.75, 0.98), start, start))
-        self.assertFalse(rl.is_better(scores(0.75, 1.0, 3.729), start, start))
-        self.assertFalse(rl.is_better(scores(0.72, 1.0), scores(0.75, 1.0), start))
+    def test_a_full_reward_move_is_always_listed(self) -> None:
+        for task_id, seed in islice(rl.training_episodes(0.2, 5), 30):
+            journey = rl.LiveJourney(task_id, seed, 3)
+            while not journey.done:
+                moves = rl.all_moves(journey)
+                self.assertIn(1.0, [journey.score(move) for move in moves])
+                journey.advance(expert(journey), 1.0)
+
+    def test_checkpoint_choice(self) -> None:
+        def scores(varied, value):
+            return {"varied": {"completed": varied, "return": value}}
+
+        best = scores(0.70, 5.0)
+        self.assertTrue(rl.is_better(scores(0.75, 4.0), best, True))
+        self.assertTrue(rl.is_better(scores(0.70, 5.1), best, True))
+        self.assertFalse(rl.is_better(scores(0.70, 5.0), best, True))
+        self.assertFalse(rl.is_better(scores(0.75, 6.0), best, False))
+
+    def test_standard_episodes_may_vary_by_chance_only(self) -> None:
+        def episodes(losses, completed=60):
+            return [
+                {"task_id": "easy", "seed": i, "completed": i < completed, "action_score": 1.0,
+                 "return": 3.77 - (losses[i] if i < len(losses) else 0.0), "stuck": False}
+                for i in range(60)
+            ]
+
+        start = episodes([])
+        self.assertFalse(rl.standard_got_worse(start, start))
+        self.assertFalse(rl.standard_got_worse(start, episodes([0.45, 0.45])))
+        # The losses of the first GRPO run.
+        self.assertTrue(rl.standard_got_worse(start, episodes([0.9, 0.46, 0.45, 0.23, 0.23, 0.23])))
+        self.assertTrue(rl.standard_got_worse(start, episodes([], completed=59)))
 
 
 @unittest.skipUnless(find_spec("torch") and find_spec("transformers"), "needs the training packages")

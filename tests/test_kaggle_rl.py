@@ -23,14 +23,22 @@ class KaggleTests(unittest.TestCase):
     def test_each_session_is_private_and_attaches_the_one_before(self) -> None:
         sources = []
         for session in (1, 2):
-            folder = prepare("someone", session, self.root)
+            config = Path(kaggle_rl.__file__).parent / "rl_v5_config.json"
+            folder = prepare("someone", session, self.root, config, "abc123")
+            script = (folder / "kaggle_rl.py").read_text(encoding="utf-8")
+            compile(script, "kaggle_rl.py", "exec")
+            for line in (
+                'COMMIT = "abc123"', 'CONFIG = "training/rl_v5_config.json"',
+                'RUN = Path("/content/jirarl-rl-v5")',
+            ):
+                self.assertIn(line + "\n", script)
             metadata = json.loads((folder / "kernel-metadata.json").read_text(encoding="utf-8"))
             self.assertTrue(metadata["is_private"])
             self.assertEqual(metadata["id"], f"someone/{metadata['title'].lower().replace(' ', '-')}")
             self.assertEqual(metadata["machine_shape"], "NvidiaTeslaT4")
             self.assertTrue((folder / metadata["code_file"]).exists())
             sources.append(metadata["kernel_sources"])
-        self.assertEqual(sources, [[], ["someone/jira-rl-1"]])
+        self.assertEqual(sources, [[], ["someone/jirarl-rl-v5-1"]])
 
     def test_run_folder_matches_the_settings(self) -> None:
         config = load_config(Path(kaggle_rl.__file__).parent / "rl_config.json")

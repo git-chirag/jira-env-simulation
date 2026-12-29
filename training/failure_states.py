@@ -80,6 +80,18 @@ class TextSampler:
     def decode(self, ids: Sequence[int]) -> str:
         return self._tokenizer.decode(ids, skip_special_tokens=True).strip()
 
+    def encode_prompt(self, prompt: list[dict[str, str]]) -> list[int]:
+        text = self._tokenizer.apply_chat_template(
+            prompt, tokenize=False, add_generation_prompt=True, enable_thinking=False
+        )
+        return self._tokenizer(text, add_special_tokens=False)["input_ids"]
+
+    def encode_answer(self, text: str) -> list[int]:
+        return [
+            *self._tokenizer(text, add_special_tokens=False)["input_ids"],
+            self._tokenizer.eos_token_id,
+        ]
+
     def _generate(self, prompts, count: int, **options: Any) -> list[list[str]]:
         return [
             [self.decode(ids) for ids in group]
