@@ -35,6 +35,12 @@ class Ticket:
     assigned_to: Optional[str] = None
     comments: list[str] = field(default_factory=list)
     created_step: int = 0
+    # Priority the ticket arrived with. Rewards use this value because agents can
+    # edit ``priority``; it is never changed after reset.
+    intake_priority: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.intake_priority = self.priority
 
 
 class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraTaskState]):
@@ -53,6 +59,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._action_history: List[str] = []
         self._commented_ticket_ids: set[int] = set()
         self._reprioritized_ticket_ids: set[int] = set()
+        self._idle_credit: float = 0.0
         self._task_def: Any = None
         self._tickets: List[Ticket] = []
         self._dependencies: dict[int, list[int]] = {}
@@ -77,6 +84,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._action_history = []
         self._commented_ticket_ids = set()
         self._reprioritized_ticket_ids = set()
+        self._idle_credit = 0.0
         self._dependencies = {ticket_id: deps[:] for ticket_id, deps in self._task_def.get("dependencies", {}).items()}
         self._tickets = [self._ticket_from_dict(ticket_data) for ticket_data in self._task_def.get("initial_tickets", [])]
         return JiraTaskObservation(
@@ -128,6 +136,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._finalize_transition_context(normalized_action, context)
         reward = grade_action(self._task_id, normalized_action, context)
         reward = max(0.01, min(reward, 0.99))
+        reward, idle_step_clawback = self._settle_idle_credit(context, reward)
         self._rewards.append(reward)
         self._action_history.append(action_signature)
         self._done = self._all_resolved() or self._step_idx >= len(self._task_def["steps"])
@@ -145,6 +154,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "blocked": context["blocked"],
             "action_effect": self._describe_action_effect(normalized_action, context),
             "reward_reason": self._describe_reward_reason(normalized_action, context),
+            "idle_step_clawback": idle_step_clawback,
         }
 
         return JiraTaskObservation(
@@ -166,6 +176,30 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             history=[str(r) for r in self._rewards],
             done=self._done
         )
+
+    def add_idle_credit(self, reward: float) -> None:
+        """Record reward paid for a step that did not advance any ticket.
+
+        Rollouts call this for invalid model output, which never reaches step().
+        """
+
+        self._idle_credit = round(self._idle_credit + reward, 3)
+
+    def _settle_idle_credit(self, context: dict[str, Any], reward: float) -> tuple[float, float]:
+        """Make steps that advance no ticket return-neutral; report the clawback.
+
+        Every step must pay at least 0.01, so comments, priority changes and
+        failed actions always earn something. Later productive steps repay that
+        credit; otherwise an agent could raise its return by padding a finished
+        plan with them.
+        """
+
+        if not (context["assigned_now"] or context["work_started"] or context["resolved_now"]):
+            self.add_idle_credit(reward)
+            return reward, 0.0
+        clawback = round(min(self._idle_credit, reward - 0.01), 3)
+        self._idle_credit = round(self._idle_credit - clawback, 3)
+        return round(reward - clawback, 3), clawback
 
     @staticmethod
     def _ticket_from_dict(ticket_data: dict[str, Any]) -> Ticket:
@@ -337,6 +371,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "repeated_action": bool(self._action_history and self._action_history[-1] == action_signature),
             "priority_before": target_ticket.priority if target_ticket else None,
             "priority_after": target_ticket.priority if target_ticket else None,
+            "intake_priority": target_ticket.intake_priority if target_ticket else None,
             "status_before": target_ticket.status if target_ticket else None,
             "assigned_before": bool(target_ticket.assigned_to) if target_ticket else False,
             "ready_before": bool(target_ticket and target_ticket.assigned_to and target_ticket.status == "in_progress" and not blocked),
@@ -490,23 +525,23 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
     def _has_higher_priority_ready_ticket(self, ticket: Optional[Ticket]) -> bool:
         if ticket is None:
             return False
-        ticket_rank = self.PRIORITY_RANK.get(ticket.priority, 3)
+        ticket_rank = self.PRIORITY_RANK.get(ticket.intake_priority, 3)
         for candidate in self._tickets:
             if candidate.id == ticket.id or candidate.status == "resolved" or self._is_blocked(candidate):
                 continue
-            if self.PRIORITY_RANK.get(candidate.priority, 3) < ticket_rank:
+            if self.PRIORITY_RANK.get(candidate.intake_priority, 3) < ticket_rank:
                 return True
         return False
 
     def _is_sla_risk(self, ticket: Optional[Ticket]) -> bool:
         if ticket is None or ticket.status == "resolved":
             return False
-        threshold = self.SLA_THRESHOLDS.get(ticket.priority, 5)
+        threshold = self.SLA_THRESHOLDS.get(ticket.intake_priority, 5)
         age = self._step_idx - ticket.created_step
         return age >= max(1, threshold - 1)
 
     def _resolved_within_sla(self, ticket: Ticket) -> bool:
-        threshold = self.SLA_THRESHOLDS.get(ticket.priority, 5)
+        threshold = self.SLA_THRESHOLDS.get(ticket.intake_priority, 5)
         age = self._step_idx - ticket.created_step
         return age <= threshold
 
