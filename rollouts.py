@@ -81,6 +81,7 @@ def collect_episode(
             # Invalid text cannot instantiate the typed action model. Score it
             # explicitly rather than allowing the rule expert to hide the error.
             reward = 0.01
+            env.add_idle_credit(reward)
             done = False
             info = {"action_effect": "invalid_policy_output", "reward_reason": decision.error}
         else:

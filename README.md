@@ -50,21 +50,26 @@ See the checked-in [GRPO-v1 regression audit](reports/grpo_v1/audit.md) and
 [GRPO-v2 saturation audit](reports/grpo_v2/audit.md) for raw behavioral and
 training-signal interpretation.
 
-### Score validity after the reward fixes
+### Scores under the corrected rewards
 
-Rewards used to follow a ticket's current priority, so raising tickets to high
-just before working on them scored about `4.07` against the expert's `3.773667`
-on the same 60 held-out episodes. Rewards now follow intake priority.
-Adding low-value comments before the last resolve scored `3.943667`; comment
-rewards are now deducted from later steps. The expert was re-run after both
-fixes and still scores `3.773667` (60/60, 8.33 steps).
+The returns above were measured before three reward loopholes were fixed.
+Rewards used to follow a ticket's current priority, and every step that advanced
+no ticket still paid at least `0.01`. On the same 60 held-out episodes, the
+expert scored `3.773667`, but escalating tickets first scored about `4.07`,
+padding with comments `3.943667`, and padding with failed actions `3.833667`.
+None of these beats the expert now.
 
-- **Still valid:** all four rows above. Their audited action counts contain no
-  `change_priority` or `add_comment` actions, so the fixes do not alter their
-  rewards.
-- **Out of date:** any return from a run that used either action. None is
-  published in this repository. The random baseline is one example: it moves
-  from `0.5865` to `0.472167` (test split, 20 episodes per task, seed 42).
+| Policy | Original return | Corrected return | How it was checked |
+| :--- | ---: | ---: | :--- |
+| Scripted expert | `3.773667` | `3.773667` | Re-run |
+| SFT v1, neutral evaluation | `0.334333` | `0.332167` | Stored trajectories replayed |
+| GRPO v1 | `0.154` | `0.154` | Stored trajectories replayed |
+| Neutral-v2 SFT | `3.773667` | `3.773667` | Every audited step was productive, so nothing is deducted |
+| GRPO-v2 canary | `3.773667` | `3.773667` | Every audited step was productive, so nothing is deducted |
+| Random (seed 42) | `0.5865` | `0.459333` | Re-run |
+
+The audit files under `reports/` keep the original numbers. Any other return
+measured before these fixes should be re-scored before it is compared.
 
 ## Why This Environment Exists
 
@@ -303,9 +308,10 @@ Common action scoring:
   - useful first documentation on blocked or SLA-risk work: `0.10`
   - low-value comment: `0.02` before penalties
 
-Whatever `change_priority` and `add_comment` pay is deducted from the following
-steps (reported as `admin_action_clawback`), so neither can raise the return of
-a completed episode.
+Whatever a step pays without assigning, starting or resolving a ticket is
+deducted from the following productive steps (reported as `idle_step_clawback`).
+Comments, priority changes, failed actions and invalid model output therefore
+cannot raise the return of a completed episode.
 
 Global penalties applied after the action reward:
 

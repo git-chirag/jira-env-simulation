@@ -59,7 +59,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._action_history: List[str] = []
         self._commented_ticket_ids: set[int] = set()
         self._reprioritized_ticket_ids: set[int] = set()
-        self._admin_credit: float = 0.0
+        self._idle_credit: float = 0.0
         self._task_def: Any = None
         self._tickets: List[Ticket] = []
         self._dependencies: dict[int, list[int]] = {}
@@ -84,7 +84,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._action_history = []
         self._commented_ticket_ids = set()
         self._reprioritized_ticket_ids = set()
-        self._admin_credit = 0.0
+        self._idle_credit = 0.0
         self._dependencies = {ticket_id: deps[:] for ticket_id, deps in self._task_def.get("dependencies", {}).items()}
         self._tickets = [self._ticket_from_dict(ticket_data) for ticket_data in self._task_def.get("initial_tickets", [])]
         return JiraTaskObservation(
@@ -136,7 +136,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
         self._finalize_transition_context(normalized_action, context)
         reward = grade_action(self._task_id, normalized_action, context)
         reward = max(0.01, min(reward, 0.99))
-        reward, admin_action_clawback = self._settle_admin_credit(normalized_action, reward)
+        reward, idle_step_clawback = self._settle_idle_credit(context, reward)
         self._rewards.append(reward)
         self._action_history.append(action_signature)
         self._done = self._all_resolved() or self._step_idx >= len(self._task_def["steps"])
@@ -154,7 +154,7 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             "blocked": context["blocked"],
             "action_effect": self._describe_action_effect(normalized_action, context),
             "reward_reason": self._describe_reward_reason(normalized_action, context),
-            "admin_action_clawback": admin_action_clawback,
+            "idle_step_clawback": idle_step_clawback,
         }
 
         return JiraTaskObservation(
@@ -177,19 +177,28 @@ class JiraTaskEnvironment(Environment[JiraTaskAction, JiraTaskObservation, JiraT
             done=self._done
         )
 
-    def _settle_admin_credit(self, action: str, reward: float) -> tuple[float, float]:
-        """Make administrative actions return-neutral and report the clawback.
+    def add_idle_credit(self, reward: float) -> None:
+        """Record reward paid for a step that did not advance any ticket.
 
-        Every step must pay at least 0.01, so a comment or priority change always
-        earns something. Later steps repay that credit; otherwise an agent could
-        raise its return just by inserting such actions into a finished plan.
+        Rollouts call this for invalid model output, which never reaches step().
         """
 
-        if action in {"change_priority", "add_comment"}:
-            self._admin_credit = round(self._admin_credit + reward, 3)
+        self._idle_credit = round(self._idle_credit + reward, 3)
+
+    def _settle_idle_credit(self, context: dict[str, Any], reward: float) -> tuple[float, float]:
+        """Make steps that advance no ticket return-neutral; report the clawback.
+
+        Every step must pay at least 0.01, so comments, priority changes and
+        failed actions always earn something. Later productive steps repay that
+        credit; otherwise an agent could raise its return by padding a finished
+        plan with them.
+        """
+
+        if not (context["assigned_now"] or context["work_started"] or context["resolved_now"]):
+            self.add_idle_credit(reward)
             return reward, 0.0
-        clawback = round(min(self._admin_credit, reward - 0.01), 3)
-        self._admin_credit = round(self._admin_credit - clawback, 3)
+        clawback = round(min(self._idle_credit, reward - 0.01), 3)
+        self._idle_credit = round(self._idle_credit - clawback, 3)
         return round(reward - clawback, 3), clawback
 
     @staticmethod
