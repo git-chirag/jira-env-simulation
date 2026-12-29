@@ -506,8 +506,12 @@ v2 trained only on the expert's own path, where SFT is always right. v3 starts
 from SFT-v3, plays varied training journeys with it, and keeps states where its
 sampled actions earn different rewards, including states where it is stuck
 repeating a rejected action. It refuses to train below 30% of groups with
-variation, and stops early if variation disappears or one action takes over. It
-has not been trained yet.
+variation, and stops early if variation disappears or one action takes over.
+
+The first 40-step run did not beat SFT-v3, so SFT-v3 remains the recommended
+model. On 200 varied validation journeys, completion went from 0.705 to 0.660
+(95% interval of the difference -0.10 to +0.015). On 60 standard validation
+episodes both completed all 60, but mean return fell from 3.770 to 3.729.
 
 Training needs a CUDA GPU. On a free Colab T4, from a Mac or Linux terminal:
 
