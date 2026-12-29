@@ -558,6 +558,21 @@ colab new --gpu T4 -s jira-rl
 colab upload -s jira-rl rl-results.zip /content/rl-results.zip
 ```
 
+Kaggle also gives free T4 GPUs: 12 hours per session and about 30 hours a week.
+There the same run and final test go unattended in a private notebook, so the
+computer that started them can sleep. Each session stops itself after 11 hours.
+
+```bash
+python3 training/prepare_kaggle.py USERNAME --session 1    # writes outputs/kaggle/jira-rl-1
+kaggle kernels push -p outputs/kaggle/jira-rl-1 --accelerator NvidiaTeslaT4 -t 42600
+kaggle kernels status USERNAME/jira-rl-1
+kaggle kernels logs USERNAME/jira-rl-1 -f                  # live progress
+kaggle kernels output USERNAME/jira-rl-1 -p rl-results     # once it has ended
+```
+
+The log ends with an `OUTCOME` line. If it says unfinished, wait until the
+status is complete and repeat with `--session 2`, which continues from session 1.
+
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2
 > canary is also complete; `docs/TOMORROW_CHECKLIST.md` describes the next OOD
