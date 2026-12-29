@@ -1,0 +1,16 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "adapter_repo": "chirag070901/jirarl-qwen3-0.6b-sft-v3",
+  "upload_repo": "chirag070901/jirarl-qwen3-0.6b-sft-v3",
+  "output_dir": "/content/jirarl-sft-v3-rollouts",
+  "split": "test",
+  "observation_mode": "neutral",
+  "episodes_per_task": 20,
+  "max_input_length": 1536,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "policy_name": "qwen3_0.6b_sft_v3",
+  "upload_path": "evaluation/sft-v3-rollouts",
+  "progress_label": "Running SFT-v3 episodes",
+  "upload_commit_message": "Add held-out SFT-v3 rollouts"
+}

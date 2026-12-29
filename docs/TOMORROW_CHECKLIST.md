@@ -33,6 +33,10 @@ ready. OOD scenario and test development can be done locally without a GPU.
 
 ## Phase A — Build the untouched OOD suite
 
+> Built. See [`reports/ood_v1/README.md`](../reports/ood_v1/README.md) for the
+> families, overlap check, and scripted baselines. Two items are not covered:
+> incorrect assignees (the environment cannot reassign) and explicit SLA text.
+
 Add an evaluation-only scenario layer; do not mix these episodes into the
 current train/validation/test generator.
 
@@ -58,6 +62,10 @@ Keep a permanent OOD test seed range that is never used for tuning.
 
 ## Phase B — Establish honest baselines
 
+> Scripted baselines are done, and base and neutral-v2 SFT are scored on 10 of 40
+> episodes per family. To add the GRPO-v2 canary, append
+> it to `models` in `training/ood_eval_config.json`.
+
 Run identical OOD episodes for:
 
 1. The deterministic rule expert
@@ -79,6 +87,9 @@ training again.
 
 ## Phase C — Collect failure and recovery data
 
+> Scripted recovery and varied journeys are built: see
+> [`reports/varied_v3/README.md`](../reports/varied_v3/README.md).
+
 If SFT fails OOD episodes, store for every failure:
 
 - observation and episode state
@@ -92,6 +103,8 @@ Create separate train/validation recovery splits. Never move OOD test failures
 into training; generate equivalent but seed-disjoint recovery scenarios.
 
 ## Phase D — Train SFT-v3 conditionally
+
+> Prepared in `training/sft_v3_config.json`, not run.
 
 Mix original neutral examples with recovery examples so the model does not
 forget the basic workflow. Compare SFT-v3 with neutral-v2 SFT on both the old
@@ -135,5 +148,5 @@ Only then increase optimizer steps. Duration alone cannot fix zero gradients.
 - A larger model before OOD failures are understood
 - Production deployment or live Jira credentials
 
-The next concrete engineering deliverable is the OOD evaluator, not another
-training job.
+The next concrete step is Phase C: new training scenarios for the failure types
+found by the OOD suite, generated from separate seeds.

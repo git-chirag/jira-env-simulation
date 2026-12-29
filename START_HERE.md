@@ -22,8 +22,8 @@ first understand what one environment action means and how state changes.
 
 ### I want to continue the research
 
-Read `docs/TOMORROW_CHECKLIST.md`. The next deliverable is an
-out-of-distribution evaluator, not a longer GRPO run.
+Read `docs/TOMORROW_CHECKLIST.md`. The next step is learning
+from the failures in `reports/ood_v1/README.md`, not a longer GRPO run.
 
 ## Architecture at a glance
 
@@ -294,13 +294,13 @@ Use this order when returning to the code after a break:
 6. Trace one GRPO completion through `reconstruct_environment` and
    `balanced_progress_reward`.
 7. Compare `reports/grpo_v1/audit.md` and `reports/grpo_v2/audit.md`.
-8. Read the continuation plan and begin the OOD evaluator only after the above
+8. Read the continuation plan and run the OOD evaluation only after the above
    flow is clear.
 
 ## What to work on next
 
-Do not start another long run. Implement the OOD evaluator described in
-`docs/TOMORROW_CHECKLIST.md`, evaluate neutral-v2 SFT without retraining, then
+Do not start another long run. Read
+the first results in `reports/ood_v1/README.md`, then
 collect seed-disjoint recovery examples only for real failure modes. A new GRPO
 canary is justified only if candidates receive different rewards and gradients
 are regularly non-zero.
