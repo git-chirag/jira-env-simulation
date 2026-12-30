@@ -35,6 +35,7 @@ from training.evaluate_ood_rollouts import scoring_hash
 from training.failure_states import Sampler, load_policy
 from training.grpo import journey_environment
 from training.ood_environment import OODJiraEnvironment
+from training.rl import standard_got_worse
 
 
 # Validation seeds below 32,000 chose the SFT-v3 and RL checkpoints. Episodes
@@ -90,13 +91,16 @@ def play(name: str, adapter: str, folder: Path, load: Callable[[], Sampler]) -> 
 
 
 def judge(sft: dict[str, list], candidate: dict[str, list]) -> dict[str, Any]:
-    """RL wins if it completes more new varied journeys, beyond chance."""
+    """RL wins if it completes more new varied journeys, beyond chance.
+
+    The original episodes must stay intact by the rule that chose the checkpoint.
+    """
 
     sets = {group: compare_episodes(sft[group], candidate[group]) for group in sft}
     families = sorted({row["part"] for row in sft["new_harder"]})
     checks = {
         "new_varied_completion_improved": sets["new_varied"]["completed"]["difference_95"][0] > 0.0,
-        "original_completion_not_worse": sets["original"]["completed"]["difference"] >= 0.0,
+        "original_not_worse": not standard_got_worse(sft["original"], candidate["original"]),
     }
     return {
         "rl_improved": all(checks.values()),

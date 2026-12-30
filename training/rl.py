@@ -76,15 +76,24 @@ def load_config(path: Path) -> dict[str, Any]:
     return config
 
 
-def training_episodes(standard_share: float, seed: int) -> Iterator[tuple[str, int]]:
-    """Yield ``(task_id, seed)`` forever, from training seeds only."""
+def training_episodes(
+    standard_share: float, seed: int, task_weights: dict[str, float] | None = None
+) -> Iterator[tuple[str, int]]:
+    """Yield ``(task_id, seed)`` forever, from training seeds only.
+
+    ``task_weights`` says how often each standard task is drawn; default equally.
+    """
 
     rng = random.Random(seed)
     varied = [value for value in varied_seeds("train") if value >= FIRST_TRAIN_SEED]
     standard = seeds_for_split("train")
     while True:
         if rng.random() < standard_share:
-            yield rng.choice(TASK_NAMES), rng.choice(standard)
+            if task_weights:
+                task = rng.choices(TASK_NAMES, [task_weights[name] for name in TASK_NAMES])[0]
+            else:
+                task = rng.choice(TASK_NAMES)
+            yield task, rng.choice(standard)
         else:
             value = rng.choice(varied)
             yield build_varied_scenario(value)["task_id"], value
@@ -130,7 +139,9 @@ class JourneyPool:
     """Keep a fixed number of live journeys, replacing each one that ends."""
 
     def __init__(self, config: dict[str, Any], seed: int, reserved: set[str]) -> None:
-        self._episodes = training_episodes(float(config["standard_share"]), seed)
+        self._episodes = training_episodes(
+            float(config["standard_share"]), seed, config.get("standard_task_weights")
+        )
         self._limit = int(config["max_mistakes_in_a_row"])
         self._reserved = reserved
         self._rng = random.Random(seed)
@@ -399,16 +410,22 @@ def summarize_validation(episodes: dict[str, list[dict[str, Any]]]) -> dict[str,
 
 
 def standard_got_worse(start: list[dict[str, Any]], now: list[dict[str, Any]]) -> bool:
-    """Fewer standard episodes completed, or a return loss larger than chance.
+    """Fewer standard episodes completed, or more clear mistakes than chance explains.
 
-    The paired difference in mean return over 60 episodes has a standard error
-    of about 0.02, so the fixed 0.01 margin used by the first long run was
-    tighter than the noise. A loss counts when its 95% interval is below zero,
-    which still rejects the first GRPO run (-0.084 to -0.012).
+    Mistakes are judged by the training score. The return is reported but does
+    not decide: resolving late costs 0.23, the time allowed is never shown, and
+    the order of equal-priority tickets alone moves the mean return on these 60
+    episodes from 3.71 to 3.89 with no mistake made.
+
+    SFT-v3 makes no mistake here, so this allows new mistakes in up to three of
+    the 60 episodes. The first long run's last checkpoint had them in six.
     """
 
     result = compare_episodes(start, now)
-    return result["completed"]["difference"] < 0.0 or result["return"]["difference_95"][1] < 0.0
+    return (
+        result["completed"]["difference"] < 0.0
+        or result["action_score"]["difference_95"][1] < 0.0
+    )
 
 
 def is_better(candidate: dict[str, Any], best: dict[str, Any], keeps_standard: bool) -> bool:

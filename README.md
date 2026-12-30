@@ -574,11 +574,23 @@ The log ends with an `OUTCOME` line. If it says unfinished, wait until the
 status is complete and repeat with `--session 2`, which continues from session 1.
 
 `training/rl_config.json` is the first long run, which learned from 8 sampled
-actions per state. Its signal faded within 30 updates: where SFT-v3 is wrong, it
-typically gives the right action about 1% probability, so samples rarely contain
-it, and each update makes the samples more alike. `training/rl_v5_config.json`,
-used by the commands above, scores every possible move instead and raises the
-probability of the right ones. It has not been run on a GPU.
+actions per state. Varied validation completion rose from 70.0% to 77.5% (update
+225) and 77.0% (update 300), but no checkpoint was kept, because the return on
+the 60 standard episodes fell from 3.770 to 3.683 and 3.710. The final test did
+not run. By update 300 the policy skipped some hard-task tickets whose blocker
+was already resolved. The signal also thinned out: where SFT-v3 is wrong, it
+typically gives the right action about 1% probability, so samples rarely
+contain it.
+
+`training/rl_v5_config.json`, used by the commands above, is the next run. It
+has not been run on a GPU. It differs in three ways:
+
+- It scores every possible move and raises the probability of the right ones.
+- Hard standard episodes are 15% of its training journeys instead of 5%.
+- A checkpoint must complete every standard episode SFT-v3 does, without clear
+  mistakes in more than 3 of the 60. Return is reported but does not decide. It
+  depends on a time limit the prompt never shows, and the order of
+  equal-priority tickets alone moves it between 3.71 and 3.89.
 
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2

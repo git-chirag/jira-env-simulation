@@ -104,20 +104,27 @@ class UpdateTests(unittest.TestCase):
         self.assertFalse(rl.is_better(scores(0.70, 5.0), best, True))
         self.assertFalse(rl.is_better(scores(0.75, 6.0), best, False))
 
-    def test_standard_episodes_may_vary_by_chance_only(self) -> None:
-        def episodes(losses, completed=60):
+    def test_standard_episodes_are_judged_by_clear_mistakes(self) -> None:
+        def episodes(mistakes=0, completed=60, value=3.77):
             return [
-                {"task_id": "easy", "seed": i, "completed": i < completed, "action_score": 1.0,
-                 "return": 3.77 - (losses[i] if i < len(losses) else 0.0), "stuck": False}
+                {"task_id": "hard", "seed": i, "completed": i < completed, "return": value,
+                 "action_score": 0.93 if i < mistakes else 1.0, "stuck": False}
                 for i in range(60)
             ]
 
-        start = episodes([])
+        start = episodes()
         self.assertFalse(rl.standard_got_worse(start, start))
-        self.assertFalse(rl.standard_got_worse(start, episodes([0.45, 0.45])))
-        # The losses of the first GRPO run.
-        self.assertTrue(rl.standard_got_worse(start, episodes([0.9, 0.46, 0.45, 0.23, 0.23, 0.23])))
-        self.assertTrue(rl.standard_got_worse(start, episodes([], completed=59)))
+        # Late equal-priority tickets lower the return without a mistake.
+        self.assertFalse(rl.standard_got_worse(start, episodes(value=3.70)))
+        self.assertFalse(rl.standard_got_worse(start, episodes(mistakes=2)))
+        # What the first long run's last checkpoint did.
+        self.assertTrue(rl.standard_got_worse(start, episodes(mistakes=6)))
+        self.assertTrue(rl.standard_got_worse(start, episodes(completed=59)))
+
+    def test_hard_standard_episodes_can_be_drawn_more_often(self) -> None:
+        episodes = list(islice(rl.training_episodes(0.5, 1, {"easy": 1, "medium": 1, "hard": 3}), 2000))
+        standard = [task for task, seed in episodes if seed in SPLIT_RANGES["train"]]
+        self.assertTrue(0.5 < standard.count("hard") / len(standard) < 0.7)
 
 
 @unittest.skipUnless(find_spec("torch") and find_spec("transformers"), "needs the training packages")
