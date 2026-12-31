@@ -21,21 +21,34 @@ legacy files, and continuation steps.
 ## Current Experiment Status
 
 The environment, data pipeline, QLoRA SFT, GRPO trainer, Hugging Face publishing,
-and held-out rollout evaluation are operational. Neutral-v2 SFT completed all
-60 held-out in-distribution episodes with 500/500 productive transitions and
-zero invalid actions. This is the current recommended policy.
+and held-out rollout evaluation are operational. The recommended model is
+[RL v5](https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-rl-v5), the first
+reinforcement-learning model here to beat its starting model. On 1,000 varied
+journeys that nothing had used before, it completed 76.5%, against 69.1% for
+SFT-v3 (95% interval of the gain +4.9 to +9.9 points). It is no better than SFT-v3
+on the harder suite. See the [RL v5 report](reports/rl_v5/README.md).
 
-GRPO has not shown an improvement. GRPO v1 collapsed to `resolve_ticket` and
+| Model | Original episodes | New varied journeys | New harder episodes |
+| :--- | ---: | ---: | ---: |
+| [SFT-v3](https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-sft-v3) | `60/60` | `691/1000` | `216/280` |
+| [RL v5](https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-rl-v5) | `60/60` | `765/1000` | `215/280` |
+
+### Earlier experiments
+
+Neutral-v2 SFT completed all 60 held-out in-distribution episodes with 500/500
+productive transitions and zero invalid actions.
+
+The first GRPO experiments showed no improvement. GRPO v1 collapsed to `resolve_ticket` and
 reduced mean return from `0.334333` to `0.154`. A redesigned 20-step GRPO-v2
 canary exactly matched neutral-v2 SFT, but all 20 candidate groups had zero
-reward variance and all 20 optimizer steps had zero gradients. The current
-benchmark is saturated, so a longer GRPO run is intentionally blocked.
+reward variance and all 20 optimizer steps had zero gradients, because the
+original benchmark was saturated.
 
 The original test split repeats queue states seen in training, so these scores
 do not show generalization. An [out-of-distribution suite](reports/ood_v1/README.md)
 now exists. In a first sample, neutral-v2 SFT completed 20 of 70 of its episodes.
 
-The project is ongoing through failure-state learning. Read
+For the background, read
 [the complete handoff](docs/PROJECT_HANDOFF.md),
 [the continuation roadmap](docs/TOMORROW_CHECKLIST.md), and
 [interview preparation](docs/INTERVIEW_PREP.md) before running another model.
@@ -46,7 +59,7 @@ The complete recovery workflow is also available as an executable
 | :--- | ---: | ---: | ---: | :--- |
 | SFT v1, neutral evaluation | `0/60` | `0.334333` | `42/660` | Weak workflow policy |
 | GRPO v1 | `0/60` | `0.154` | `3/660` | Regressed/collapsed |
-| Neutral-v2 SFT | `60/60` | `3.773667` | `500/500` | Recommended baseline |
+| Neutral-v2 SFT | `60/60` | `3.773667` | `500/500` | Former baseline |
 | GRPO-v2 canary | `60/60` | `3.773667` | `500/500` | Exact match; zero-gradient no-op |
 
 See the checked-in [GRPO-v1 regression audit](reports/grpo_v1/audit.md) and
@@ -517,8 +530,8 @@ sampled actions earn different rewards, including states where it is stuck
 repeating a rejected action. It refuses to train below 30% of groups with
 variation, and stops early if variation disappears or one action takes over.
 
-The first 40-step run did not beat SFT-v3, so SFT-v3 remains the recommended
-model. On 200 varied validation journeys, completion went from 0.705 to 0.660
+The first 40-step run did not beat SFT-v3, so SFT-v3 stayed the recommended
+model at that point. On 200 varied validation journeys, completion went from 0.705 to 0.660
 (95% interval of the difference -0.10 to +0.015). On 60 standard validation
 episodes both completed all 60, but mean return fell from 3.770 to 3.729.
 
@@ -591,8 +604,10 @@ was already resolved. The signal also thinned out: where SFT-v3 is wrong, it
 typically gives the right action about 1% probability, so samples rarely
 contain it.
 
-`training/rl_v5_config.json`, used by the commands above, is the next run. It
-has not been run on a GPU. It differs in three ways:
+`training/rl_v5_config.json`, used by the commands above, is the second long run.
+It beat SFT-v3 on the final test: see the [report](reports/rl_v5/README.md). The
+final test episodes are now used, so another run needs new ones. It differs in
+three ways:
 
 - It scores every possible move and raises the probability of the right ones.
 - Hard standard episodes are 15% of its training journeys instead of 5%.

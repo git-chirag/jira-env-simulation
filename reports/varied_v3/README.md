@@ -2,7 +2,8 @@
 
 The original expert data teaches one journey per difficulty. This adds a
 generator for varied journeys, including recovery from mistakes, and mixes them
-with the original neutral examples. **SFT-v3 has not been trained yet.**
+with the original neutral examples. SFT-v3 was then trained on it and published as
+`chirag070901/jirarl-qwen3-0.6b-sft-v3`.
 
 ## How alike the journeys were
 

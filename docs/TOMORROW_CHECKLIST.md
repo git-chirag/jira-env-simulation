@@ -3,6 +3,11 @@
 If you first need to reconstruct how the current system works, follow the
 reading and code-tracing order in [`START_HERE.md`](../START_HERE.md).
 
+> **Update, 2026-12-31:** the work planned below led to SFT-v3 and then RL v5.
+> RL v5 (`chirag070901/jirarl-qwen3-0.6b-rl-v5`) is the
+> recommended model. See [`reports/rl_v5/README.md`](../reports/rl_v5/README.md).
+> The rest of this page is the plan as it stood before that.
+
 The neutral-v2 recovery experiment is complete. Do not repeat the guided SFT,
 GRPO v1, or a longer GRPO-v2 run. The next phase is evaluation design and
 failure-state learning.
@@ -104,7 +109,7 @@ into training; generate equivalent but seed-disjoint recovery scenarios.
 
 ## Phase D — Train SFT-v3 conditionally
 
-> Prepared in `training/sft_v3_config.json`, not run.
+> Done with `training/sft_v3_config.json`. The model is `chirag070901/jirarl-qwen3-0.6b-sft-v3`.
 
 Mix original neutral examples with recovery examples so the model does not
 forget the basic workflow. Compare SFT-v3 with neutral-v2 SFT on both the old

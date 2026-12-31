@@ -173,7 +173,7 @@ Read:
 4. `training/evaluate_sft_rollouts.py` — model policy and complete evaluation
 5. `training/check_rollout_gate.py` — minimum quality and anti-collapse checks
 
-The current recommended adapter completed 60/60 held-out in-distribution
+The neutral-v2 adapter completed 60/60 held-out in-distribution
 episodes and made 500/500 productive transitions.
 
 ### 13. GRPO pipeline
@@ -257,12 +257,15 @@ The errors and fixes encountered in those notebooks are documented in
 
 - `reports/grpo_v1/audit.md` — GRPO-v1 collapse
 - `reports/grpo_v2/audit.md` — GRPO-v2 exact-match/zero-gradient saturation
+- `reports/rl_v5/README.md` — RL v5, the current recommended model, against SFT-v3
 - `docs/PROJECT_HANDOFF.md` — all experiment metrics and interpretation
 
 ### On Hugging Face
 
 - `chirag070901/jira-agent-trajectories-neutral-v2` — current data
-- `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2` — recommended adapter and SFT rollouts
+- `chirag070901/jirarl-qwen3-0.6b-rl-v5` — recommended adapter (RL v5)
+- `chirag070901/jirarl-qwen3-0.6b-sft-v3` — SFT-v3, the model RL v5 started from
+- `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2` — earlier adapter and SFT rollouts
 - `chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary` — canary and GRPO rollouts/audit
 
 Historical v1 repositories remain preserved for comparison.

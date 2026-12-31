@@ -5,6 +5,12 @@ For the recommended reading order and exact Colab-to-source mapping, begin with
 
 ## Executive status
 
+> **Update, 2026-12-31:** the recommended model is now RL v5
+> (`chirag070901/jirarl-qwen3-0.6b-rl-v5`), trained from SFT-v3. It is the
+> first RL model here to beat its starting model. See
+> [`reports/rl_v5/README.md`](../reports/rl_v5/README.md). The text below describes
+> the project before SFT-v3.
+
 JiraRL is a working, OpenEnv-compatible Jira workflow environment plus a
 reproducible LLM training and evaluation pipeline. It includes isolated
 episodes, procedural tasks, structured actions, executable rewards, neutral
@@ -90,7 +96,7 @@ flowchart LR
 | SFT v1 | `chirag070901/jirarl-qwen3-0.6b-sft` | Historical weak neutral policy |
 | GRPO v1 | `chirag070901/jirarl-qwen3-0.6b-grpo` | Archived regression |
 | Neutral-v2 data | `chirag070901/jira-agent-trajectories-neutral-v2` | Current dataset |
-| Neutral-v2 SFT | `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2` | Recommended policy |
+| Neutral-v2 SFT | `chirag070901/jirarl-qwen3-0.6b-sft-neutral-v2` | Former recommended policy |
 | GRPO-v2 canary | `chirag070901/jirarl-qwen3-0.6b-grpo-v2-canary` | Exact-match/no-op canary |
 
 Local audits are stored under `reports/grpo_v1/` and `reports/grpo_v2/`.
