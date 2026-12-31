@@ -1,0 +1,178 @@
+{
+  "original": {
+    "journeys": 300,
+    "completed": 300,
+    "distinct_action_sequences": 14,
+    "distinct_action_sequences_without_mistakes": 14,
+    "most_common_sequence_share": 0.333,
+    "mean_pairwise_sequence_similarity": 0.65,
+    "distinct_lengths": 3,
+    "length_min_median_max": [
+      3,
+      8.0,
+      14
+    ],
+    "queue_sizes": {
+      "3": 100,
+      "5": 100,
+      "7": 100
+    },
+    "distinct_dependency_shapes": 1,
+    "distinct_starting_states": 6,
+    "urgent_tickets_at_start": {
+      "1": 300
+    },
+    "expert_decisions": 2500,
+    "distinct_decision_states": 95,
+    "journeys_with_mistakes": 0,
+    "mistakes_by_kind": {},
+    "observation_styles": {
+      "canonical": 300
+    },
+    "priority_guessed_from_title": 1
+  },
+  "varied_same_size": {
+    "journeys": 300,
+    "completed": 300,
+    "distinct_action_sequences": 274,
+    "distinct_action_sequences_without_mistakes": 241,
+    "most_common_sequence_share": 0.02,
+    "mean_pairwise_sequence_similarity": 0.538,
+    "distinct_lengths": 34,
+    "length_min_median_max": [
+      3,
+      16.0,
+      36
+    ],
+    "queue_sizes": {
+      "3": 54,
+      "5": 51,
+      "7": 46,
+      "8": 61,
+      "10": 37,
+      "11": 51
+    },
+    "distinct_dependency_shapes": 90,
+    "distinct_starting_states": 248,
+    "urgent_tickets_at_start": {
+      "0": 52,
+      "1": 61,
+      "2": 51,
+      "3": 44,
+      "4": 35,
+      "5": 24,
+      "6": 17,
+      "7": 10,
+      "8": 5,
+      "10": 1
+    },
+    "expert_decisions": 4285,
+    "distinct_decision_states": 4239,
+    "journeys_with_mistakes": 166,
+    "mistakes_by_kind": {
+      "blocked_work": 85,
+      "needless_admin": 81,
+      "redundant_work": 110,
+      "skipped_step": 109,
+      "unknown_ticket": 100,
+      "wrong_order": 46
+    },
+    "observation_styles": {
+      "brief": 24,
+      "canonical": 108,
+      "fields": 32,
+      "freeform": 83,
+      "roster": 29,
+      "tags": 24
+    },
+    "priority_guessed_from_title": 0.346
+  },
+  "overlap_with_test_suite": {
+    "suite_distinct_states": 17908,
+    "train": {
+      "varied_rows": 6967,
+      "rows_with_suite_seed": 0,
+      "varied_rows_with_suite_state": 0,
+      "varied_rows_with_suite_text": 0,
+      "varied_rows_with_suite_title_owner_or_note": 0,
+      "shared_5_word_phrases_in_new_wording": 0,
+      "coverage": {
+        "blocked_ticket_in_queue": 4579,
+        "blocked_ticket_outranks_the_right_one": 2375,
+        "new_format_and_blocked_and_urgent_or_unowned": 1598,
+        "new_text_format": 4537,
+        "right_after_a_mistake": 1244,
+        "right_move_is_to_assign_started_work": 1018,
+        "several_urgent_tickets_available": 1635,
+        "started_ticket_without_assignee_in_queue": 2596
+      }
+    },
+    "validation": {
+      "varied_rows": 632,
+      "rows_with_suite_seed": 0,
+      "varied_rows_with_suite_state": 0,
+      "varied_rows_with_suite_text": 0,
+      "varied_rows_with_suite_title_owner_or_note": 0,
+      "shared_5_word_phrases_in_new_wording": 0,
+      "coverage": {
+        "blocked_ticket_in_queue": 447,
+        "blocked_ticket_outranks_the_right_one": 232,
+        "new_format_and_blocked_and_urgent_or_unowned": 146,
+        "new_text_format": 419,
+        "right_after_a_mistake": 93,
+        "right_move_is_to_assign_started_work": 82,
+        "several_urgent_tickets_available": 143,
+        "started_ticket_without_assignee_in_queue": 226
+      }
+    }
+  },
+  "dataset": {
+    "train": {
+      "rows": 9467,
+      "neutral_rows": 2500,
+      "varied_rows": 6967,
+      "varied_journeys": 1192,
+      "varied_rows_after_mistake": 1244,
+      "dropped_states_seen_elsewhere": 277,
+      "varied_styles": {
+        "brief": 593,
+        "canonical": 2430,
+        "fields": 630,
+        "freeform": 1993,
+        "roster": 701,
+        "tags": 620
+      },
+      "varied_actions": {
+        "assign_ticket": 2165,
+        "resolve_ticket": 3003,
+        "start_work": 1799
+      }
+    },
+    "validation": {
+      "rows": 1132,
+      "neutral_rows": 500,
+      "varied_rows": 632,
+      "varied_journeys": 114,
+      "varied_rows_after_mistake": 93,
+      "dropped_states_seen_elsewhere": 102,
+      "varied_styles": {
+        "brief": 48,
+        "canonical": 213,
+        "fields": 48,
+        "freeform": 154,
+        "ledger": 32,
+        "roster": 67,
+        "tags": 70
+      },
+      "varied_actions": {
+        "assign_ticket": 210,
+        "resolve_ticket": 245,
+        "start_work": 177
+      }
+    },
+    "test": {
+      "rows": 500,
+      "neutral_rows": 500
+    }
+  }
+}

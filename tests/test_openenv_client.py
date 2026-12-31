@@ -14,7 +14,7 @@ class OpenEnvClientRouteTests(unittest.TestCase):
 
         with client.websocket_connect("/ws") as websocket:
             websocket.send_json(
-                {"type": "reset", "data": {"task_id": "easy", "seed": 9}}
+                {"type": "reset", "data": {"task_id": "easy", "seed": 9, "observation_mode": "guided"}}
             )
             reset = websocket.receive_json()
             observation = reset["data"]["observation"]

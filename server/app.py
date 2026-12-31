@@ -346,7 +346,11 @@ def _create_episode(payload: JiraResetRequest) -> dict[str, Any]:
     """Create an episode and normalize its first observation for HTTP clients."""
 
     try:
-        episode_id, observation = episode_store.create(payload.task_id, seed=payload.seed)
+        episode_id, observation = episode_store.create(
+            payload.task_id,
+            seed=payload.seed,
+            observation_mode=payload.observation_mode,
+        )
     except EpisodeCapacityError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -3,6 +3,11 @@
 If you first need to reconstruct how the current system works, follow the
 reading and code-tracing order in [`START_HERE.md`](../START_HERE.md).
 
+> **Update, 2026-12-31:** the work planned below led to SFT-v3 and then RL v5.
+> RL v5 (`chirag070901/jirarl-qwen3-0.6b-rl-v5`) is the
+> recommended model. See [`reports/rl_v5/README.md`](../reports/rl_v5/README.md).
+> The rest of this page is the plan as it stood before that.
+
 The neutral-v2 recovery experiment is complete. Do not repeat the guided SFT,
 GRPO v1, or a longer GRPO-v2 run. The next phase is evaluation design and
 failure-state learning.
@@ -33,6 +38,10 @@ ready. OOD scenario and test development can be done locally without a GPU.
 
 ## Phase A — Build the untouched OOD suite
 
+> Built. See [`reports/ood_v1/README.md`](../reports/ood_v1/README.md) for the
+> families, overlap check, and scripted baselines. Two items are not covered:
+> incorrect assignees (the environment cannot reassign) and explicit SLA text.
+
 Add an evaluation-only scenario layer; do not mix these episodes into the
 current train/validation/test generator.
 
@@ -58,6 +67,10 @@ Keep a permanent OOD test seed range that is never used for tuning.
 
 ## Phase B — Establish honest baselines
 
+> Scripted baselines are done, and base and neutral-v2 SFT are scored on 10 of 40
+> episodes per family. To add the GRPO-v2 canary, append
+> it to `models` in `training/ood_eval_config.json`.
+
 Run identical OOD episodes for:
 
 1. The deterministic rule expert
@@ -79,6 +92,9 @@ training again.
 
 ## Phase C — Collect failure and recovery data
 
+> Scripted recovery and varied journeys are built: see
+> [`reports/varied_v3/README.md`](../reports/varied_v3/README.md).
+
 If SFT fails OOD episodes, store for every failure:
 
 - observation and episode state
@@ -92,6 +108,8 @@ Create separate train/validation recovery splits. Never move OOD test failures
 into training; generate equivalent but seed-disjoint recovery scenarios.
 
 ## Phase D — Train SFT-v3 conditionally
+
+> Done with `training/sft_v3_config.json`. The model is `chirag070901/jirarl-qwen3-0.6b-sft-v3`.
 
 Mix original neutral examples with recovery examples so the model does not
 forget the basic workflow. Compare SFT-v3 with neutral-v2 SFT on both the old
@@ -135,5 +153,5 @@ Only then increase optimizer steps. Duration alone cannot fix zero gradients.
 - A larger model before OOD failures are understood
 - Production deployment or live Jira credentials
 
-The next concrete engineering deliverable is the OOD evaluator, not another
-training job.
+The next concrete step is Phase C: new training scenarios for the failure types
+found by the OOD suite, generated from separate seeds.

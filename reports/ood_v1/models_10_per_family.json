@@ -1,0 +1,2569 @@
+{
+  "split": "ood_test",
+  "episodes_per_family": 10,
+  "suite_fingerprint": "06a3ae3e872137b9c9feca92823e8927073c396f4b0665045e16c671ac355b4c",
+  "scoring_code": "a7575b794aad15cc",
+  "intervals": "completion: Wilson 95%; means: bootstrap 95% over episodes within group",
+  "policies": {
+    "rule_state": {
+      "ood_overall": {
+        "episodes": 70,
+        "completed": 70,
+        "completion_rate": 1.0,
+        "completion_ci95": [
+          0.948,
+          1.0
+        ],
+        "tickets_resolved": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "episode_return": {
+          "mean": 4.8457,
+          "ci95": [
+            4.5354,
+            5.1699
+          ]
+        },
+        "return_vs_rule": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "steps": 792,
+        "invalid_output_rate": 0.0,
+        "productive_step_rate": 1.0,
+        "skipped_urgent_work_rate": 0,
+        "actions": {
+          "assign_ticket": 221,
+          "resolve_ticket": 347,
+          "start_work": 224
+        }
+      },
+      "by_group": {
+        "in_distribution": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.523,
+            "ci95": [
+              2.657,
+              4.459
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 78,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "assign_ticket": 22,
+            "resolve_ticket": 34,
+            "start_work": 22
+          }
+        },
+        "wording": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.448,
+            "ci95": [
+              2.513,
+              4.446
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 73,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 21,
+            "resolve_ticket": 31,
+            "start_work": 21
+          }
+        },
+        "queue_size": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.218,
+            "ci95": [
+              2.918,
+              5.573
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 97,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 28,
+            "resolve_ticket": 41,
+            "start_work": 28
+          }
+        },
+        "dependency_shape": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 5.898,
+            "ci95": [
+              5.475,
+              6.317
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 154,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 47,
+            "resolve_ticket": 60,
+            "start_work": 47
+          }
+        },
+        "partial_state": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.446,
+            "ci95": [
+              3.865,
+              4.983
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 101,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 28,
+            "resolve_ticket": 49,
+            "start_work": 24
+          }
+        },
+        "priority_conflict": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 5.622,
+            "ci95": [
+              4.876,
+              6.365
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 136,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 43,
+            "resolve_ticket": 50,
+            "start_work": 43
+          }
+        },
+        "recovery": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.498,
+            "ci95": [
+              2.796,
+              4.191
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 74,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 10,
+            "resolve_ticket": 41,
+            "start_work": 23
+          }
+        },
+        "combined": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 6.79,
+            "ci95": [
+              5.901,
+              7.813
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 157,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 44,
+            "resolve_ticket": 75,
+            "start_work": 38
+          }
+        }
+      },
+      "by_new_wording": {
+        "digest": {
+          "episodes": 7,
+          "completed": 7,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.6457,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 6.0586,
+            "ci95": [
+              5.3943,
+              6.7414
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 98,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 26,
+            "resolve_ticket": 47,
+            "start_work": 25
+          }
+        },
+        "json": {
+          "episodes": 4,
+          "completed": 4,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.5101,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.595,
+            "ci95": [
+              4.405,
+              4.785
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 39,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 11,
+            "resolve_ticket": 19,
+            "start_work": 9
+          }
+        },
+        "prose": {
+          "episodes": 6,
+          "completed": 6,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.6097,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.6517,
+            "ci95": [
+              3.4967,
+              5.8067
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 62,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 18,
+            "resolve_ticket": 27,
+            "start_work": 17
+          }
+        },
+        "table": {
+          "episodes": 3,
+          "completed": 3,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.4385,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.56,
+            "ci95": [
+              3.3167,
+              5.8033
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 31,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 10,
+            "resolve_ticket": 13,
+            "start_work": 8
+          }
+        }
+      }
+    },
+    "rule_text": {
+      "ood_overall": {
+        "episodes": 70,
+        "completed": 50,
+        "completion_rate": 0.7143,
+        "completion_ci95": [
+          0.5995,
+          0.8068
+        ],
+        "tickets_resolved": {
+          "mean": 0.7143,
+          "ci95": [
+            0.7143,
+            0.7143
+          ]
+        },
+        "episode_return": {
+          "mean": 3.4219,
+          "ci95": [
+            3.1694,
+            3.6874
+          ]
+        },
+        "return_vs_rule": {
+          "mean": 0.7218,
+          "ci95": [
+            0.7216,
+            0.722
+          ]
+        },
+        "steps": 833,
+        "invalid_output_rate": 0.0,
+        "productive_step_rate": 0.6747,
+        "skipped_urgent_work_rate": 0,
+        "actions": {
+          "assign_ticket": 427,
+          "resolve_ticket": 241,
+          "start_work": 165
+        }
+      },
+      "by_group": {
+        "in_distribution": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.523,
+            "ci95": [
+              2.657,
+              4.459
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 78,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "assign_ticket": 22,
+            "resolve_ticket": 34,
+            "start_work": 22
+          }
+        },
+        "wording": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.093,
+            "ci95": [
+              0.065,
+              0.121
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0264,
+            "ci95": [
+              0.0256,
+              0.0274
+            ]
+          },
+          "steps": 93,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 93
+          }
+        },
+        "queue_size": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.218,
+            "ci95": [
+              2.918,
+              5.573
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 97,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 28,
+            "resolve_ticket": 41,
+            "start_work": 28
+          }
+        },
+        "dependency_shape": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 5.898,
+            "ci95": [
+              5.475,
+              6.317
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 154,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 47,
+            "resolve_ticket": 60,
+            "start_work": 47
+          }
+        },
+        "partial_state": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 4.446,
+            "ci95": [
+              3.865,
+              4.983
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 101,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 28,
+            "resolve_ticket": 49,
+            "start_work": 24
+          }
+        },
+        "priority_conflict": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 5.622,
+            "ci95": [
+              4.876,
+              6.365
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 136,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 43,
+            "resolve_ticket": 50,
+            "start_work": 43
+          }
+        },
+        "recovery": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.498,
+            "ci95": [
+              2.796,
+              4.191
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 74,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 10,
+            "resolve_ticket": 41,
+            "start_work": 23
+          }
+        },
+        "combined": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.178,
+            "ci95": [
+              0.153,
+              0.208
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0261,
+            "ci95": [
+              0.0251,
+              0.0272
+            ]
+          },
+          "steps": 178,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 178
+          }
+        }
+      },
+      "by_new_wording": {
+        "digest": {
+          "episodes": 7,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3543
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.16,
+            "ci95": [
+              0.1414,
+              0.1786
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0265,
+            "ci95": [
+              0.0254,
+              0.0278
+            ]
+          },
+          "steps": 112,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 112
+          }
+        },
+        "json": {
+          "episodes": 4,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.4899
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.1175,
+            "ci95": [
+              0.11,
+              0.125
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0256,
+            "ci95": [
+              0.0252,
+              0.0259
+            ]
+          },
+          "steps": 47,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 47
+          }
+        },
+        "prose": {
+          "episodes": 6,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3903
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.125,
+            "ci95": [
+              0.095,
+              0.155
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0263,
+            "ci95": [
+              0.0259,
+              0.0267
+            ]
+          },
+          "steps": 75,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 75
+          }
+        },
+        "table": {
+          "episodes": 3,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.5615
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.1233,
+            "ci95": [
+              0.0867,
+              0.16
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0268,
+            "ci95": [
+              0.0259,
+              0.0276
+            ]
+          },
+          "steps": 37,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 37
+          }
+        }
+      }
+    },
+    "random": {
+      "ood_overall": {
+        "episodes": 70,
+        "completed": 0,
+        "completion_rate": 0.0,
+        "completion_ci95": [
+          0.0,
+          0.052
+        ],
+        "tickets_resolved": {
+          "mean": 0.0579,
+          "ci95": [
+            0.036,
+            0.0814
+          ]
+        },
+        "episode_return": {
+          "mean": 0.7461,
+          "ci95": [
+            0.6321,
+            0.8626
+          ]
+        },
+        "return_vs_rule": {
+          "mean": 0.1525,
+          "ci95": [
+            0.1296,
+            0.1767
+          ]
+        },
+        "steps": 934,
+        "invalid_output_rate": 0.0,
+        "productive_step_rate": 0.1552,
+        "skipped_urgent_work_rate": 0.5867,
+        "actions": {
+          "add_comment": 196,
+          "assign_ticket": 210,
+          "change_priority": 187,
+          "resolve_ticket": 176,
+          "start_work": 165
+        }
+      },
+      "by_group": {
+        "in_distribution": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.531,
+            "ci95": [
+              0.344,
+              0.737
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.188,
+            "ci95": [
+              0.1044,
+              0.2815
+            ]
+          },
+          "steps": 106,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0943,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "add_comment": 19,
+            "assign_ticket": 20,
+            "change_priority": 24,
+            "resolve_ticket": 19,
+            "start_work": 24
+          }
+        },
+        "wording": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.025,
+            "ci95": [
+              0.0,
+              0.075
+            ]
+          },
+          "episode_return": {
+            "mean": 0.432,
+            "ci95": [
+              0.254,
+              0.653
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1363,
+            "ci95": [
+              0.0778,
+              0.204
+            ]
+          },
+          "steps": 93,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1183,
+          "skipped_urgent_work_rate": 0.7419,
+          "actions": {
+            "add_comment": 17,
+            "assign_ticket": 23,
+            "change_priority": 15,
+            "resolve_ticket": 19,
+            "start_work": 19
+          }
+        },
+        "queue_size": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.05,
+            "ci95": [
+              0.0,
+              0.1
+            ]
+          },
+          "episode_return": {
+            "mean": 0.688,
+            "ci95": [
+              0.396,
+              1.034
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1669,
+            "ci95": [
+              0.1057,
+              0.2337
+            ]
+          },
+          "steps": 117,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1709,
+          "skipped_urgent_work_rate": 0.5983,
+          "actions": {
+            "add_comment": 26,
+            "assign_ticket": 27,
+            "change_priority": 25,
+            "resolve_ticket": 17,
+            "start_work": 22
+          }
+        },
+        "dependency_shape": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0652,
+            "ci95": [
+              0.0167,
+              0.1343
+            ]
+          },
+          "episode_return": {
+            "mean": 0.833,
+            "ci95": [
+              0.595,
+              1.089
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1413,
+            "ci95": [
+              0.1013,
+              0.1891
+            ]
+          },
+          "steps": 174,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1494,
+          "skipped_urgent_work_rate": 0.5862,
+          "actions": {
+            "add_comment": 36,
+            "assign_ticket": 33,
+            "change_priority": 35,
+            "resolve_ticket": 36,
+            "start_work": 34
+          }
+        },
+        "partial_state": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.051,
+            "ci95": [
+              0.0143,
+              0.1019
+            ]
+          },
+          "episode_return": {
+            "mean": 0.587,
+            "ci95": [
+              0.398,
+              0.782
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1303,
+            "ci95": [
+              0.0921,
+              0.1706
+            ]
+          },
+          "steps": 121,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1653,
+          "skipped_urgent_work_rate": 0.6446,
+          "actions": {
+            "add_comment": 24,
+            "assign_ticket": 35,
+            "change_priority": 26,
+            "resolve_ticket": 17,
+            "start_work": 19
+          }
+        },
+        "priority_conflict": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0567,
+            "ci95": [
+              0.0,
+              0.1167
+            ]
+          },
+          "episode_return": {
+            "mean": 1.246,
+            "ci95": [
+              0.873,
+              1.686
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.221,
+            "ci95": [
+              0.1586,
+              0.2895
+            ]
+          },
+          "steps": 157,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1847,
+          "skipped_urgent_work_rate": 0.3121,
+          "actions": {
+            "add_comment": 37,
+            "assign_ticket": 33,
+            "change_priority": 36,
+            "resolve_ticket": 29,
+            "start_work": 22
+          }
+        },
+        "recovery": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.05,
+            "ci95": [
+              0.0,
+              0.15
+            ]
+          },
+          "episode_return": {
+            "mean": 0.398,
+            "ci95": [
+              0.156,
+              0.769
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1174,
+            "ci95": [
+              0.0495,
+              0.2286
+            ]
+          },
+          "steps": 94,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0957,
+          "skipped_urgent_work_rate": 0.7447,
+          "actions": {
+            "add_comment": 23,
+            "assign_ticket": 19,
+            "change_priority": 17,
+            "resolve_ticket": 18,
+            "start_work": 17
+          }
+        },
+        "combined": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.1073,
+            "ci95": [
+              0.0525,
+              0.1607
+            ]
+          },
+          "episode_return": {
+            "mean": 1.039,
+            "ci95": [
+              0.682,
+              1.444
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1542,
+            "ci95": [
+              0.105,
+              0.2045
+            ]
+          },
+          "steps": 178,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1685,
+          "skipped_urgent_work_rate": 0.618,
+          "actions": {
+            "add_comment": 33,
+            "assign_ticket": 40,
+            "change_priority": 33,
+            "resolve_ticket": 40,
+            "start_work": 32
+          }
+        }
+      },
+      "by_new_wording": {
+        "digest": {
+          "episodes": 7,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3543
+          ],
+          "tickets_resolved": {
+            "mean": 0.0857,
+            "ci95": [
+              0.0286,
+              0.1429
+            ]
+          },
+          "episode_return": {
+            "mean": 0.6529,
+            "ci95": [
+              0.3957,
+              0.9171
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1124,
+            "ci95": [
+              0.0623,
+              0.1685
+            ]
+          },
+          "steps": 112,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.125,
+          "skipped_urgent_work_rate": 0.6518,
+          "actions": {
+            "add_comment": 24,
+            "assign_ticket": 22,
+            "change_priority": 18,
+            "resolve_ticket": 27,
+            "start_work": 21
+          }
+        },
+        "json": {
+          "episodes": 4,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.4899
+          ],
+          "tickets_resolved": {
+            "mean": 0.0312,
+            "ci95": [
+              0.0,
+              0.0625
+            ]
+          },
+          "episode_return": {
+            "mean": 0.715,
+            "ci95": [
+              0.29,
+              1.14
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1846,
+            "ci95": [
+              0.08,
+              0.2891
+            ]
+          },
+          "steps": 47,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1277,
+          "skipped_urgent_work_rate": 0.6809,
+          "actions": {
+            "add_comment": 10,
+            "assign_ticket": 15,
+            "change_priority": 7,
+            "resolve_ticket": 10,
+            "start_work": 5
+          }
+        },
+        "prose": {
+          "episodes": 6,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3903
+          ],
+          "tickets_resolved": {
+            "mean": 0.0997,
+            "ci95": [
+              0.0556,
+              0.1831
+            ]
+          },
+          "episode_return": {
+            "mean": 0.905,
+            "ci95": [
+              0.5267,
+              1.2833
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1735,
+            "ci95": [
+              0.1079,
+              0.2418
+            ]
+          },
+          "steps": 75,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.2133,
+          "skipped_urgent_work_rate": 0.72,
+          "actions": {
+            "add_comment": 12,
+            "assign_ticket": 19,
+            "change_priority": 14,
+            "resolve_ticket": 13,
+            "start_work": 17
+          }
+        },
+        "table": {
+          "episodes": 3,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.5615
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.6167,
+            "ci95": [
+              0.49,
+              0.7433
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.1128,
+            "ci95": [
+              0.0995,
+              0.1262
+            ]
+          },
+          "steps": 37,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1351,
+          "skipped_urgent_work_rate": 0.5405,
+          "actions": {
+            "add_comment": 4,
+            "assign_ticket": 7,
+            "change_priority": 9,
+            "resolve_ticket": 9,
+            "start_work": 8
+          }
+        }
+      }
+    },
+    "qwen3_0.6b_base": {
+      "ood_overall": {
+        "episodes": 70,
+        "completed": 0,
+        "completion_rate": 0.0,
+        "completion_ci95": [
+          0.0,
+          0.052
+        ],
+        "tickets_resolved": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "episode_return": {
+          "mean": 0.1356,
+          "ci95": [
+            0.1264,
+            0.1453
+          ]
+        },
+        "return_vs_rule": {
+          "mean": 0.0278,
+          "ci95": [
+            0.0273,
+            0.0283
+          ]
+        },
+        "steps": 949,
+        "invalid_output_rate": 1.0,
+        "productive_step_rate": 0.0,
+        "skipped_urgent_work_rate": null,
+        "actions": {
+          "invalid": 949
+        }
+      },
+      "by_group": {
+        "in_distribution": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.106,
+            "ci95": [
+              0.086,
+              0.126
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0315,
+            "ci95": [
+              0.0293,
+              0.0339
+            ]
+          },
+          "steps": 106,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 106
+          }
+        },
+        "wording": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.093,
+            "ci95": [
+              0.065,
+              0.121
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0264,
+            "ci95": [
+              0.0256,
+              0.0274
+            ]
+          },
+          "steps": 93,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 93
+          }
+        },
+        "queue_size": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.117,
+            "ci95": [
+              0.078,
+              0.158
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.027,
+            "ci95": [
+              0.0253,
+              0.0284
+            ]
+          },
+          "steps": 117,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 117
+          }
+        },
+        "dependency_shape": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.174,
+            "ci95": [
+              0.159,
+              0.188
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0295,
+            "ci95": [
+              0.0282,
+              0.0307
+            ]
+          },
+          "steps": 174,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 174
+          }
+        },
+        "partial_state": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.121,
+            "ci95": [
+              0.103,
+              0.139
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0271,
+            "ci95": [
+              0.0255,
+              0.0283
+            ]
+          },
+          "steps": 121,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 121
+          }
+        },
+        "priority_conflict": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.157,
+            "ci95": [
+              0.136,
+              0.18
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0279,
+            "ci95": [
+              0.0269,
+              0.0291
+            ]
+          },
+          "steps": 157,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 157
+          }
+        },
+        "recovery": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.104,
+            "ci95": [
+              0.081,
+              0.128
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0298,
+            "ci95": [
+              0.0277,
+              0.0317
+            ]
+          },
+          "steps": 104,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 104
+          }
+        },
+        "combined": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.183,
+            "ci95": [
+              0.16,
+              0.212
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.027,
+            "ci95": [
+              0.0259,
+              0.0281
+            ]
+          },
+          "steps": 183,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 183
+          }
+        }
+      },
+      "by_new_wording": {
+        "digest": {
+          "episodes": 7,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3543
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.1643,
+            "ci95": [
+              0.1471,
+              0.1814
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0272,
+            "ci95": [
+              0.0261,
+              0.0283
+            ]
+          },
+          "steps": 115,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 115
+          }
+        },
+        "json": {
+          "episodes": 4,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.4899
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.1175,
+            "ci95": [
+              0.11,
+              0.125
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0256,
+            "ci95": [
+              0.0252,
+              0.0259
+            ]
+          },
+          "steps": 47,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 47
+          }
+        },
+        "prose": {
+          "episodes": 6,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3903
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.1267,
+            "ci95": [
+              0.0983,
+              0.155
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0266,
+            "ci95": [
+              0.026,
+              0.0273
+            ]
+          },
+          "steps": 76,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 76
+          }
+        },
+        "table": {
+          "episodes": 3,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.5615
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.1267,
+            "ci95": [
+              0.09,
+              0.1633
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0273,
+            "ci95": [
+              0.0265,
+              0.0281
+            ]
+          },
+          "steps": 38,
+          "invalid_output_rate": 1.0,
+          "productive_step_rate": 0.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "invalid": 38
+          }
+        }
+      }
+    },
+    "qwen3_0.6b_sft_neutral_v2": {
+      "ood_overall": {
+        "episodes": 70,
+        "completed": 20,
+        "completion_rate": 0.2857,
+        "completion_ci95": [
+          0.1932,
+          0.4005
+        ],
+        "tickets_resolved": {
+          "mean": 0.3349,
+          "ci95": [
+            0.2824,
+            0.3878
+          ]
+        },
+        "episode_return": {
+          "mean": 1.7154,
+          "ci95": [
+            1.426,
+            2.015
+          ]
+        },
+        "return_vs_rule": {
+          "mean": 0.4274,
+          "ci95": [
+            0.3766,
+            0.4787
+          ]
+        },
+        "steps": 894,
+        "invalid_output_rate": 0.0,
+        "productive_step_rate": 0.2919,
+        "skipped_urgent_work_rate": 0.0761,
+        "actions": {
+          "assign_ticket": 211,
+          "resolve_ticket": 220,
+          "start_work": 463
+        }
+      },
+      "by_group": {
+        "in_distribution": {
+          "episodes": 10,
+          "completed": 10,
+          "completion_rate": 1.0,
+          "completion_ci95": [
+            0.7225,
+            1.0
+          ],
+          "tickets_resolved": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.523,
+            "ci95": [
+              2.657,
+              4.459
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "steps": 78,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 1.0,
+          "skipped_urgent_work_rate": null,
+          "actions": {
+            "assign_ticket": 22,
+            "resolve_ticket": 34,
+            "start_work": 22
+          }
+        },
+        "wording": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.824,
+            "ci95": [
+              0.721,
+              0.926
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.3218,
+            "ci95": [
+              0.2075,
+              0.4346
+            ]
+          },
+          "steps": 93,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.2258,
+          "skipped_urgent_work_rate": 0.3978,
+          "actions": {
+            "assign_ticket": 12,
+            "start_work": 81
+          }
+        },
+        "queue_size": {
+          "episodes": 10,
+          "completed": 9,
+          "completion_rate": 0.9,
+          "completion_ci95": [
+            0.5958,
+            0.9821
+          ],
+          "tickets_resolved": {
+            "mean": 0.9125,
+            "ci95": [
+              0.7375,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.724,
+            "ci95": [
+              2.523,
+              5.114
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.9259,
+            "ci95": [
+              0.7778,
+              1.0
+            ]
+          },
+          "steps": 99,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.8384,
+          "skipped_urgent_work_rate": 0.0303,
+          "actions": {
+            "assign_ticket": 27,
+            "resolve_ticket": 34,
+            "start_work": 38
+          }
+        },
+        "dependency_shape": {
+          "episodes": 10,
+          "completed": 1,
+          "completion_rate": 0.1,
+          "completion_ci95": [
+            0.0179,
+            0.4042
+          ],
+          "tickets_resolved": {
+            "mean": 0.251,
+            "ci95": [
+              0.0852,
+              0.471
+            ]
+          },
+          "episode_return": {
+            "mean": 2.047,
+            "ci95": [
+              1.089,
+              3.296
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.3511,
+            "ci95": [
+              0.1906,
+              0.5499
+            ]
+          },
+          "steps": 172,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.2674,
+          "skipped_urgent_work_rate": 0.0581,
+          "actions": {
+            "assign_ticket": 19,
+            "resolve_ticket": 38,
+            "start_work": 115
+          }
+        },
+        "partial_state": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.1643,
+            "ci95": [
+              0.0417,
+              0.325
+            ]
+          },
+          "episode_return": {
+            "mean": 0.916,
+            "ci95": [
+              0.355,
+              1.642
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.2171,
+            "ci95": [
+              0.0802,
+              0.3928
+            ]
+          },
+          "steps": 121,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1322,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 33,
+            "resolve_ticket": 83,
+            "start_work": 5
+          }
+        },
+        "priority_conflict": {
+          "episodes": 10,
+          "completed": 1,
+          "completion_rate": 0.1,
+          "completion_ci95": [
+            0.0179,
+            0.4042
+          ],
+          "tickets_resolved": {
+            "mean": 0.1,
+            "ci95": [
+              0.0,
+              0.3
+            ]
+          },
+          "episode_return": {
+            "mean": 1.009,
+            "ci95": [
+              0.573,
+              1.727
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.2037,
+            "ci95": [
+              0.1009,
+              0.3837
+            ]
+          },
+          "steps": 155,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1677,
+          "skipped_urgent_work_rate": 0.0065,
+          "actions": {
+            "assign_ticket": 22,
+            "resolve_ticket": 29,
+            "start_work": 104
+          }
+        },
+        "recovery": {
+          "episodes": 10,
+          "completed": 9,
+          "completion_rate": 0.9,
+          "completion_ci95": [
+            0.5958,
+            0.9821
+          ],
+          "tickets_resolved": {
+            "mean": 0.9167,
+            "ci95": [
+              0.75,
+              1.0
+            ]
+          },
+          "episode_return": {
+            "mean": 3.135,
+            "ci95": [
+              2.382,
+              3.864
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.9194,
+            "ci95": [
+              0.7694,
+              1.0
+            ]
+          },
+          "steps": 76,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.8421,
+          "skipped_urgent_work_rate": 0.0132,
+          "actions": {
+            "assign_ticket": 8,
+            "resolve_ticket": 36,
+            "start_work": 32
+          }
+        },
+        "combined": {
+          "episodes": 10,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.2775
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.353,
+            "ci95": [
+              0.238,
+              0.469
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0528,
+            "ci95": [
+              0.0357,
+              0.0706
+            ]
+          },
+          "steps": 178,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0281,
+          "skipped_urgent_work_rate": 0.0899,
+          "actions": {
+            "assign_ticket": 90,
+            "start_work": 88
+          }
+        }
+      },
+      "by_new_wording": {
+        "digest": {
+          "episodes": 7,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3543
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.42,
+            "ci95": [
+              0.3243,
+              0.5157
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.0731,
+            "ci95": [
+              0.0548,
+              0.0923
+            ]
+          },
+          "steps": 112,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.0536,
+          "skipped_urgent_work_rate": 0.125,
+          "actions": {
+            "assign_ticket": 56,
+            "start_work": 56
+          }
+        },
+        "json": {
+          "episodes": 4,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.4899
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.675,
+            "ci95": [
+              0.58,
+              0.77
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.2781,
+            "ci95": [
+              0.2662,
+              0.2899
+            ]
+          },
+          "steps": 47,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1064,
+          "skipped_urgent_work_rate": 0,
+          "actions": {
+            "assign_ticket": 20,
+            "start_work": 27
+          }
+        },
+        "prose": {
+          "episodes": 6,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.3903
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.7283,
+            "ci95": [
+              0.605,
+              0.8517
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.2467,
+            "ci95": [
+              0.1283,
+              0.3637
+            ]
+          },
+          "steps": 75,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1333,
+          "skipped_urgent_work_rate": 0.1067,
+          "actions": {
+            "assign_ticket": 7,
+            "start_work": 68
+          }
+        },
+        "table": {
+          "episodes": 3,
+          "completed": 0,
+          "completion_rate": 0.0,
+          "completion_ci95": [
+            0.0,
+            0.5615
+          ],
+          "tickets_resolved": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "episode_return": {
+            "mean": 0.5867,
+            "ci95": [
+              0.46,
+              0.7133
+            ]
+          },
+          "return_vs_rule": {
+            "mean": 0.2138,
+            "ci95": [
+              0.0804,
+              0.3473
+            ]
+          },
+          "steps": 37,
+          "invalid_output_rate": 0.0,
+          "productive_step_rate": 0.1351,
+          "skipped_urgent_work_rate": 0.8378,
+          "actions": {
+            "assign_ticket": 19,
+            "start_work": 18
+          }
+        }
+      }
+    }
+  },
+  "paired_vs_first_model": {
+    "qwen3_0.6b_sft_neutral_v2": {
+      "episodes": 70,
+      "completion_difference": 0.2857,
+      "ci95": [
+        0.2286,
+        0.3429
+      ],
+      "candidate_only_completed": 20,
+      "baseline_only_completed": 0
+    }
+  },
+  "device": "cpu"
+}

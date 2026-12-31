@@ -119,7 +119,11 @@ def summarize_trainer_state(state: dict[str, Any]) -> dict[str, Any]:
     environment_reward_name = next(
         (
             name
-            for name in ("balanced_progress_reward", "jira_environment_reward")
+            for name in (
+                "priority_progress_reward",
+                "balanced_progress_reward",
+                "jira_environment_reward",
+            )
             if name in reward_function_means
         ),
         None,

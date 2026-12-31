@@ -1,0 +1,112 @@
+{
+  "updates": 300,
+  "stopped": null,
+  "best_update": 300,
+  "validations": [
+    {
+      "update": 0,
+      "varied": {
+        "completed": 0.7,
+        "return": 5.0865,
+        "action_score": 0.742431,
+        "stuck": 0.285
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.770333,
+        "action_score": 1.0,
+        "stuck": 0.0
+      }
+    },
+    {
+      "update": 50,
+      "varied": {
+        "completed": 0.565,
+        "return": 4.6565,
+        "action_score": 0.656465,
+        "stuck": 0.4
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.747333,
+        "action_score": 1.0,
+        "stuck": 0.0
+      }
+    },
+    {
+      "update": 100,
+      "varied": {
+        "completed": 0.735,
+        "return": 5.34155,
+        "action_score": 0.77841,
+        "stuck": 0.225
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.758833,
+        "action_score": 1.0,
+        "stuck": 0.0
+      }
+    },
+    {
+      "update": 150,
+      "varied": {
+        "completed": 0.695,
+        "return": 5.21125,
+        "action_score": 0.755568,
+        "stuck": 0.27
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.781833,
+        "action_score": 1.0,
+        "stuck": 0.0
+      }
+    },
+    {
+      "update": 200,
+      "varied": {
+        "completed": 0.725,
+        "return": 5.3261,
+        "action_score": 0.780235,
+        "stuck": 0.225
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.730833,
+        "action_score": 0.99881,
+        "stuck": 0.0
+      }
+    },
+    {
+      "update": 250,
+      "varied": {
+        "completed": 0.685,
+        "return": 5.09445,
+        "action_score": 0.740014,
+        "stuck": 0.26
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.781833,
+        "action_score": 1.0,
+        "stuck": 0.0
+      }
+    },
+    {
+      "update": 300,
+      "varied": {
+        "completed": 0.735,
+        "return": 5.37485,
+        "action_score": 0.782482,
+        "stuck": 0.22
+      },
+      "standard": {
+        "completed": 1.0,
+        "return": 3.7435,
+        "action_score": 1.0,
+        "stuck": 0.0
+      }
+    }
+  ]
+}

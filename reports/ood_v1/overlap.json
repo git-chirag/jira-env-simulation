@@ -1,0 +1,61 @@
+{
+  "training_states_first_100_seeds": 95,
+  "training_states_all_1000_seeds": 101,
+  "original_test_split_vs_first_100_seeds": {
+    "decisions": 500,
+    "seen_in_training": 500,
+    "overlap_rate": 1.0
+  },
+  "ood_split": "ood_test",
+  "ood_families_vs_all_1000_seeds": {
+    "wording": {
+      "decisions": 380,
+      "seen_in_training": 380,
+      "overlap_rate": 1.0,
+      "starting_states_seen": 40,
+      "episodes": 40
+    },
+    "queue_size": {
+      "decisions": 551,
+      "seen_in_training": 0,
+      "overlap_rate": 0.0,
+      "starting_states_seen": 0,
+      "episodes": 40
+    },
+    "dependency_shape": {
+      "decisions": 535,
+      "seen_in_training": 0,
+      "overlap_rate": 0.0,
+      "starting_states_seen": 0,
+      "episodes": 40
+    },
+    "partial_state": {
+      "decisions": 400,
+      "seen_in_training": 11,
+      "overlap_rate": 0.0275,
+      "starting_states_seen": 0,
+      "episodes": 40
+    },
+    "priority_conflict": {
+      "decisions": 536,
+      "seen_in_training": 0,
+      "overlap_rate": 0.0,
+      "starting_states_seen": 0,
+      "episodes": 40
+    },
+    "recovery": {
+      "decisions": 212,
+      "seen_in_training": 127,
+      "overlap_rate": 0.599057,
+      "starting_states_seen": 18,
+      "episodes": 40
+    },
+    "combined": {
+      "decisions": 672,
+      "seen_in_training": 0,
+      "overlap_rate": 0.0,
+      "starting_states_seen": 0,
+      "episodes": 40
+    }
+  }
+}

@@ -21,18 +21,34 @@ legacy files, and continuation steps.
 ## Current Experiment Status
 
 The environment, data pipeline, QLoRA SFT, GRPO trainer, Hugging Face publishing,
-and held-out rollout evaluation are operational. Neutral-v2 SFT completed all
-60 held-out in-distribution episodes with 500/500 productive transitions and
-zero invalid actions. This is the current recommended policy.
+and held-out rollout evaluation are operational. The recommended model is
+[RL v5](https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-rl-v5), the first
+reinforcement-learning model here to beat its starting model. On 1,000 varied
+journeys that nothing had used before, it completed 76.5%, against 69.1% for
+SFT-v3 (95% interval of the gain +4.9 to +9.9 points). It is no better than SFT-v3
+on the harder suite. See the [RL v5 report](reports/rl_v5/README.md).
 
-GRPO has not shown an improvement. GRPO v1 collapsed to `resolve_ticket` and
+| Model | Original episodes | New varied journeys | New harder episodes |
+| :--- | ---: | ---: | ---: |
+| [SFT-v3](https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-sft-v3) | `60/60` | `691/1000` | `216/280` |
+| [RL v5](https://huggingface.co/chirag070901/jirarl-qwen3-0.6b-rl-v5) | `60/60` | `765/1000` | `215/280` |
+
+### Earlier experiments
+
+Neutral-v2 SFT completed all 60 held-out in-distribution episodes with 500/500
+productive transitions and zero invalid actions.
+
+The first GRPO experiments showed no improvement. GRPO v1 collapsed to `resolve_ticket` and
 reduced mean return from `0.334333` to `0.154`. A redesigned 20-step GRPO-v2
 canary exactly matched neutral-v2 SFT, but all 20 candidate groups had zero
-reward variance and all 20 optimizer steps had zero gradients. The current
-benchmark is saturated, so a longer GRPO run is intentionally blocked.
+reward variance and all 20 optimizer steps had zero gradients, because the
+original benchmark was saturated.
 
-The project is ongoing through out-of-distribution evaluation and failure-state
-learning. Read
+The original test split repeats queue states seen in training, so these scores
+do not show generalization. An [out-of-distribution suite](reports/ood_v1/README.md)
+now exists. In a first sample, neutral-v2 SFT completed 20 of 70 of its episodes.
+
+For the background, read
 [the complete handoff](docs/PROJECT_HANDOFF.md),
 [the continuation roadmap](docs/TOMORROW_CHECKLIST.md), and
 [interview preparation](docs/INTERVIEW_PREP.md) before running another model.
@@ -43,12 +59,33 @@ The complete recovery workflow is also available as an executable
 | :--- | ---: | ---: | ---: | :--- |
 | SFT v1, neutral evaluation | `0/60` | `0.334333` | `42/660` | Weak workflow policy |
 | GRPO v1 | `0/60` | `0.154` | `3/660` | Regressed/collapsed |
-| Neutral-v2 SFT | `60/60` | `3.773667` | `500/500` | Recommended baseline |
+| Neutral-v2 SFT | `60/60` | `3.773667` | `500/500` | Former baseline |
 | GRPO-v2 canary | `60/60` | `3.773667` | `500/500` | Exact match; zero-gradient no-op |
 
 See the checked-in [GRPO-v1 regression audit](reports/grpo_v1/audit.md) and
 [GRPO-v2 saturation audit](reports/grpo_v2/audit.md) for raw behavioral and
 training-signal interpretation.
+
+### Scores under the corrected rewards
+
+The returns above were measured before three reward loopholes were fixed.
+Rewards used to follow a ticket's current priority, and every step that advanced
+no ticket still paid at least `0.01`. On the same 60 held-out episodes, the
+expert scored `3.773667`, but escalating tickets first scored about `4.07`,
+padding with comments `3.943667`, and padding with failed actions `3.833667`.
+None of these beats the expert now.
+
+| Policy | Original return | Corrected return | How it was checked |
+| :--- | ---: | ---: | :--- |
+| Scripted expert | `3.773667` | `3.773667` | Re-run |
+| SFT v1, neutral evaluation | `0.334333` | `0.332167` | Stored trajectories replayed |
+| GRPO v1 | `0.154` | `0.154` | Stored trajectories replayed |
+| Neutral-v2 SFT | `3.773667` | `3.773667` | Every audited step was productive, so nothing is deducted |
+| GRPO-v2 canary | `3.773667` | `3.773667` | Every audited step was productive, so nothing is deducted |
+| Random (seed 42) | `0.5865` | `0.459333` | Re-run |
+
+The audit files under `reports/` keep the original numbers. Any other return
+measured before these fixes should be re-scored before it is compared.
 
 ## Why This Environment Exists
 
@@ -114,8 +151,17 @@ Observations are natural-language Jira summaries. Each observation includes:
 - priority and workflow state needed to infer the next action
 
 Neutral observations intentionally omit the recommended ticket and next-action
-instructions. A guided mode remains only for reproducing the original hackathon
-behavior and must not be used for current training or final evaluation.
+instructions. They are the default for the REST and WebSocket APIs. A guided mode
+remains only for reproducing the original hackathon behavior and must not be used
+for current training or final evaluation; request it explicitly at reset:
+
+```json
+{"task_id": "hard", "seed": 42, "observation_mode": "guided"}
+```
+
+In neutral mode, REST step responses also omit the `info` fields that name the
+recommended ticket (`focus_ticket_id`, `focus_priority`, and
+`selected_recommended_ticket`).
 
 The observation format is intentionally textual so that a general-purpose LLM agent must interpret workflow state rather than rely on a hand-engineered game board.
 
@@ -217,7 +263,7 @@ The current grading logic is designed to reward realistic operational behavior r
 
 ### SLA Policy
 
-Each ticket carries an implicit SLA window based on priority:
+Each ticket carries an implicit SLA window based on its intake priority:
 
 - high priority: 3 steps
 - medium priority: 5 steps
@@ -245,6 +291,10 @@ This means the cleanest `easy` trajectory is now:
 ### Exact Grading Rules
 
 All rewards are clipped to the strict OpenEnv-safe range `0.01` to `0.99`.
+
+Rewards use the ticket's **intake priority**, the priority it had at reset.
+`change_priority` updates the visible queue and the recommended focus, but it
+does not change what a ticket pays, its SLA window, or the ordering penalties.
 
 Base reward maps:
 
@@ -283,6 +333,11 @@ Common action scoring:
   - useful first documentation on blocked or SLA-risk work: `0.10`
   - low-value comment: `0.02` before penalties
 
+Whatever a step pays without assigning, starting or resolving a ticket is
+deducted from the following productive steps (reported as `idle_step_clawback`).
+Comments, priority changes, failed actions and invalid model output therefore
+cannot raise the return of a completed episode.
+
 Global penalties applied after the action reward:
 
 - repeated action: `-0.05`
@@ -318,7 +373,7 @@ This keeps the benchmark realistic while still deterministic enough for reproduc
 
 `inference.py` provides an HTTP inference runner with four explicit policies:
 
-- `raw_llm`: the model acts without correction; use this for honest evaluation
+- `raw_llm`: the model acts without correction on neutral observations; use this for honest evaluation
 - `safe_llm`: the previous guarded demo behavior with a rule fallback
 - `rule`: the deterministic expert used to create demonstrations
 - `random`: a lower-bound baseline
@@ -467,6 +522,100 @@ The v2 result is classified as `matched_baseline`: it was safe but added no
 measurable benefit. Do not start a longer run until an OOD/failure-state canary
 shows regular reward variance, non-zero gradients, and validation improvement.
 
+### GRPO-v3: train on SFT-v3's mistakes
+
+v2 trained only on the expert's own path, where SFT is always right. v3 starts
+from SFT-v3, plays varied training journeys with it, and keeps states where its
+sampled actions earn different rewards, including states where it is stuck
+repeating a rejected action. It refuses to train below 30% of groups with
+variation, and stops early if variation disappears or one action takes over.
+
+The first 40-step run did not beat SFT-v3, so SFT-v3 stayed the recommended
+model at that point. On 200 varied validation journeys, completion went from 0.705 to 0.660
+(95% interval of the difference -0.10 to +0.015). On 60 standard validation
+episodes both completed all 60, but mean return fell from 3.770 to 3.729.
+
+Collecting and evaluating also run without a GPU, slowly:
+
+```bash
+python -m training.failure_states --journeys 20 --states-path outputs/grpo-v3-states/states.jsonl
+python -m training.evaluate_grpo --candidate path/to/adapter --journeys 20 --output outputs/validation.json
+```
+
+### Longer RL run from SFT-v3
+
+GRPO-v3 learned from 80 groups of sampled actions, drawn once from the starting
+model, and that did not carry over to new journeys. `training/rl.py` runs 300
+updates of 32 groups with 8 actions each. Its journeys follow the model as it
+changes, so it practises on its current mistakes. The checkpoint that completes
+the most varied validation journeys is kept, provided the standard validation
+episodes stay as good as SFT-v3's. Settings are in `training/rl_config.json`.
+
+`training/evaluate_final.py` then compares that checkpoint with SFT-v3 on
+episodes nothing has used before: 1,000 varied journeys, which decide the result,
+and 280 from the harder suite. The original 60 test episodes are run unchanged
+beside them. With 1,000 paired journeys, a gain of about 4 points in completion
+is detected 80% of the time. Run it once.
+
+On a free Colab T4, from a Mac or Linux terminal:
+
+```bash
+uv tool install google-colab-cli
+stage() { (echo "import sys; sys.argv = ['colab_rl.py', '$1']"; cat training/colab_rl.py) | colab exec -s jira-rl --timeout 0; }
+save() { colab download -s jira-rl /content/rl-results.zip rl-results.zip; }
+
+colab new --gpu T4 -s jira-rl
+(while sleep 300; do save; done) & saver=$!
+stage train; save
+kill $saver
+colab stop -s jira-rl
+```
+
+Run `stage final` the same way if training says it kept a checkpoint. A free
+session can end early. To continue, create a new session, upload the last saved
+file, and run the same stage again:
+
+```bash
+colab new --gpu T4 -s jira-rl
+colab upload -s jira-rl rl-results.zip /content/rl-results.zip
+```
+
+Kaggle also gives free T4 GPUs: 12 hours per session and about 30 hours a week.
+There the same run and final test go unattended in a private notebook, so the
+computer that started them can sleep. Each session stops itself after 11 hours.
+
+```bash
+python3 training/prepare_kaggle.py USERNAME --session 1    # push the commit first
+kaggle kernels push -p outputs/kaggle/jirarl-rl-v5-1 --accelerator NvidiaTeslaT4 -t 42600
+kaggle kernels status USERNAME/jirarl-rl-v5-1
+kaggle kernels logs USERNAME/jirarl-rl-v5-1 -f                  # live progress
+kaggle kernels output USERNAME/jirarl-rl-v5-1 -p rl-results     # once it has ended
+```
+
+The log ends with an `OUTCOME` line. If it says unfinished, wait until the
+status is complete and repeat with `--session 2`, which continues from session 1.
+
+`training/rl_config.json` is the first long run, which learned from 8 sampled
+actions per state. Varied validation completion rose from 70.0% to 77.5% (update
+225) and 77.0% (update 300), but no checkpoint was kept, because the return on
+the 60 standard episodes fell from 3.770 to 3.683 and 3.710. The final test did
+not run. By update 300 the policy skipped some hard-task tickets whose blocker
+was already resolved. The signal also thinned out: where SFT-v3 is wrong, it
+typically gives the right action about 1% probability, so samples rarely
+contain it.
+
+`training/rl_v5_config.json`, used by the commands above, is the second long run.
+It beat SFT-v3 on the final test: see the [report](reports/rl_v5/README.md). The
+final test episodes are now used, so another run needs new ones. It differs in
+three ways:
+
+- It scores every possible move and raises the probability of the right ones.
+- Hard standard episodes are 15% of its training journeys instead of 5%.
+- A checkpoint must complete every standard episode SFT-v3 does, without clear
+  mistakes in more than 3 of the 60. Return is reported but does not decide. It
+  depends on a time limit the prompt never shows, and the order of
+  equal-priority tickets alone moves it between 3.71 and 3.89.
+
 > **Historical v1 workflow:** the following commands reproduce the archived
 > experiment that regressed. Do not continue training this adapter. The v2
 > canary is also complete; `docs/TOMORROW_CHECKLIST.md` describes the next OOD
@@ -538,6 +687,16 @@ The current deterministic safe policy achieves the following local scores over t
 
 These are trajectory means over fixed reference seeds (`101`, `202`, and `303`)
 and provide a stable local reference point for debugging and regression checks.
+
+These scores come from the rule policy, not from `raw_llm`, and are identical in
+neutral and guided mode.
+
+> **Earlier `raw_llm` and `safe_llm` runs are not comparable.** Until the API
+> defaulted to neutral, `inference.py` always received guided observations that
+> named the recommended ticket and next move. Any hosted-model score recorded
+> with it before that change was hint-assisted and should be rerun. No such score
+> is published in this README; the SFT and GRPO results above were collected
+> in-process with neutral observations and are unaffected.
 
 ## Failure Modes
 

@@ -13,7 +13,6 @@ from typing import Any
 from models import JiraTaskAction
 from policies import Policy
 from server.jira_environment import JiraTaskEnvironment
-from tasks.definitions import TASKS
 
 
 @dataclass
@@ -55,14 +54,16 @@ def collect_episode(
     task_id: str,
     seed: int,
     observation_mode: str = "guided",
+    environment: JiraTaskEnvironment | None = None,
 ) -> EpisodeRollout:
     """Run a policy directly against an isolated environment instance.
 
     Invalid model output consumes a decision but is not replaced by an expert
     action. This prevents evaluation metrics from crediting the safety fallback.
+    Pass an unused ``environment`` to roll out a different scenario source.
     """
     # A fresh instance is the isolation boundary: no state crosses episodes.
-    env = JiraTaskEnvironment()
+    env = environment if environment is not None else JiraTaskEnvironment()
     observation = env.reset(
         task_id=task_id,
         seed=seed,
@@ -70,7 +71,7 @@ def collect_episode(
     )
     records: list[StepRecord] = []
     history: list[dict[str, Any]] = []
-    decision_budget = len(TASKS[task_id]["steps"])
+    decision_budget = env.state.max_steps
 
     for step_number in range(1, decision_budget + 1):
         if env.state.done:
@@ -81,6 +82,7 @@ def collect_episode(
             # Invalid text cannot instantiate the typed action model. Score it
             # explicitly rather than allowing the rule expert to hide the error.
             reward = 0.01
+            env.add_idle_credit(reward)
             done = False
             info = {"action_effect": "invalid_policy_output", "reward_reason": decision.error}
         else:
