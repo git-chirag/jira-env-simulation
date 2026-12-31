@@ -21,6 +21,13 @@ except ImportError:
     from server.jira_environment import JiraTaskEnvironment
 
 
+# Step metadata that names the environment's preferred ticket. Training code reads
+# it in-process, but a neutral API client must not receive it.
+HINT_METADATA_KEYS = frozenset(
+    {"focus_ticket_id", "focus_priority", "selected_recommended_ticket"}
+)
+
+
 class EpisodeNotFoundError(KeyError):
     """Raised when an episode does not exist or has expired."""
 
@@ -36,6 +43,7 @@ class EpisodeRecord:
     environment: JiraTaskEnvironment
     created_at: float
     last_accessed_at: float
+    observation_mode: str = "neutral"
     lock: RLock = field(default_factory=RLock)
 
 
@@ -52,6 +60,7 @@ class EpisodeStore:
         self,
         task_id: str,
         seed: int | None = None,
+        observation_mode: str = "neutral",
     ) -> tuple[str, JiraTaskObservation]:
         """Allocate and reset a new isolated environment under a random id."""
 
@@ -63,11 +72,17 @@ class EpisodeStore:
 
             episode_id = uuid4().hex
             environment = JiraTaskEnvironment()
-            observation = environment.reset(seed=seed, episode_id=episode_id, task_id=task_id)
+            observation = environment.reset(
+                seed=seed,
+                episode_id=episode_id,
+                task_id=task_id,
+                observation_mode=observation_mode,
+            )
             self._episodes[episode_id] = EpisodeRecord(
                 environment=environment,
                 created_at=now,
                 last_accessed_at=now,
+                observation_mode=observation_mode,
             )
         return episode_id, observation
 
@@ -78,7 +93,13 @@ class EpisodeStore:
         with record.lock:
             result = record.environment.step(action)
             record.last_accessed_at = monotonic()
-            return result
+        if record.observation_mode == "neutral":
+            result.metadata = {
+                key: value
+                for key, value in (result.metadata or {}).items()
+                if key not in HINT_METADATA_KEYS
+            }
+        return result
 
     def state(self, episode_id: str) -> JiraTaskState:
         record = self._get_record(episode_id)
